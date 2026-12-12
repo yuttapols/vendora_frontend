@@ -1,64 +1,83 @@
+import { safeHttpUrl } from '@vendora/api-client';
+import { buttonVariants, cn } from '@vendora/ui';
 import { ImageUp } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMsg } from '../../../lib/messages';
+import { errorText, useMsg } from '../../../lib/messages';
+import { uploadLogo } from '../api';
+import { settingsKeys, useLogo } from '../queries';
 import { checkLogoFile } from '../schema';
+import { useSave } from '../useSave';
 
-/**
- * Picks and pre-checks a logo (JPEG/PNG/WEBP, ≤ 2 MB). `onUpload` is absent until the backend logo
- * endpoint exists (VDR-120 waits on the storage decision); the picker then only previews.
- */
-export function LogoUploader({
-  currentUrl,
-  onUpload,
-}: {
-  currentUrl?: string;
-  onUpload?: (file: File) => Promise<void>;
-}) {
-  const { t } = useTranslation('settings');
+/** Shows the shop logo and replaces it as soon as a file is picked (JPEG/PNG/WEBP, ≤ 2 MB). */
+export function LogoUploader() {
+  const { t } = useTranslation(['settings', 'auth']);
   const msg = useMsg();
   const id = useId();
+  const { data } = useLogo();
+  const save = useSave(uploadLogo, settingsKeys.logo, undefined, { inlineError: true });
   const [preview, setPreview] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
 
   useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview]);
 
-  async function onPick(file: File | undefined) {
+  function onPick(file: File | undefined) {
     if (!file) return;
-    const problem = checkLogoFile(file);
-    setError(problem ? msg(problem) : null);
-    if (problem) return;
+    save.reset();
+    const refused = checkLogoFile(file);
+    setProblem(refused);
+    if (refused) return;
     setPreview(URL.createObjectURL(file));
-    if (onUpload) await onUpload(file);
+    // Success waits for the refetch, so the saved logo replaces the preview without a flash of the old one.
+    save.mutate(file, { onSettled: () => setPreview(null) });
   }
 
-  const shown = preview ?? currentUrl;
+  const error = problem ? msg(problem) : save.error ? errorText(save.error, t('auth:networkError')) : null;
+  const shown = preview ?? (data?.logoUrl ? safeHttpUrl(data.logoUrl) : null);
   return (
     <div className="flex flex-col items-center gap-3 rounded-card border border-dashed border-border p-6 text-center">
       {shown ? (
-        <img src={shown} alt={t('logo.alt')} className="size-24 rounded-full object-cover" />
+        <img
+          src={shown}
+          alt={t('logo.alt')}
+          className={cn('size-24 rounded-full object-cover', save.isPending && 'opacity-50')}
+        />
       ) : (
         <span className="grid size-24 place-items-center rounded-full bg-muted text-muted-foreground">
           <ImageUp aria-hidden className="size-8" />
         </span>
       )}
-      <label htmlFor={id} className="cursor-pointer text-sm font-medium text-primary hover:underline">
-        {t('logo.choose')}
-      </label>
       <input
         id={id}
         type="file"
         accept="image/jpeg,image/png,image/webp"
-        className="sr-only"
-        onChange={(e) => void onPick(e.target.files?.[0])}
+        disabled={save.isPending}
+        className="peer sr-only"
+        onChange={(e) => {
+          onPick(e.target.files?.[0]);
+          e.target.value = ''; // picking the same file again after an error must fire once more
+        }}
       />
+      <label
+        htmlFor={id}
+        className={cn(
+          buttonVariants({ variant: 'secondary' }),
+          'cursor-pointer peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-disabled:opacity-50',
+        )}
+      >
+        {t('logo.choose')}
+      </label>
       <p className="text-xs text-muted-foreground">{t('logo.rules')}</p>
+      {save.isPending ? (
+        <p role="status" className="text-xs">
+          {t('logo.uploading')}
+        </p>
+      ) : null}
       {error ? (
         <p role="alert" className="text-xs text-danger">
           {error}
         </p>
       ) : null}
-      {!onUpload ? <p className="text-xs text-warning">{t('logo.unavailable')}</p> : null}
     </div>
   );
 }

@@ -26,6 +26,16 @@ export async function putHours(days: BusinessHour[]): Promise<void> {
   await api.PUT('/api/v1/admin/settings/business-hours', { body });
 }
 
+export async function getLogo(): Promise<components['schemas']['LogoDto']> {
+  return unwrap(await api.GET('/api/v1/admin/settings/logo')) ?? {};
+}
+export async function uploadLogo(file: File): Promise<void> {
+  const form = new FormData();
+  form.append('file', file);
+  // The generated type calls a binary part a string; the serializer sends the real multipart form.
+  await api.POST('/api/v1/admin/settings/logo', { body: {}, bodySerializer: () => form });
+}
+
 export async function putOpenState(temporarilyClosed: boolean): Promise<void> {
   await api.PUT('/api/v1/admin/settings/open-state', { body: { temporarilyClosed } });
 }

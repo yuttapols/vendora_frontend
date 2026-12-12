@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { authStore } from '../../lib/auth-store';
 import { putProfile } from './api';
+import { LogoUploader } from './components/LogoUploader';
 import { ProfileForm, toProfileBody } from './components/ProfileForm';
 import { settingsKeys, useProfile } from './queries';
 import { Loading, SettingsSection } from './SettingsLayout';
@@ -24,7 +25,10 @@ export function ProfileSettings() {
   return (
     <SettingsSection title={t('tabs.profile')} description={t('profile.description')}>
       {data ? (
-        <ProfileForm initial={data} onSave={async (v) => void (await save.mutateAsync(v))} />
+        <div className="flex flex-col gap-6">
+          <LogoUploader />
+          <ProfileForm initial={data} onSave={async (v) => void (await save.mutateAsync(v))} />
+        </div>
       ) : (
         <Loading />
       )}

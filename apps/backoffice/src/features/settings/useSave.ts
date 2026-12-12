@@ -5,7 +5,13 @@ import { errorText, msg } from '../../lib/messages';
 import { settingsKeys } from './queries';
 
 /** Save + success toast (backend success.saved) + refetch of the touched data and onboarding status. */
-export function useSave<T>(save: (value: T) => Promise<unknown>, key: QueryKey, onDone?: (value: T) => void) {
+export function useSave<T>(
+  save: (value: T) => Promise<unknown>,
+  key: QueryKey,
+  onDone?: (value: T) => void,
+  /** The component shows `error` itself, so no toast repeats it. */
+  { inlineError = false } = {},
+) {
   const queryClient = useQueryClient();
   const { t } = useTranslation('auth');
   return useMutation({
@@ -18,6 +24,8 @@ export function useSave<T>(save: (value: T) => Promise<unknown>, key: QueryKey, 
         queryClient.invalidateQueries({ queryKey: settingsKeys.onboarding }),
       ]);
     },
-    onError: (error) => toast.error(errorText(error, t('networkError'))),
+    onError: (error) => {
+      if (!inlineError) toast.error(errorText(error, t('networkError')));
+    },
   });
 }

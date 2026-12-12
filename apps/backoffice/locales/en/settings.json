@@ -90,6 +90,6 @@
     "alt": "Shop logo",
     "choose": "Choose a logo",
     "rules": "JPG, PNG or WEBP up to 2 MB; a square image works best.",
-    "unavailable": "Logo upload is coming soon. You can skip this step for now."
+    "uploading": "Uploading…"
   }
 }

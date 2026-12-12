@@ -1152,6 +1152,59 @@
         }
       }
     },
+    "/api/v1/admin/settings/logo": {
+      "get": {
+        "tags": [
+          "settings-controller"
+        ],
+        "operationId": "logo",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseLogoDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "settings-controller"
+        ],
+        "operationId": "uploadLogo",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseLogoDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/onboarding/publish": {
       "post": {
         "tags": [
@@ -2548,6 +2601,40 @@
           "fullName",
           "role"
         ]
+      },
+      "ApiResponseLogoDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "errorDesc": {
+            "type": "string"
+          },
+          "displayMessage": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/LogoDto"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "LogoDto": {
+        "type": "object",
+        "properties": {
+          "logoUrl": {
+            "type": "string"
+          },
+          "receiptLogoUrl": {
+            "type": "string"
+          }
+        }
       },
       "ApiResponseOnboardingStatusDto": {
         "type": "object",

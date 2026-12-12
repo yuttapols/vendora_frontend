@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { LogoUploader } from '../../settings/components/LogoUploader';
 import type { StepProps } from './types';
 
-/** Optional step; uploading switches on when the backend logo endpoint lands (VDR-120). */
+/** Optional step: the logo is saved as soon as it is picked. */
 export function LogoStep({ onNext, actions }: StepProps) {
   const { t } = useTranslation('onboarding');
   return (
