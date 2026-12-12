@@ -73,4 +73,22 @@ describe('createMessages', () => {
     expect(messages.msg('error.ACCOUNT_LOCKED', [15])).toBe('Try again in 15 minutes');
     expect(messages.msg('no.such.key')).toBe('no.such.key');
   });
+
+  it('msg_fillsNamedPlaceholdersFromBeanValidation', async () => {
+    server.use(
+      http.get(`${BASE}/api/v1/public/messages`, () =>
+        HttpResponse.json({
+          status: 'C',
+          data: {
+            version: 3,
+            locale: 'en',
+            messages: { 'validation.maxLength': 'At most {max} characters.' },
+          },
+        }),
+      ),
+    );
+    const messages = createMessages(api, memoryStorage());
+    await messages.loadMessages('en');
+    expect(messages.msg('validation.maxLength', { max: 120 })).toBe('At most 120 characters.');
+  });
 });

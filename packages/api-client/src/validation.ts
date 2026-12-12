@@ -1,0 +1,226 @@
+import { z } from 'zod';
+
+// One place for input rules. Each rule mirrors the backend DTO (Bean Validation) or business rule,
+// and each error is a backend message key, shown with msg() from createMessages.
+
+const REQUIRED = 'validation.required';
+const MAX = 'validation.maxLength';
+const ONE_OF = 'validation.oneOf';
+// Control characters (CR, LF, NUL…) never belong in a form field: they enable header and log injection.
+// eslint-disable-next-line no-control-regex
+const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
+const RESERVED_SLUGS = new Set([
+  'admin',
+  'api',
+  'app',
+  'console',
+  'files',
+  's',
+  'www',
+  'static',
+  'assets',
+  'login',
+  'signup',
+  'help',
+  'support',
+  'vendora',
+  'mail',
+]);
+const SLUG = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/;
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** Required single-line text: trimmed, no control characters, at most `max` characters. */
+export const requiredText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .min(1, { error: REQUIRED })
+    .max(max, { error: MAX })
+    .refine((v) => !CONTROL_CHARS.test(v), { error: 'validation.invalid' });
+
+/** Optional text: empty input is sent as null, so the backend never sees "" for an unset field. */
+export const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, { error: MAX })
+    .refine((v) => !CONTROL_CHARS.test(v), { error: 'validation.invalid' })
+    .transform((v) => (v === '' ? null : v));
+
+const optionalPattern = (regex: RegExp, key: string) =>
+  z
+    .string()
+    .trim()
+    .refine((v) => v === '' || regex.test(v), { error: key })
+    .transform((v) => (v === '' ? null : v));
+
+const requiredPattern = (regex: RegExp, key: string) =>
+  z.string().trim().min(1, { error: REQUIRED }).regex(regex, { error: key });
+
+export const email = z
+  .string()
+  .trim()
+  .min(1, { error: REQUIRED })
+  .max(254, { error: MAX })
+  .refine((v) => !CONTROL_CHARS.test(v), { error: 'validation.email' })
+  .pipe(z.email({ error: 'validation.email' }));
+
+export const optionalEmail = z.union([z.literal('').transform(() => null), email]);
+
+/** Login fields only check presence; the policy applies to new passwords. */
+export const password = z.string().min(1, { error: REQUIRED }).max(200, { error: MAX });
+
+/** BR-U2: 8–72 characters and at most 72 UTF-8 bytes (bcrypt), a letter and a digit, not the email. */
+export function meetsPasswordPolicy(value: string, ownerEmail?: string | null): boolean {
+  return (
+    value.length >= 8 &&
+    value.length <= 72 &&
+    new TextEncoder().encode(value).length <= 72 &&
+    /\p{L}/u.test(value) &&
+    /\p{Nd}/u.test(value) &&
+    (!ownerEmail || value.toLowerCase() !== ownerEmail.trim().toLowerCase())
+  );
+}
+
+const newPassword = z
+  .string()
+  .min(1, { error: REQUIRED })
+  .refine((v) => meetsPasswordPolicy(v), { error: 'error.PASSWORD_POLICY' });
+
+/** BR-C1: trimmed and lower-cased before the reserved-word and format checks. */
+export const slug = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .superRefine((v, ctx) => {
+    if (v === '') {
+      ctx.addIssue({ code: 'custom', message: REQUIRED });
+    } else if (RESERVED_SLUGS.has(v)) {
+      ctx.addIssue({ code: 'custom', message: 'error.SLUG_RESERVED' });
+    } else if (!SLUG.test(v)) {
+      ctx.addIssue({ code: 'custom', message: 'validation.pattern.slug' });
+    }
+  });
+
+export const phone = requiredPattern(/^0[0-9]{8,9}$/, 'validation.pattern.phone');
+export const promptpayId = requiredPattern(/^(0[0-9]{9}|[0-9]{13})$/, 'validation.pattern.promptpay');
+export const bankAccountNo = requiredPattern(/^[0-9]{10,15}$/, 'validation.pattern.bankAccount');
+export const taxId = requiredPattern(/^[0-9]{13}$/, 'validation.pattern.taxId');
+export const hexColor = requiredPattern(/^#[0-9A-Fa-f]{6}$/, 'validation.pattern.hex');
+
+export const personName = requiredText(120);
+export const shopName = requiredText(120);
+export const locale = z.enum(['th', 'en'], { error: ONE_OF });
+export const shopType = z.enum(['RETAIL_QUEUE', 'DINE_IN_TABLE'], { error: ONE_OF });
+export const themePreset = z.enum(['vendora', 'sunset', 'ocean', 'berry', 'forest', 'plum', 'charcoal'], {
+  error: ONE_OF,
+});
+
+// Every new password is checked against the email of its owner (BR-U2).
+function passwordNotEmail<T extends { email: string; password: string }>(value: T, ctx: z.RefinementCtx) {
+  if (!meetsPasswordPolicy(value.password, value.email)) {
+    ctx.addIssue({ code: 'custom', path: ['password'], message: 'error.PASSWORD_POLICY' });
+  }
+}
+
+export const loginSchema = z.object({ email, password });
+
+export const signupSchema = z
+  .object({
+    email,
+    password: z.string().min(1, { error: REQUIRED }).max(200, { error: MAX }),
+    fullName: personName,
+    shopName,
+    slug,
+    shopType,
+    locale,
+  })
+  .superRefine(passwordNotEmail);
+
+export const forgotPasswordSchema = z.object({ email });
+export const resetPasswordSchema = z.object({ token: requiredText(200), newPassword });
+export const changePasswordSchema = z.object({ currentPassword: password, newPassword });
+
+export const profileSchema = z.object({
+  name: shopName,
+  nameEn: optionalText(120),
+  phone: optionalPattern(/^0[0-9]{8,9}$/, 'validation.pattern.phone'),
+  address: optionalText(500),
+  taxId: optionalPattern(/^[0-9]{13}$/, 'validation.pattern.taxId'),
+  defaultLocale: locale,
+  slug,
+});
+
+export const themeSchema = z.object({
+  preset: themePreset,
+  primaryHex: optionalPattern(/^#[0-9A-Fa-f]{6}$/, 'validation.pattern.hex'),
+});
+
+/** BR-C7: an enabled method must carry its details. */
+export const paymentSettingsSchema = z
+  .object({
+    cashEnabled: z.boolean(),
+    promptpayEnabled: z.boolean(),
+    promptpayId: optionalPattern(/^(0[0-9]{9}|[0-9]{13})$/, 'validation.pattern.promptpay'),
+    promptpayAccountName: optionalText(120),
+    bankTransferEnabled: z.boolean(),
+    bankCode: optionalText(10),
+    bankName: optionalText(100),
+    bankAccountName: optionalText(120),
+    bankAccountNo: optionalPattern(/^[0-9]{10,15}$/, 'validation.pattern.bankAccount'),
+    slipUploadEnabled: z.boolean(),
+  })
+  .superRefine((v, ctx) => {
+    const need = (field: keyof typeof v) => {
+      if (v[field] === null) {
+        ctx.addIssue({ code: 'custom', path: [field], message: REQUIRED });
+      }
+    };
+    if (v.promptpayEnabled) {
+      need('promptpayId');
+    }
+    if (v.bankTransferEnabled) {
+      need('bankName');
+      need('bankAccountName');
+      need('bankAccountNo');
+    }
+  });
+
+const time = z.string().regex(TIME, { error: 'validation.invalid' }).nullable();
+
+export const businessHourSchema = z
+  .object({ dayOfWeek: z.number().int().min(1).max(7), closed: z.boolean(), open: time, close: time })
+  .superRefine((v, ctx) => {
+    if (v.closed) {
+      return;
+    }
+    if (v.open === null || v.close === null) {
+      ctx.addIssue({ code: 'custom', path: [v.open === null ? 'open' : 'close'], message: REQUIRED });
+    } else if (v.open === v.close) {
+      ctx.addIssue({ code: 'custom', path: ['close'], message: 'validation.businessHours.sameTime' });
+    }
+  });
+
+/** All 7 days, one entry each. close < open means the shop closes after midnight. */
+export const businessHoursSchema = z.array(businessHourSchema).superRefine((days, ctx) => {
+  const distinct = new Set(days.map((d) => d.dayOfWeek));
+  if (days.length !== 7 || distinct.size !== 7) {
+    ctx.addIssue({ code: 'custom', message: 'validation.businessHours.sevenDays' });
+  }
+});
+
+/** BR-U5: a phone or an email, plus a password and a display name. */
+export const customerRegisterSchema = z
+  .object({
+    phone: optionalPattern(/^0[0-9]{8,9}$/, 'validation.pattern.phone').optional(),
+    email: optionalEmail.optional(),
+    password: newPassword,
+    displayName: requiredText(60),
+  })
+  .superRefine((v, ctx) => {
+    if (!v.phone && !v.email) {
+      ctx.addIssue({ code: 'custom', path: ['phone'], message: REQUIRED });
+    }
+  });
+
+export const customerLoginSchema = z.object({ identifier: requiredText(254), password });

@@ -42,12 +42,17 @@ export function createMessages(api: ApiClient, storage: Storage | null = browser
     return current;
   }
 
-  function msg(key: string, args: readonly (string | number)[] = []): string {
+  // {0} placeholders come from MessageFormat, {max} ones from Bean Validation messages.
+  function msg(
+    key: string,
+    args: readonly (string | number)[] | Record<string, string | number> = [],
+  ): string {
     const template = current[key];
     if (template === undefined) {
       return key;
     }
-    return template.replace(/\{(\d+)\}/g, (match, index: string) => String(args[Number(index)] ?? match));
+    const values = args as Record<string, string | number | undefined>;
+    return template.replace(/\{(\w+)\}/g, (match, name: string) => String(values[name] ?? match));
   }
 
   return { loadMessages, msg };

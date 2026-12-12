@@ -1,0 +1,165 @@
+import { describe, expect, it } from 'vitest';
+import {
+  bankAccountNo,
+  businessHoursSchema,
+  customerRegisterSchema,
+  email,
+  hexColor,
+  loginSchema,
+  paymentSettingsSchema,
+  phone,
+  promptpayId,
+  shopName,
+  signupSchema,
+  slug,
+  taxId,
+} from './validation';
+
+const errorsOf = (result: {
+  success: boolean;
+  error?: { issues: { message: string; path: PropertyKey[] }[] };
+}) => (result.success ? [] : (result.error?.issues ?? []).map((i) => `${i.path.join('.')}:${i.message}`));
+
+describe('field types match the backend', () => {
+  it('email_isTrimmedAndLimited', () => {
+    expect(email.parse('  owner@vendora.app ')).toBe('owner@vendora.app');
+    expect(email.safeParse(`${'a'.repeat(250)}@x.co`).success).toBe(false);
+    expect(email.safeParse('not-an-email').success).toBe(false);
+  });
+
+  it('email_headerInjectionRejected', () => {
+    expect(email.safeParse('a@b.co\r\nBcc: victim@x.co').success).toBe(false);
+  });
+
+  it('slug_isNormalizedBeforeChecks_BR_C1', () => {
+    expect(slug.parse(' Vendora-Coffee ')).toBe('vendora-coffee');
+    for (const bad of ['ab', '-abc', 'abc-', 'a_b_c', 'ร้านกาแฟ', 'a'.repeat(41)]) {
+      expect(slug.safeParse(bad).success, bad).toBe(false);
+    }
+    expect(errorsOf(slug.safeParse('ADMIN'))).toEqual([':error.SLUG_RESERVED']);
+  });
+
+  it('patterns_followBackendRegex', () => {
+    expect(phone.safeParse('0812345678').success).toBe(true);
+    expect(phone.safeParse('081234567890').success).toBe(false);
+    expect(promptpayId.safeParse('1234567890123').success).toBe(true);
+    expect(promptpayId.safeParse('12345').success).toBe(false);
+    expect(bankAccountNo.safeParse('123456789').success).toBe(false);
+    expect(taxId.safeParse('0105556000001').success).toBe(true);
+    expect(hexColor.safeParse('#1A2b3C').success).toBe(true);
+    expect(hexColor.safeParse('red').success).toBe(false);
+  });
+
+  it('textLength_matchesDtoSize', () => {
+    expect(shopName.safeParse('x'.repeat(120)).success).toBe(true);
+    expect(errorsOf(shopName.safeParse('x'.repeat(121)))).toEqual([':validation.maxLength']);
+    expect(errorsOf(shopName.safeParse('   '))).toEqual([':validation.required']);
+  });
+});
+
+describe('form schemas', () => {
+  const signup = {
+    email: 'owner@vendora.app',
+    password: 'ร้านกาแฟ2026',
+    fullName: 'มายด์',
+    shopName: 'Vendora Coffee',
+    slug: 'vendora-coffee',
+    shopType: 'RETAIL_QUEUE',
+    locale: 'th',
+  };
+
+  it('signup_acceptsThaiPasswordWithDigit', () => {
+    expect(signupSchema.safeParse(signup).success).toBe(true);
+  });
+
+  it('BR_U2_passwordRules', () => {
+    const bad = (password: string) => errorsOf(signupSchema.safeParse({ ...signup, password }));
+    expect(bad('short1')).toEqual(['password:error.PASSWORD_POLICY']);
+    expect(bad('onlyletters')).toEqual(['password:error.PASSWORD_POLICY']);
+    expect(bad('12345678')).toEqual(['password:error.PASSWORD_POLICY']);
+    expect(bad(`${'รหัสผ่านยาวมาก'.repeat(3)}1`)).toEqual(['password:error.PASSWORD_POLICY']);
+    expect(
+      errorsOf(
+        signupSchema.safeParse({ ...signup, email: 'owner1@vendora.app', password: 'OWNER1@vendora.app' }),
+      ),
+    ).toEqual(['password:error.PASSWORD_POLICY']);
+  });
+
+  it('enumFields_onlyAllowKnownValues', () => {
+    expect(errorsOf(signupSchema.safeParse({ ...signup, shopType: 'OTHER', locale: 'jp' }))).toEqual([
+      'shopType:validation.oneOf',
+      'locale:validation.oneOf',
+    ]);
+  });
+
+  it('login_requiresBothFields', () => {
+    expect(errorsOf(loginSchema.safeParse({ email: '', password: '' }))).toEqual([
+      'email:validation.required',
+      'password:validation.required',
+    ]);
+  });
+
+  it('emptyOptionalFields_areSentAsNull', () => {
+    const parsed = paymentSettingsSchema.parse({
+      cashEnabled: true,
+      promptpayEnabled: false,
+      promptpayId: ' ',
+      promptpayAccountName: '',
+      bankTransferEnabled: false,
+      bankCode: '',
+      bankName: '',
+      bankAccountName: '',
+      bankAccountNo: '',
+      slipUploadEnabled: true,
+    });
+    expect(parsed.promptpayId).toBeNull();
+    expect(parsed.bankAccountNo).toBeNull();
+  });
+
+  it('BR_C7_enabledMethodsNeedTheirDetails', () => {
+    const base = {
+      cashEnabled: false,
+      promptpayEnabled: true,
+      promptpayId: '',
+      promptpayAccountName: '',
+      bankTransferEnabled: true,
+      bankCode: '',
+      bankName: '',
+      bankAccountName: '',
+      bankAccountNo: '',
+      slipUploadEnabled: true,
+    };
+    expect(errorsOf(paymentSettingsSchema.safeParse(base))).toEqual([
+      'promptpayId:validation.required',
+      'bankName:validation.required',
+      'bankAccountName:validation.required',
+      'bankAccountNo:validation.required',
+    ]);
+  });
+
+  it('businessHours_needSevenDistinctDays', () => {
+    const week = [1, 2, 3, 4, 5, 6, 7].map((d) => ({
+      dayOfWeek: d,
+      closed: false,
+      open: '10:00',
+      close: '20:00',
+    }));
+    expect(businessHoursSchema.safeParse(week).success).toBe(true);
+    expect(errorsOf(businessHoursSchema.safeParse(week.slice(0, 6)))).toEqual([
+      ':validation.businessHours.sevenDays',
+    ]);
+    const sameTime = week.map((d) => (d.dayOfWeek === 1 ? { ...d, close: '10:00' } : d));
+    expect(errorsOf(businessHoursSchema.safeParse(sameTime))).toEqual([
+      '0.close:validation.businessHours.sameTime',
+    ]);
+    expect(businessHoursSchema.safeParse(week.map((d) => ({ ...d, open: '25:00' }))).success).toBe(false);
+  });
+
+  it('BR_U5_customerNeedsPhoneOrEmail', () => {
+    const base = { password: 'pass1234', displayName: 'มายด์' };
+    expect(customerRegisterSchema.safeParse({ ...base, phone: '0812345678' }).success).toBe(true);
+    expect(errorsOf(customerRegisterSchema.safeParse({ ...base, phone: '', email: '' }))).toEqual([
+      'phone:validation.required',
+    ]);
+  });
+});
