@@ -1,4 +1,4 @@
-import { ApiError } from '@vendora/api-client';
+import { ApiError, takeLogin } from '@vendora/api-client';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -111,6 +111,11 @@ describe('SignupForm', () => {
     await user.click(screen.getByRole('button', { name: 'สมัครและสร้างร้าน' }));
     expect(await screen.findByText('อีเมลนี้ถูกใช้แล้ว')).toBeTruthy();
     expect(screen.getByLabelText('อีเมล').getAttribute('aria-invalid')).toBe('true');
+    const forgot = screen.getByRole('link', { name: 'ลืมรหัสผ่าน' });
+    expect(forgot.getAttribute('href')).toBe('/admin/forgot-password'); // the email is never in the URL
+    fireEvent.click(forgot);
+    expect(takeLogin('owner')).toBe('owner@shop.test');
+    expect(screen.getAllByRole('link', { name: 'เข้าสู่ระบบ' })[0]?.getAttribute('href')).toBe('/admin/login');
   });
 
   it('signup_everyFieldIsMarkedAsRequired', () => {

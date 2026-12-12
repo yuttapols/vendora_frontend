@@ -17,12 +17,23 @@ import { FormAlert } from './AuthCard';
 type FormInput = z.input<typeof validation.customerRegisterFormSchema>;
 type FormOutput = z.output<typeof validation.customerRegisterFormSchema>;
 
+/** The kind of error that offers to log in instead. */
+const TAKEN = 'taken';
 const FIELD_ERRORS: Record<string, keyof FormInput> = {
   'ER-001-008': 'password',
-  'ER-001-011': 'identifier',
 };
 
-export function CustomerRegisterForm({ slug, onDone }: { slug: string; onDone: () => void }) {
+export function CustomerRegisterForm({
+  slug,
+  onDone,
+  onLogin,
+  onForgot,
+}: {
+  slug: string;
+  onDone: () => void;
+  onLogin: (identifier: string) => void;
+  onForgot: (identifier: string) => void;
+}) {
   const t = useTranslations('shop.auth');
   const tc = useTranslations('common');
   const msg = useMsg();
@@ -30,7 +41,9 @@ export function CustomerRegisterForm({ slug, onDone }: { slug: string; onDone: (
   const {
     register,
     handleSubmit,
+    setError,
     showErrors,
+    getValues,
     watch,
     formState: { errors, isSubmitting },
   } = useZodForm(validation.customerRegisterFormSchema, {
@@ -44,6 +57,9 @@ export function CustomerRegisterForm({ slug, onDone }: { slug: string; onDone: (
       onDone();
     } catch (error) {
       if (!(error instanceof ApiError)) return setFailure(tc('failed'));
+      if (error.errorCode === 'ER-001-011') {
+        return setError('identifier', { type: TAKEN, message: error.displayMessage }, { shouldFocus: true });
+      }
       const field = FIELD_ERRORS[error.errorCode];
       // The API names phone and email apart; the form has one box for both.
       const { phone, email, ...rest } = error.fieldErrors();
@@ -60,7 +76,31 @@ export function CustomerRegisterForm({ slug, onDone }: { slug: string; onDone: (
       <FormField required label={t('displayName')} error={fieldText(msg, errors.displayName?.message)}>
         <Input autoComplete="nickname" maxLength={60} {...register('displayName')} />
       </FormField>
-      <FormField required label={t('identifier')} error={fieldText(msg, errors.identifier?.message)}>
+      <FormField
+        required
+        label={t('identifier')}
+        error={fieldText(msg, errors.identifier?.message)}
+        details={
+          errors.identifier?.type === TAKEN ? (
+            <div className="flex gap-5">
+              <button
+                type="button"
+                onClick={() => onLogin(getValues('identifier'))}
+                className="inline-flex min-h-11 items-center text-sm font-semibold text-primary-readable hover:underline"
+              >
+                {t('login')}
+              </button>
+              <button
+                type="button"
+                onClick={() => onForgot(getValues('identifier'))}
+                className="inline-flex min-h-11 items-center text-sm font-semibold text-primary-readable hover:underline"
+              >
+                {tc('forgotPassword')}
+              </button>
+            </div>
+          ) : null
+        }
+      >
         <Input
           autoComplete="username"
           autoCapitalize="none"

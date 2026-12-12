@@ -1,6 +1,7 @@
+import { takeLogin } from '@vendora/api-client';
 import { Button, Form, FormField, only, useZodForm, Input } from '@vendora/ui';
 import { MailCheck } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { z } from 'zod';
@@ -24,10 +25,17 @@ export function ForgotPasswordPage() {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting },
   } = useZodForm(forgotFormSchema, {
     defaultValues: { email: '' },
   });
+
+  // Typed on the signup page, which found that the email has an account already.
+  useEffect(() => {
+    const email = takeLogin('owner');
+    if (email) setValue('email', email);
+  }, [setValue]);
 
   async function onSubmit(values: ForgotForm) {
     setFailure(null);

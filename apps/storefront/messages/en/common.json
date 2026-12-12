@@ -29,5 +29,6 @@
     "digit": "At least one number",
     "met": "met",
     "missing": "not met yet"
-  }
+  },
+  "forgotPassword": "Forgot password"
 }

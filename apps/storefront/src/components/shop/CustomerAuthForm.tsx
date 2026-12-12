@@ -1,5 +1,6 @@
 'use client';
 
+import { rememberLogin } from '@vendora/api-client';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -15,10 +16,12 @@ const MODES = ['login', 'register'] as const;
 export function CustomerAuthForm({ slug, mode }: { slug: string; mode: (typeof MODES)[number] }) {
   const t = useTranslations('shop');
   const router = useRouter();
-  const [forgot, setForgot] = useState(false);
+  const [forgot, setForgot] = useState<string | null>(null);
   const onDone = () => router.push(`/s/${slug}`);
 
-  if (forgot) return <CustomerForgotForm slug={slug} onBack={() => setForgot(false)} />;
+  if (forgot !== null) {
+    return <CustomerForgotForm slug={slug} typed={forgot} onBack={() => setForgot(null)} />;
+  }
   return (
     <AuthCard slug={slug}>
       <h1 className="sr-only">{t(`auth.${mode}`)}</h1>
@@ -37,9 +40,17 @@ export function CustomerAuthForm({ slug, mode }: { slug: string; mode: (typeof M
         ))}
       </nav>
       {mode === 'login' ? (
-        <CustomerLoginForm slug={slug} onDone={onDone} onForgot={() => setForgot(true)} />
+        <CustomerLoginForm slug={slug} onDone={onDone} onForgot={setForgot} />
       ) : (
-        <CustomerRegisterForm slug={slug} onDone={onDone} />
+        <CustomerRegisterForm
+          slug={slug}
+          onDone={onDone}
+          onForgot={setForgot}
+          onLogin={(identifier) => {
+            rememberLogin(slug, identifier);
+            router.replace(`/s/${slug}/login`);
+          }}
+        />
       )}
     </AuthCard>
   );

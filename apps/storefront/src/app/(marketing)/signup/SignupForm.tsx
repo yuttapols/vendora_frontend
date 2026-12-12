@@ -1,6 +1,6 @@
 'use client';
 
-import { ApiError, validation } from '@vendora/api-client';
+import { ApiError, rememberLogin, validation } from '@vendora/api-client';
 import { Button } from '@vendora/ui/button';
 import { Form, only, useZodForm } from '@vendora/ui/form';
 import { FormField, RequiredMark } from '@vendora/ui/form-field';
@@ -21,10 +21,11 @@ type FormInput = z.input<typeof validation.signupSchema>;
 type FormOutput = z.output<typeof validation.signupSchema>;
 
 const FIELD_ERRORS: Record<string, keyof FormInput> = {
-  'ER-001-010': 'email',
   'ER-002-001': 'slug',
   'ER-002-002': 'slug',
 };
+/** The kind of error that offers to log in instead. */
+const TAKEN = 'taken';
 const SHOP_TYPES = [
   { value: 'RETAIL_QUEUE', key: 'typeA' },
   { value: 'DINE_IN_TABLE', key: 'typeB' },
@@ -41,7 +42,9 @@ export function SignupForm({ baseDomain }: { baseDomain: string }) {
   const {
     register,
     handleSubmit,
+    setError,
     setValue,
+    getValues,
     showErrors,
     watch,
     formState: { errors, isSubmitting, isSubmitted },
@@ -66,6 +69,9 @@ export function SignupForm({ baseDomain }: { baseDomain: string }) {
       setSentTo(values.email);
     } catch (error) {
       if (!(error instanceof ApiError)) return setFailure(tc('failed'));
+      if (error.errorCode === 'ER-001-010') {
+        return setError('email', { type: TAKEN, message: error.displayMessage }, { shouldFocus: true });
+      }
       const field = FIELD_ERRORS[error.errorCode];
       const messages = field ? { [field]: error.displayMessage } : error.fieldErrors();
       if (!showErrors(messages)) setFailure(errorText(error, tc('failed')));
@@ -94,7 +100,29 @@ export function SignupForm({ baseDomain }: { baseDomain: string }) {
           <FormField required label={t('fullName')} error={fieldText(msg, errors.fullName?.message)}>
             <Input autoComplete="name" {...only.letters(register('fullName'), 120)} />
           </FormField>
-          <FormField required label={t('email')} error={fieldText(msg, errors.email?.message)}>
+          <FormField
+            required
+            label={t('email')}
+            error={fieldText(msg, errors.email?.message)}
+            details={
+              errors.email?.type === TAKEN ? (
+                <div className="flex gap-5" onClick={() => rememberLogin('owner', getValues('email'))}>
+                  <a
+                    href="/admin/login"
+                    className="inline-flex min-h-11 items-center text-sm font-semibold text-primary-readable hover:underline"
+                  >
+                    {tc('login')}
+                  </a>
+                  <a
+                    href="/admin/forgot-password"
+                    className="inline-flex min-h-11 items-center text-sm font-semibold text-primary-readable hover:underline"
+                  >
+                    {tc('forgotPassword')}
+                  </a>
+                </div>
+              ) : null
+            }
+          >
             <Input
               type="email"
               inputMode="email"

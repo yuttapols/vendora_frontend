@@ -1,4 +1,4 @@
-import { ApiError } from '@vendora/api-client';
+import { ApiError, rememberLogin } from '@vendora/api-client';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
@@ -108,5 +108,11 @@ describe('LoginPage', () => {
     await user.click(screen.getByRole('button', { name: 'เข้าสู่ระบบ' }));
     expect(await screen.findByRole('alert')).toBeTruthy();
     expect(login).not.toHaveBeenCalled();
+  });
+
+  it('emailFromTheSignupPage_isFilledIn', () => {
+    rememberLogin('owner', 'owner@shop.test');
+    renderLogin();
+    expect((screen.getByLabelText(/อีเมล/) as HTMLInputElement).value).toBe('owner@shop.test');
   });
 });

@@ -1,4 +1,4 @@
-import { ApiError } from '@vendora/api-client';
+import { ApiError, rememberLogin } from '@vendora/api-client';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
@@ -41,5 +41,15 @@ describe('ForgotPasswordPage', () => {
     await submit('owner@shop.test');
     expect(await screen.findByText(text)).toBeTruthy();
     expect(screen.queryByTestId('forgot-confirmation')).toBeNull();
+  });
+
+  it('emailFromTheSignupPage_isFilledIn', () => {
+    rememberLogin('owner', 'owner@shop.test');
+    render(
+      <MemoryRouter>
+        <ForgotPasswordPage />
+      </MemoryRouter>,
+    );
+    expect((screen.getByLabelText(/อีเมล/) as HTMLInputElement).value).toBe('owner@shop.test');
   });
 });

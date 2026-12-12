@@ -15,7 +15,16 @@ import { AuthCard, FormAlert } from './AuthCard';
 type FormInput = z.input<typeof validation.forgotPasswordSchema>;
 
 /** The answer is the same whether or not the email belongs to a member (no account probing). */
-export function CustomerForgotForm({ slug, onBack }: { slug: string; onBack: () => void }) {
+export function CustomerForgotForm({
+  slug,
+  typed = '',
+  onBack,
+}: {
+  slug: string;
+  /** What the person had typed as their phone or email. */
+  typed?: string;
+  onBack: () => void;
+}) {
   const t = useTranslations('shop.forgot');
   const tc = useTranslations('common');
   const msg = useMsg();
@@ -26,7 +35,7 @@ export function CustomerForgotForm({ slug, onBack }: { slug: string; onBack: () 
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useZodForm(validation.forgotPasswordSchema, {
-    defaultValues: { email: '' },
+    defaultValues: { email: typed.includes('@') ? typed : '' },
   });
 
   async function onSubmit({ email }: FormInput) {
@@ -44,6 +53,7 @@ export function CustomerForgotForm({ slug, onBack }: { slug: string; onBack: () 
       <div className="flex flex-col gap-1">
         <h1 className="text-xl font-bold">{t('title')}</h1>
         <p className="text-sm text-muted-foreground">{t('body')}</p>
+        <p className="text-sm text-muted-foreground">{t('phoneOnly')}</p>
       </div>
       {sent ? (
         <p role="status" className="rounded-lg bg-success/10 p-3 text-sm">

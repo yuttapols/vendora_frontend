@@ -59,7 +59,8 @@
     "body": "Enter the email you signed up with and we will send a link to set a new password.",
     "email": "Email",
     "submit": "Send link",
-    "back": "Back to log in"
+    "back": "Back to log in",
+    "phoneOnly": "Signed up with a phone number only? We do not send SMS. Please ask the shop to reset your password."
   },
   "reset": {
     "title": "Set a new password",
