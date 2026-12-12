@@ -1,8 +1,9 @@
 'use client';
 
+import { popup } from '@vendora/ui/popup';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { customerSession, UNKNOWN } from '../../lib/customer-session';
 import { errorText } from '../../lib/messages';
 
@@ -12,8 +13,17 @@ export function AccountLink({ slug }: { slug: string }) {
   const tc = useTranslations('common');
   const session = customerSession(slug);
   const { status, customer } = useSyncExternalStore(session.subscribe, session.getState, () => UNKNOWN);
-  const [failure, setFailure] = useState<string | null>(null);
   useEffect(() => void session.restore(), [session]);
+
+  async function logout() {
+    if (!(await popup.confirm({ title: t('account.logoutTitle'), confirmLabel: t('account.logout') })))
+      return;
+    try {
+      await session.logout();
+    } catch (error) {
+      void popup.error(errorText(error, tc('failed')));
+    }
+  }
 
   const action =
     'inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm font-semibold text-primary-readable hover:bg-muted';
@@ -27,21 +37,8 @@ export function AccountLink({ slug }: { slug: string }) {
   }
   return (
     <div className="flex min-w-0 items-center gap-1">
-      {failure ? (
-        <span role="alert" className="text-xs text-danger">
-          {failure}
-        </span>
-      ) : (
-        <span className="truncate text-sm">{t('account.hello', { name: customer?.displayName ?? '' })}</span>
-      )}
-      <button
-        type="button"
-        className={action}
-        onClick={() => {
-          setFailure(null);
-          session.logout().catch((error: unknown) => setFailure(errorText(error, tc('failed'))));
-        }}
-      >
+      <span className="truncate text-sm">{t('account.hello', { name: customer?.displayName ?? '' })}</span>
+      <button type="button" className={action} onClick={() => void logout()}>
         {t('account.logout')}
       </button>
     </div>

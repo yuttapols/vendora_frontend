@@ -2,6 +2,7 @@ import { buildPalette, isPresetName, toCssVars } from '@vendora/ui/theme';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import type { PublicShop } from '../../lib/shop';
+import { Popups } from '../Popups';
 import { ShopHeader } from './ShopHeader';
 
 function themeStyle(theme: PublicShop['theme']) {
@@ -32,6 +33,7 @@ export function ShopFrame({
       <main id="content" className="flex-1">
         {children}
       </main>
+      <Popups />
     </div>
   );
 }

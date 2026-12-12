@@ -8,6 +8,8 @@ export * from './components/dialog';
 export * from './components/form-field';
 export * from './components/input';
 export * from './components/label';
+export { popup, type ConfirmOptions } from './components/popup';
+export * from './components/popup-host';
 export * from './components/select';
 export * from './components/sheet';
 export * from './components/switch';

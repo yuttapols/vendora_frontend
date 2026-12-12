@@ -85,7 +85,7 @@ describe('ShopDetailPage', () => {
     vi.mocked(consoleApi.resetOwnerPassword).mockResolvedValue();
     renderPage();
     await user.click(await screen.findByRole('button', { name: 'Reset รหัสเจ้าของ' }));
-    const dialog = await screen.findByRole('dialog');
+    const dialog = await screen.findByRole('alertdialog');
     expect(within(dialog).getByText(/owner@coffee\.test/)).toBeTruthy();
     await user.click(within(dialog).getByRole('button', { name: 'ส่งอีเมล' }));
     expect(await screen.findByText('success.email.sent')).toBeTruthy();

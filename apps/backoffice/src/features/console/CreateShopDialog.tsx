@@ -8,6 +8,7 @@ import {
   DialogTitle,
   FormField,
   Input,
+  popup,
   toast,
 } from '@vendora/ui';
 import { useForm } from 'react-hook-form';
@@ -63,7 +64,7 @@ export function CreateShopDialog({
       onOpenChange(false);
       if (created?.id) onCreated(created.id);
     } catch (error) {
-      if (!(error instanceof ApiError)) return toast.error(t('failed'));
+      if (!(error instanceof ApiError)) return void popup.error(t('failed'));
       const field = FIELD_ERRORS[error.errorCode];
       if (field) return setError(field, { message: error.displayMessage });
       const fields = error.fieldErrors();
@@ -71,7 +72,7 @@ export function CreateShopDialog({
         if ((FIELDS as readonly string[]).includes(name))
           setError(name as (typeof FIELDS)[number], { message });
       }
-      if (Object.keys(fields).length === 0) toast.error(errorText(error, t('failed')));
+      if (Object.keys(fields).length === 0) void popup.error(errorText(error, t('failed')));
     }
   }
 

@@ -21,6 +21,13 @@ Frontend ของ Vendora (pnpm workspace + Turborepo). สเปกอยู�
 - Commit: `type(scope): VDR-{nnn} subject` และรัน `scripts/ci-local.sh` ให้ผ่านก่อน commit ทุกครั้ง
 - เครื่องนี้ไม่มี pnpm ติดตั้งทั้งเครื่อง ให้เรียกผ่าน `npx --yes pnpm@10.34.10`
 
+## Popup
+
+- แจ้งเตือน ข้อผิดพลาด และถามยืนยัน ใช้ `popup` จาก `@vendora/ui` (หน้าร้านใช้ `@vendora/ui/popup`) เท่านั้น ห้ามสร้าง dialog เองหรือใช้ `alert()`/`confirm()`
+  - `popup.error(ข้อความ)` เมื่อกดทำรายการแล้วไม่สำเร็จ, `popup.warning(ข้อความ)`, `if (await popup.confirm({ title, body, confirmLabel, danger }))`
+- ต้องถามยืนยันก่อน: ออกจากระบบ, ระงับหรือลบ, และทุกอย่างที่ย้อนไม่ได้
+- สำเร็จใช้ `toast.success` ส่วน error ของช่องในฟอร์มแสดงที่ช่องนั้น ไม่ใช้ popup
+
 ## Input: validate ให้ตรงชนิดข้อมูล และกัน injection ทุกช่อง
 
 ทุกช่องที่ผู้ใช้กรอกต้องตรวจด้วย schema (Zod) ที่ตรงกับกฎของ backend เสมอ frontend ตรวจเพื่อ UX แต่ backend คือผู้ตัดสินสุดท้าย (doc 08 §6)

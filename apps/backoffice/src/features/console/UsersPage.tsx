@@ -12,6 +12,7 @@ import {
   DialogTitle,
   FormField,
   Input,
+  popup,
   Table,
   TableBody,
   TableCell,
@@ -38,7 +39,6 @@ export function UsersPage() {
   const myId = useAuth((s) => s.me?.user?.id);
   const locale = currentLocale();
   const [inviting, setInviting] = useState(false);
-  const [disabling, setDisabling] = useState<AdminUser | null>(null);
   const { data, error } = useQuery({ queryKey: consoleKeys.users, queryFn: listAdmins });
   const reload = () => queryClient.invalidateQueries({ queryKey: consoleKeys.users });
   const change = useMutation({
@@ -47,9 +47,18 @@ export function UsersPage() {
       toast.success(msg('success.staff.updated'));
       await reload();
     },
-    onError: (e) => toast.error(errorText(e, t('failed'))),
-    onSettled: () => setDisabling(null),
+    onError: (e) => void popup.error(errorText(e, t('failed'))),
   });
+
+  async function disable(user: AdminUser) {
+    const sure = await popup.confirm({
+      title: t('users.disableTitle', { name: user.fullName ?? '' }),
+      body: t('users.disableBody'),
+      confirmLabel: t('users.disableConfirm'),
+      danger: true,
+    });
+    if (sure && user.id) change.mutate({ id: user.id, status: 'DISABLED' });
+  }
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-4">
@@ -105,7 +114,8 @@ export function UsersPage() {
                         size="sm"
                         variant="ghost"
                         className="text-danger"
-                        onClick={() => setDisabling(u)}
+                        disabled={change.isPending}
+                        onClick={() => void disable(u)}
                       >
                         {t('users.disable')}
                       </Button>
@@ -119,24 +129,6 @@ export function UsersPage() {
       )}
 
       <InviteAdminDialog open={inviting} onOpenChange={setInviting} onInvited={() => void reload()} />
-      <Dialog open={disabling !== null} onOpenChange={(open) => (open ? null : setDisabling(null))}>
-        <DialogContent>
-          <DialogTitle>{t('users.disableTitle', { name: disabling?.fullName ?? '' })}</DialogTitle>
-          <DialogDescription>{t('users.disableBody')}</DialogDescription>
-          <div className="mt-4 flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => setDisabling(null)}>
-              {t('cancel')}
-            </Button>
-            <Button
-              variant="danger"
-              disabled={change.isPending}
-              onClick={() => disabling?.id && change.mutate({ id: disabling.id, status: 'DISABLED' })}
-            >
-              {t('users.disableConfirm')}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
@@ -179,7 +171,7 @@ function InviteAdminDialog({
       const { email, fullName } = error instanceof ApiError ? error.fieldErrors() : {};
       if (email) setError('email', { message: email });
       if (fullName) setError('fullName', { message: fullName });
-      if (!email && !fullName) toast.error(errorText(error, t('failed')));
+      if (!email && !fullName) void popup.error(errorText(error, t('failed')));
     }
   }
 

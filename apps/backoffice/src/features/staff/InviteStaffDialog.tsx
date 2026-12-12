@@ -8,6 +8,7 @@ import {
   DialogTitle,
   FormField,
   Input,
+  popup,
   toast,
 } from '@vendora/ui';
 import { useForm } from 'react-hook-form';
@@ -56,7 +57,7 @@ export function InviteStaffDialog({
       for (const [name, message] of Object.entries(fields)) {
         if (name === 'email' || name === 'fullName' || name === 'role') setError(name, { message });
       }
-      if (Object.keys(fields).length === 0) toast.error(errorText(error, t('failed')));
+      if (Object.keys(fields).length === 0) void popup.error(errorText(error, t('failed')));
     }
   }
 

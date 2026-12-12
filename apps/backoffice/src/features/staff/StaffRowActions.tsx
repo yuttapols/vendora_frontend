@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, toast } from '@vendora/ui';
-import { useState } from 'react';
+import { Button, popup, toast } from '@vendora/ui';
 import { useTranslation } from 'react-i18next';
 import { errorText, msg } from '../../lib/messages';
 import { patchStaff, resendInvite, type PatchStaff, type Staff } from './api';
@@ -11,7 +10,6 @@ export const staffKey = ['staff'] as const;
 export function StaffRowActions({ staff }: { staff: Staff }) {
   const { t } = useTranslation('staff');
   const queryClient = useQueryClient();
-  const [confirming, setConfirming] = useState(false);
   const id = staff.id ?? 0;
   const name = staff.fullName || staff.email || '';
 
@@ -21,14 +19,23 @@ export function StaffRowActions({ staff }: { staff: Staff }) {
       toast.success(msg('success.staff.updated'));
       await queryClient.invalidateQueries({ queryKey: staffKey });
     },
-    onError: (error) => toast.error(errorText(error, t('failed'))),
-    onSettled: () => setConfirming(false),
+    onError: (error) => void popup.error(errorText(error, t('failed'))),
   });
   const resend = useMutation({
     mutationFn: () => resendInvite(id),
     onSuccess: () => toast.success(msg('success.email.sent')),
-    onError: (error) => toast.error(errorText(error, t('failed'))),
+    onError: (error) => void popup.error(errorText(error, t('failed'))),
   });
+
+  async function disable() {
+    const sure = await popup.confirm({
+      title: t('disable.title', { name }),
+      body: t('disable.body'),
+      confirmLabel: t('disable.confirm'),
+      danger: true,
+    });
+    if (sure) patch.mutate({ status: 'DISABLED' });
+  }
 
   const disabled = staff.status === 'DISABLED';
   return (
@@ -58,28 +65,16 @@ export function StaffRowActions({ staff }: { staff: Staff }) {
           {t('actions.enable')}
         </Button>
       ) : (
-        <Button size="sm" variant="ghost" className="text-danger" onClick={() => setConfirming(true)}>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="text-danger"
+          disabled={patch.isPending}
+          onClick={() => void disable()}
+        >
           {t('actions.disable')}
         </Button>
       )}
-      <Dialog open={confirming} onOpenChange={setConfirming}>
-        <DialogContent>
-          <DialogTitle>{t('disable.title', { name })}</DialogTitle>
-          <DialogDescription>{t('disable.body')}</DialogDescription>
-          <div className="mt-4 flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => setConfirming(false)}>
-              {t('cancel')}
-            </Button>
-            <Button
-              variant="danger"
-              disabled={patch.isPending}
-              onClick={() => patch.mutate({ status: 'DISABLED' })}
-            >
-              {t('disable.confirm')}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

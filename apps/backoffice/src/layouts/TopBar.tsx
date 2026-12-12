@@ -1,4 +1,4 @@
-import { Button, cn, toast } from '@vendora/ui';
+import { Button, cn, popup } from '@vendora/ui';
 import type { Locale } from '@vendora/i18n';
 import { LogOut, Menu, Monitor, Moon, Sun } from 'lucide-react';
 import { useState } from 'react';
@@ -31,10 +31,16 @@ export function TopBar({ title, onOpenMenu }: { title: string; onOpenMenu: () =>
   }
 
   async function onLogout() {
+    const sure = await popup.confirm({
+      title: t('account.logoutTitle'),
+      body: t('account.logoutBody'),
+      confirmLabel: t('account.logout'),
+    });
+    if (!sure) return;
     try {
       await logout();
     } catch (error) {
-      toast.error(errorText(error, t('auth:networkError')));
+      void popup.error(errorText(error, t('auth:networkError')));
       return;
     }
     navigate('/login', { replace: true });

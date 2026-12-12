@@ -126,4 +126,16 @@ describe('StaffPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'ลองอีกครั้ง' }));
     expect(await screen.findByText('พนักงานใหม่')).toBeTruthy();
   });
+
+  it('staff_disable_asksFirst', async () => {
+    vi.mocked(staffApi.listStaff).mockResolvedValue(STAFF as never);
+    vi.mocked(staffApi.patchStaff).mockClear();
+    renderPage();
+    fireEvent.click((await screen.findAllByRole('button', { name: 'ระงับการใช้งาน' }))[0]!);
+    const ask = await screen.findByRole('alertdialog');
+    expect(ask.textContent).toContain('ผู้จัดการ');
+    expect(staffApi.patchStaff).not.toHaveBeenCalled();
+    fireEvent.click(within(ask).getAllByRole('button').at(-1)!);
+    await waitFor(() => expect(staffApi.patchStaff).toHaveBeenCalledWith(2, { status: 'DISABLED' }));
+  });
 });

@@ -3,10 +3,7 @@ import { formatDate, formatDateTime, formatMoney } from '@vendora/i18n';
 import {
   Button,
   Card,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
+  popup,
   Table,
   TableBody,
   TableCell,
@@ -65,7 +62,7 @@ function ShopDetail({ id }: { id: number }) {
   const { t } = useTranslation('console');
   const queryClient = useQueryClient();
   const locale = currentLocale();
-  const [dialog, setDialog] = useState<'suspend' | 'reset' | null>(null);
+  const [suspending, setSuspending] = useState(false);
   const { data, error } = useQuery({ queryKey: consoleKeys.company(id), queryFn: () => getCompany(id) });
   const audit = useQuery({
     queryKey: consoleKeys.companyAudit(id),
@@ -78,11 +75,11 @@ function ShopDetail({ id }: { id: number }) {
   const suspend = useMutation({
     mutationFn: (reason: string) => suspendCompany(id, reason),
     onSuccess: async () => {
-      setDialog(null);
+      setSuspending(false);
       toast.success(msg('success.company.suspended'));
       await refresh();
     },
-    onError: (e) => toast.error(errorText(e, t('failed'))),
+    onError: (e) => void popup.error(errorText(e, t('failed'))),
   });
   const activate = useMutation({
     mutationFn: () => activateCompany(id),
@@ -90,16 +87,15 @@ function ShopDetail({ id }: { id: number }) {
       toast.success(msg('success.company.activated'));
       await refresh();
     },
-    onError: (e) => toast.error(errorText(e, t('failed'))),
+    onError: (e) => void popup.error(errorText(e, t('failed'))),
   });
   const reset = useMutation({
     mutationFn: () => resetOwnerPassword(id),
     onSuccess: async () => {
-      setDialog(null);
       toast.success(msg('success.email.sent'));
       await queryClient.invalidateQueries({ queryKey: consoleKeys.companyAudit(id) });
     },
-    onError: (e) => toast.error(errorText(e, t('failed'))),
+    onError: (e) => void popup.error(errorText(e, t('failed'))),
   });
 
   if (error) {
@@ -115,6 +111,14 @@ function ShopDetail({ id }: { id: number }) {
   const owner = adminsOf(staff)[0];
   // The backend resets the first ACTIVE admin; an invited owner has no password yet.
   const canReset = owner?.status === 'ACTIVE';
+  async function askReset() {
+    const sure = await popup.confirm({
+      title: t('reset.title'),
+      body: t('reset.body', { email: owner?.email ?? '' }),
+      confirmLabel: t('reset.confirm'),
+    });
+    if (sure) reset.mutate();
+  }
   const invited = staff.filter((s) => s.status === 'INVITED').length;
   const suspended = c.status === 'SUSPENDED';
   const date = (iso?: string) => (iso ? formatDate(iso, locale, PLATFORM_TZ) : t('detail.empty'));
@@ -144,7 +148,7 @@ function ShopDetail({ id }: { id: number }) {
           </p>
         </div>
         <CompanyStatusBadge status={c.status} />
-        <Button variant="secondary" disabled={!canReset} onClick={() => setDialog('reset')}>
+        <Button variant="secondary" disabled={!canReset || reset.isPending} onClick={() => void askReset()}>
           <KeyRound aria-hidden className="size-4" />
           {t('detail.resetOwner')}
         </Button>
@@ -157,7 +161,7 @@ function ShopDetail({ id }: { id: number }) {
             key="suspend"
             variant="secondary"
             className="text-danger"
-            onClick={() => setDialog('suspend')}
+            onClick={() => setSuspending(true)}
           >
             {t('detail.suspend')}
           </Button>
@@ -252,26 +256,12 @@ function ShopDetail({ id }: { id: number }) {
       </div>
 
       <SuspendDialog
-        open={dialog === 'suspend'}
+        open={suspending}
         name={c.name ?? ''}
         pending={suspend.isPending}
-        onOpenChange={(open) => setDialog(open ? 'suspend' : null)}
+        onOpenChange={setSuspending}
         onConfirm={(reason) => suspend.mutate(reason)}
       />
-      <Dialog open={dialog === 'reset'} onOpenChange={(open) => setDialog(open ? 'reset' : null)}>
-        <DialogContent>
-          <DialogTitle>{t('reset.title')}</DialogTitle>
-          <DialogDescription>{t('reset.body', { email: owner?.email ?? '' })}</DialogDescription>
-          <div className="mt-4 flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => setDialog(null)}>
-              {t('cancel')}
-            </Button>
-            <Button disabled={reset.isPending} onClick={() => reset.mutate()}>
-              {t('reset.confirm')}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

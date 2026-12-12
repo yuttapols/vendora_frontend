@@ -23,7 +23,9 @@
   },
   "account": {
     "menu": "My account",
-    "logout": "Log out"
+    "logout": "Log out",
+    "logoutTitle": "Log out?",
+    "logoutBody": "Anything you have not saved will be lost."
   },
   "shop": {
     "label": "Shop"
@@ -44,5 +46,12 @@
     "greeting": "Hello {{name}}",
     "placeholderTitle": "Dashboard is coming",
     "placeholderBody": "Today's sales, orders and payments will appear here in the next release. Meanwhile, set up your shop and invite your staff."
+  },
+  "popup": {
+    "ok": "OK",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "error": "That did not work",
+    "warning": "Please check"
   }
 }

@@ -41,7 +41,8 @@
   },
   "account": {
     "logout": "ออกจากระบบ",
-    "hello": "สวัสดี {name}"
+    "hello": "สวัสดี {name}",
+    "logoutTitle": "ออกจากระบบใช่ไหม"
   },
   "auth": {
     "tabs": "บัญชีสมาชิก",

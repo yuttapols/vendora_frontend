@@ -1,9 +1,9 @@
 import { ApiError } from '@vendora/api-client';
-import { Toaster } from '@vendora/ui';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Popups } from '../app/Popups';
 import { authStore } from '../lib/auth-store';
 import { meFixture } from '../test/fixtures';
 import { LocationProbe } from '../test/render';
@@ -18,10 +18,14 @@ function renderBar() {
         <Route path="/" element={<TopBar title="หน้าหลัก" onOpenMenu={() => {}} />} />
         <Route path="*" element={<LocationProbe />} />
       </Routes>
-      <Toaster />
+      <Popups />
     </MemoryRouter>,
   );
 }
+
+const clickLogout = () => userEvent.click(screen.getByRole('button', { name: 'ออกจากระบบ' }));
+const answer = async (name: string) =>
+  userEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name }));
 
 describe('TopBar', () => {
   beforeEach(() =>
@@ -33,7 +37,8 @@ describe('TopBar', () => {
     const busy = new ApiError(503, '503', 'ระบบไม่ว่าง', null);
     authStore.setState({ logout: vi.fn(async () => Promise.reject(busy)) });
     renderBar();
-    await userEvent.click(screen.getByRole('button', { name: 'ออกจากระบบ' }));
+    await clickLogout();
+    await answer('ออกจากระบบ');
     expect(await screen.findByText('ระบบไม่ว่าง')).toBeTruthy();
     expect(screen.queryByTestId('where')).toBeNull();
   });
@@ -41,7 +46,20 @@ describe('TopBar', () => {
   it('logout_done_goesToLogin', async () => {
     authStore.setState({ logout: vi.fn(async () => {}) });
     renderBar();
-    await userEvent.click(screen.getByRole('button', { name: 'ออกจากระบบ' }));
+    await clickLogout();
+    await answer('ออกจากระบบ');
     expect((await screen.findByTestId('where')).textContent).toBe('/login');
+  });
+
+  it('logout_asksFirst_cancelStaysLoggedIn', async () => {
+    const logout = vi.fn(async () => {});
+    authStore.setState({ logout });
+    renderBar();
+    await clickLogout();
+    expect(await screen.findByRole('alertdialog', { name: 'ออกจากระบบใช่ไหม' })).toBeTruthy();
+    expect(logout).not.toHaveBeenCalled();
+    await answer('ยกเลิก');
+    expect(logout).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('where')).toBeNull();
   });
 });

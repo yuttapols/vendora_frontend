@@ -41,7 +41,8 @@
   },
   "account": {
     "logout": "Log out",
-    "hello": "Hi {name}"
+    "hello": "Hi {name}",
+    "logoutTitle": "Log out?"
   },
   "auth": {
     "tabs": "Member account",

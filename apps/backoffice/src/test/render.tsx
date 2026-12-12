@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
+import { Popups } from '../app/Popups';
 
 export function LocationProbe() {
   const loc = useLocation();
@@ -24,6 +25,7 @@ export function renderRoute(
           <Route path="*" element={<LocationProbe />} />
         </Routes>
       </MemoryRouter>
+      <Popups />
     </QueryClientProvider>,
   );
 }
