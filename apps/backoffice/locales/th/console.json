@@ -1,0 +1,168 @@
+{
+  "cancel": "ยกเลิก",
+  "failed": "ทำรายการไม่สำเร็จ กรุณาลองใหม่",
+  "status": {
+    "PENDING_VERIFICATION": "รอยืนยันอีเมล",
+    "ACTIVE": "ใช้งาน",
+    "SUSPENDED": "ระงับ"
+  },
+  "shopType": {
+    "RETAIL_QUEUE": "รับคิว (A)",
+    "DINE_IN_TABLE": "สั่งผ่านโต๊ะ (B)"
+  },
+  "locale": {
+    "th": "ไทย",
+    "en": "English"
+  },
+  "dashboard": {
+    "byStatus": "ร้านตามสถานะ",
+    "byShopType": "ร้านตามประเภท",
+    "newLast7Days": "ร้านใหม่ 7 วัน",
+    "todaySales": "ยอดรวมแพลตฟอร์มวันนี้",
+    "outboxDead": "อีเมลส่งไม่ออก",
+    "viewShops": "ดูร้านค้าทั้งหมด",
+    "viewSystem": "ดูระบบ & Outbox"
+  },
+  "shops": {
+    "create": "สร้างร้านใหม่",
+    "searchLabel": "ค้นหาร้าน",
+    "searchPlaceholder": "ค้นหาชื่อร้านหรือ slug",
+    "search": "ค้นหา",
+    "statusFilter": "สถานะ",
+    "typeFilter": "ประเภท",
+    "all": "ทั้งหมด",
+    "empty": "ไม่พบร้านที่ตรงกับเงื่อนไข",
+    "listLabel": "รายชื่อร้าน",
+    "total": "ทั้งหมด {{count}} ร้าน",
+    "pageOf": "หน้า {{page}} จาก {{pages}}",
+    "prev": "ก่อนหน้า",
+    "next": "ถัดไป",
+    "manage": "จัดการ",
+    "columns": {
+      "shop": "ร้าน",
+      "type": "ประเภท",
+      "status": "สถานะ",
+      "owner": "เจ้าของ",
+      "createdAt": "สมัครเมื่อ",
+      "actions": "การทำงาน"
+    },
+    "scopeNote": "Console ดูและจัดการระดับร้าน (สร้าง ระงับ reset รหัสเจ้าของร้าน) ได้ แต่ทำรายการแทนร้านไม่ได้ ทุกการกระทำบันทึกลง audit log"
+  },
+  "detail": {
+    "back": "ร้านค้าทั้งหมด",
+    "sales30d": "ยอดขาย 30 วัน",
+    "staffCount": "พนักงาน",
+    "invitedCount": "{{count}} รอตอบรับเชิญ",
+    "published": "เปิดหน้าร้าน",
+    "publishedYes": "เปิดแล้ว",
+    "publishedNo": "ยังไม่เปิด",
+    "info": "ข้อมูลร้าน",
+    "owner": "เจ้าของ",
+    "phone": "โทร",
+    "defaultLocale": "ภาษาเริ่มต้น",
+    "taxId": "เลขผู้เสียภาษี",
+    "address": "ที่อยู่",
+    "createdAt": "สมัครเมื่อ",
+    "onboardedAt": "ตั้งค่าเสร็จเมื่อ",
+    "suspendedReason": "เหตุผลที่ระงับ",
+    "staff": "พนักงาน",
+    "audit": "Audit log ของร้านนี้",
+    "viewAllAudit": "ดูทั้งหมด",
+    "noAudit": "ยังไม่มีรายการ",
+    "resetOwner": "Reset รหัสเจ้าของ",
+    "suspend": "ระงับร้าน",
+    "activate": "เปิดใช้งานร้าน",
+    "summaryNote": "SUPER_ADMIN เห็นตัวเลขสรุปเท่านั้น ไม่เห็นสลิปหรือข้อมูลลูกค้ารายคน",
+    "empty": "—"
+  },
+  "suspend": {
+    "title": "ระงับร้าน {{name}}",
+    "body": "พนักงานทุกคนจะถูกออกจากระบบ และหน้าร้านจะแสดงว่าไม่พบร้านค้า",
+    "reason": "เหตุผล",
+    "reasonHint": "บันทึกลง audit log",
+    "confirm": "ยืนยันระงับ"
+  },
+  "reset": {
+    "title": "ส่งลิงก์ตั้งรหัสใหม่ให้เจ้าของร้าน",
+    "body": "ระบบจะส่งอีเมลลิงก์ตั้งรหัสผ่านใหม่ไปที่ {{email}}",
+    "confirm": "ส่งอีเมล"
+  },
+  "create": {
+    "title": "สร้างร้านใหม่",
+    "description": "สร้างร้านและส่งคำเชิญให้เจ้าของร้านทางอีเมล (ไม่ต้องยืนยันอีเมลก่อน)",
+    "shopName": "ชื่อร้าน",
+    "slug": "ชื่อร้านใน URL",
+    "slugHint": "a-z, 0-9 และขีด (-) ยาว 3–40 ตัว",
+    "shopType": "ประเภทร้าน",
+    "locale": "ภาษาเริ่มต้น",
+    "ownerFullName": "ชื่อเจ้าของร้าน",
+    "ownerEmail": "อีเมลเจ้าของร้าน",
+    "submit": "สร้างร้าน"
+  },
+  "users": {
+    "invite": "เพิ่มผู้ดูแล",
+    "inviteTitle": "เพิ่มผู้ดูแลแพลตฟอร์ม",
+    "inviteDescription": "ส่งคำเชิญทางอีเมล ผู้รับจะได้สิทธิ์ SUPER_ADMIN",
+    "email": "อีเมล",
+    "fullName": "ชื่อ-นามสกุล",
+    "status": "สถานะ",
+    "lastLogin": "เข้าใช้ล่าสุด",
+    "actions": "การทำงาน",
+    "never": "ยังไม่เคย",
+    "you": "คุณ",
+    "submit": "ส่งคำเชิญ",
+    "disable": "ระงับการใช้งาน",
+    "enable": "เปิดใช้งาน",
+    "listLabel": "รายชื่อผู้ดูแลแพลตฟอร์ม",
+    "userStatus": {
+      "ACTIVE": "ใช้งาน",
+      "INVITED": "รอตอบรับ",
+      "DISABLED": "ระงับ"
+    },
+    "disableTitle": "ระงับ {{name}}",
+    "disableBody": "ผู้ดูแลคนนี้จะถูกออกจากระบบทันทีและเข้า Console ไม่ได้",
+    "disableConfirm": "ยืนยันระงับ"
+  },
+  "audit": {
+    "companyId": "รหัสร้าน",
+    "action": "action",
+    "filter": "กรอง",
+    "clear": "ล้าง",
+    "loadMore": "โหลดเพิ่ม",
+    "empty": "ไม่มีรายการ",
+    "end": "แสดงครบแล้ว",
+    "listLabel": "รายการ audit log",
+    "columns": {
+      "time": "เวลา",
+      "actor": "โดย",
+      "action": "action",
+      "entity": "รายการ",
+      "shop": "ร้าน",
+      "ip": "IP"
+    },
+    "actorType": {
+      "STAFF": "พนักงาน",
+      "SUPER_ADMIN": "ผู้ดูแลแพลตฟอร์ม",
+      "CUSTOMER": "ลูกค้า",
+      "SYSTEM": "ระบบ",
+      "GUEST": "ลูกค้าไม่ล็อกอิน"
+    }
+  },
+  "system": {
+    "db": "ฐานข้อมูล",
+    "redis": "Redis",
+    "dbSize": "ขนาดฐานข้อมูล",
+    "sse": "การเชื่อมต่อ realtime",
+    "outbox": "Outbox (อีเมลและงานเบื้องหลัง)",
+    "outboxEmpty": "ไม่มีงานค้าง",
+    "refresh": "รีเฟรช",
+    "up": "ปกติ",
+    "down": "มีปัญหา",
+    "outboxStatus": {
+      "PENDING": "รอส่ง",
+      "SENT": "ส่งแล้ว",
+      "FAILED": "รอส่งซ้ำ",
+      "DEAD": "ส่งไม่ออก"
+    }
+  }
+}

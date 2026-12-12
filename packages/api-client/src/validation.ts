@@ -231,3 +231,57 @@ export const customerRegisterSchema = z
   });
 
 export const customerLoginSchema = z.object({ identifier: requiredText(254), password });
+
+/** Console (SUPER_ADMIN), matching ConsoleCreateCompanyRequest / SuspendRequest / CreateSuperAdminRequest. */
+export const suspendCompanySchema = z.object({ reason: requiredText(300) });
+export const consoleCreateCompanySchema = z.object({
+  shopName,
+  slug,
+  shopType,
+  locale,
+  ownerEmail: email,
+  ownerFullName: personName,
+});
+export const createSuperAdminSchema = z.object({ email, fullName: personName });
+
+export const companyStatus = z.enum(['PENDING_VERIFICATION', 'ACTIVE', 'SUSPENDED'], { error: ONE_OF });
+
+/** Parses each URL search param on its own: a bad value is dropped, never sent to the API. */
+function urlQuery<T extends Record<string, z.ZodType>>(shape: T) {
+  const lenient = Object.fromEntries(
+    Object.entries(shape).map(([k, v]) => [k, v.optional().catch(undefined)]),
+  ) as { [K in keyof T]: z.ZodCatch<z.ZodOptional<T[K]>> };
+  return z
+    .object(lenient)
+    .transform(
+      (v) =>
+        Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined && x !== '')) as Partial<
+          z.output<z.ZodObject<T>>
+        >,
+    );
+}
+
+const pageNumber = z
+  .string()
+  .regex(/^[0-9]{1,6}$/)
+  .transform(Number);
+const idParam = z
+  .string()
+  .regex(/^[1-9][0-9]{0,17}$/)
+  .transform(Number);
+
+export const consoleShopQuery = urlQuery({
+  q: z
+    .string()
+    .trim()
+    .max(100)
+    .refine((v) => !CONTROL_CHARS.test(v)),
+  status: companyStatus,
+  shopType,
+  page: pageNumber,
+}).transform((v) => ({ ...v, page: v.page ?? 0 }));
+
+export const auditLogQuery = urlQuery({
+  companyId: idParam,
+  action: z.string().regex(/^[A-Z][A-Z_]{0,49}$/),
+});

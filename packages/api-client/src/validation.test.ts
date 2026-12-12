@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  auditLogQuery,
   bankAccountNo,
+  consoleCreateCompanySchema,
+  consoleShopQuery,
+  createSuperAdminSchema,
+  suspendCompanySchema,
   businessHoursSchema,
   customerRegisterSchema,
   email,
@@ -161,5 +166,46 @@ describe('form schemas', () => {
     expect(errorsOf(customerRegisterSchema.safeParse({ ...base, phone: '', email: '' }))).toEqual([
       'phone:validation.required',
     ]);
+  });
+
+  it('console_suspendReasonRequiredAndCapped', () => {
+    expect(errorsOf(suspendCompanySchema.safeParse({ reason: '   ' }))).toEqual([
+      'reason:validation.required',
+    ]);
+    expect(errorsOf(suspendCompanySchema.safeParse({ reason: 'x'.repeat(301) }))).toEqual([
+      'reason:validation.maxLength',
+    ]);
+    expect(suspendCompanySchema.parse({ reason: '  ค้างชำระ  ' })).toEqual({ reason: 'ค้างชำระ' });
+  });
+
+  it('console_createCompanyMatchesBackendRequest', () => {
+    const ok = {
+      shopName: 'ร้านใหม่',
+      slug: 'new-shop',
+      shopType: 'RETAIL_QUEUE',
+      locale: 'th',
+      ownerEmail: ' Owner@Shop.test ',
+      ownerFullName: 'เจ้าของ',
+    };
+    expect(consoleCreateCompanySchema.parse(ok).ownerEmail).toBe('Owner@Shop.test');
+    expect(consoleCreateCompanySchema.safeParse({ ...ok, slug: 'admin' }).success).toBe(false);
+    expect(consoleCreateCompanySchema.safeParse({ ...ok, shopType: 'OTHER' }).success).toBe(false);
+    expect(createSuperAdminSchema.safeParse({ email: 'a@b.co', fullName: '' }).success).toBe(false);
+  });
+
+  it('console_urlParamsAreParsedNotTrusted', () => {
+    expect(consoleShopQuery.parse({ q: ' cafe ', status: 'SUSPENDED', shopType: 'x', page: '2' })).toEqual({
+      q: 'cafe',
+      status: 'SUSPENDED',
+      page: 2,
+    });
+    expect(consoleShopQuery.parse({ status: "ACTIVE' OR 1=1", page: '-1', q: 'x'.repeat(101) })).toEqual({
+      page: 0,
+    });
+    expect(auditLogQuery.parse({ companyId: '12', action: 'COMPANY_SUSPENDED' })).toEqual({
+      companyId: 12,
+      action: 'COMPANY_SUSPENDED',
+    });
+    expect(auditLogQuery.parse({ companyId: '1e3', action: '<script>' })).toEqual({});
   });
 });

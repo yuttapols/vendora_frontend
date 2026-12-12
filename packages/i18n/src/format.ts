@@ -35,6 +35,17 @@ export function formatDate(iso: string, locale: Locale, timeZone: string): strin
   }).format(date);
 }
 
+/** An instant with its clock time, for logs: 24-hour in Thai, 12-hour in English. */
+export function formatDateTime(iso: string, locale: Locale, timeZone: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) throw new RangeError(`invalid date: ${iso}`);
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone,
+  }).format(date);
+}
+
 /** `HH:mm` (business hours) → 24-hour in Thai, 12-hour in English. */
 export function formatTime(hhmm: string, locale: Locale): string {
   const m = HHMM.exec(hhmm);

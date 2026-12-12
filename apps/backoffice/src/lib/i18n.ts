@@ -3,12 +3,14 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import enAuth from '../../locales/en/auth.json';
 import enCommon from '../../locales/en/common.json';
+import enConsole from '../../locales/en/console.json';
 import enNav from '../../locales/en/nav.json';
 import enOnboarding from '../../locales/en/onboarding.json';
 import enSettings from '../../locales/en/settings.json';
 import enStaff from '../../locales/en/staff.json';
 import thAuth from '../../locales/th/auth.json';
 import thCommon from '../../locales/th/common.json';
+import thConsole from '../../locales/th/console.json';
 import thNav from '../../locales/th/nav.json';
 import thOnboarding from '../../locales/th/onboarding.json';
 import thSettings from '../../locales/th/settings.json';
@@ -33,6 +35,7 @@ void i18n.use(initReactI18next).init({
       settings: thSettings,
       onboarding: thOnboarding,
       staff: thStaff,
+      console: thConsole,
     },
     en: {
       common: enCommon,
@@ -41,12 +44,13 @@ void i18n.use(initReactI18next).init({
       settings: enSettings,
       onboarding: enOnboarding,
       staff: enStaff,
+      console: enConsole,
     },
   },
   lng: resolveLocale([storedLocale()], 'th'),
   fallbackLng: 'th',
   defaultNS: 'common',
-  ns: ['common', 'nav', 'auth', 'settings', 'onboarding', 'staff'],
+  ns: ['common', 'nav', 'auth', 'settings', 'onboarding', 'staff', 'console'],
   interpolation: { escapeValue: false }, // React escapes output
   returnNull: false,
 });

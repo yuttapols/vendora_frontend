@@ -2,8 +2,9 @@ import type { ComponentProps } from 'react';
 import { cn } from '../cn';
 
 export function Table({ className, ...props }: ComponentProps<'table'>) {
+  // relative: keeps sr-only cells (absolute) inside the scroll box, or they widen the page.
   return (
-    <div className="w-full overflow-x-auto">
+    <div className="relative w-full overflow-x-auto">
       <table className={cn('w-full border-collapse text-sm tabular-nums', className)} {...props} />
     </div>
   );

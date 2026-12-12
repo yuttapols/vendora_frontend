@@ -1,4 +1,5 @@
-import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
+import { lazy, Suspense } from 'react';
+import { createBrowserRouter, Navigate, Outlet, type RouteObject } from 'react-router';
 import { AcceptInvitePage } from '../features/auth/AcceptInvitePage';
 import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage';
 import { LoginPage } from '../features/auth/LoginPage';
@@ -9,7 +10,7 @@ import { OnboardingWizard } from '../features/onboarding/OnboardingWizard';
 import { BusinessHoursSettings } from '../features/settings/BusinessHoursSettings';
 import { PaymentSettings } from '../features/settings/PaymentSettings';
 import { ProfileSettings } from '../features/settings/ProfileSettings';
-import { SettingsLayout } from '../features/settings/SettingsLayout';
+import { Loading, SettingsLayout } from '../features/settings/SettingsLayout';
 import { ThemeSettings } from '../features/settings/ThemeSettings';
 import { StaffPage } from '../features/staff/StaffPage';
 import { StatusPage } from '../features/errors/StatusPage';
@@ -17,6 +18,22 @@ import { AppShell } from '../layouts/AppShell';
 import { useAuth } from '../lib/auth-store';
 import { roleOf } from '../lib/capabilities';
 import { RequireAuth } from './RequireAuth';
+
+// The console is only for SUPER_ADMIN, so shops never download it.
+const ConsoleDashboard = lazy(() =>
+  import('../features/console/ConsoleDashboard').then((m) => ({ default: m.ConsoleDashboard })),
+);
+const ShopsPage = lazy(() => import('../features/console/ShopsPage').then((m) => ({ default: m.ShopsPage })));
+const ShopDetailPage = lazy(() =>
+  import('../features/console/ShopDetailPage').then((m) => ({ default: m.ShopDetailPage })),
+);
+const UsersPage = lazy(() => import('../features/console/UsersPage').then((m) => ({ default: m.UsersPage })));
+const AuditLogPage = lazy(() =>
+  import('../features/console/AuditLogPage').then((m) => ({ default: m.AuditLogPage })),
+);
+const SystemPage = lazy(() =>
+  import('../features/console/SystemPage').then((m) => ({ default: m.SystemPage })),
+);
 
 function Home() {
   const role = useAuth((s) => roleOf(s.me));
@@ -45,7 +62,23 @@ export const routes: RouteObject[] = [
           {
             path: 'console',
             element: <RequireAuth roles={['SUPER_ADMIN']} />,
-            children: [{ index: true, element: <DashboardPlaceholder /> }],
+            children: [
+              {
+                element: (
+                  <Suspense fallback={<Loading />}>
+                    <Outlet />
+                  </Suspense>
+                ),
+                children: [
+                  { index: true, element: <ConsoleDashboard /> },
+                  { path: 'shops', element: <ShopsPage /> },
+                  { path: 'shops/:id', element: <ShopDetailPage /> },
+                  { path: 'users', element: <UsersPage /> },
+                  { path: 'audit', element: <AuditLogPage /> },
+                  { path: 'system', element: <SystemPage /> },
+                ],
+              },
+            ],
           },
           {
             path: 'staff',

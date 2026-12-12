@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayName, formatDate, formatMoney, formatTime } from './format';
+import { dayName, formatDate, formatDateTime, formatMoney, formatTime } from './format';
 import { resolveLocale } from './locales';
 
 describe('formatMoney', () => {
@@ -29,6 +29,18 @@ describe('formatDate', () => {
 
   it('date_rejectsInvalid', () => {
     expect(() => formatDate('not-a-date', 'th', 'Asia/Bangkok')).toThrow();
+  });
+});
+
+describe('formatDateTime', () => {
+  it('dateTime_usesTimezoneAndLocaleClock', () => {
+    const en = formatDateTime('2026-12-12T17:30:00Z', 'en', 'Asia/Bangkok');
+    expect(en).toContain('Dec 13, 2026');
+    expect(en).toMatch(/12:30\sAM/);
+    const th = formatDateTime('2026-12-12T17:30:00Z', 'th', 'Asia/Bangkok');
+    expect(th).toContain('2569');
+    expect(th).toContain('00:30');
+    expect(() => formatDateTime('nope', 'th', 'Asia/Bangkok')).toThrow();
   });
 });
 

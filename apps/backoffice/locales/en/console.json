@@ -1,0 +1,168 @@
+{
+  "cancel": "Cancel",
+  "failed": "Something went wrong. Please try again.",
+  "status": {
+    "PENDING_VERIFICATION": "Awaiting email",
+    "ACTIVE": "Active",
+    "SUSPENDED": "Suspended"
+  },
+  "shopType": {
+    "RETAIL_QUEUE": "Queue (A)",
+    "DINE_IN_TABLE": "Table ordering (B)"
+  },
+  "locale": {
+    "th": "ไทย",
+    "en": "English"
+  },
+  "dashboard": {
+    "byStatus": "Shops by status",
+    "byShopType": "Shops by type",
+    "newLast7Days": "New shops, 7 days",
+    "todaySales": "Platform sales today",
+    "outboxDead": "Undelivered emails",
+    "viewShops": "View all shops",
+    "viewSystem": "View system & outbox"
+  },
+  "shops": {
+    "create": "New shop",
+    "searchLabel": "Search shops",
+    "searchPlaceholder": "Shop name or slug",
+    "search": "Search",
+    "statusFilter": "Status",
+    "typeFilter": "Type",
+    "all": "All",
+    "empty": "No shops match these filters",
+    "listLabel": "Shops",
+    "total": "{{count}} shops",
+    "pageOf": "Page {{page}} of {{pages}}",
+    "prev": "Previous",
+    "next": "Next",
+    "manage": "Manage",
+    "columns": {
+      "shop": "Shop",
+      "type": "Type",
+      "status": "Status",
+      "owner": "Owner",
+      "createdAt": "Joined",
+      "actions": "Actions"
+    },
+    "scopeNote": "The console manages shops (create, suspend, reset the owner's password) but cannot act on a shop's behalf. Every action is written to the audit log."
+  },
+  "detail": {
+    "back": "All shops",
+    "sales30d": "Sales, 30 days",
+    "staffCount": "Staff",
+    "invitedCount": "{{count}} invited",
+    "published": "Storefront",
+    "publishedYes": "Published",
+    "publishedNo": "Not published",
+    "info": "Shop details",
+    "owner": "Owner",
+    "phone": "Phone",
+    "defaultLocale": "Default language",
+    "taxId": "Tax ID",
+    "address": "Address",
+    "createdAt": "Joined",
+    "onboardedAt": "Setup finished",
+    "suspendedReason": "Suspension reason",
+    "staff": "Staff",
+    "audit": "Audit log for this shop",
+    "viewAllAudit": "View all",
+    "noAudit": "Nothing yet",
+    "resetOwner": "Reset owner password",
+    "suspend": "Suspend shop",
+    "activate": "Activate shop",
+    "summaryNote": "Super admins see totals only — no slips or individual customer data.",
+    "empty": "—"
+  },
+  "suspend": {
+    "title": "Suspend {{name}}",
+    "body": "All staff are signed out and the storefront shows “shop not found”.",
+    "reason": "Reason",
+    "reasonHint": "Saved to the audit log",
+    "confirm": "Suspend"
+  },
+  "reset": {
+    "title": "Send the owner a password reset link",
+    "body": "A reset link will be emailed to {{email}}.",
+    "confirm": "Send email"
+  },
+  "create": {
+    "title": "New shop",
+    "description": "Creates the shop and emails the owner an invitation (no email verification needed).",
+    "shopName": "Shop name",
+    "slug": "Shop URL name",
+    "slugHint": "a-z, 0-9 and hyphens, 3–40 characters",
+    "shopType": "Shop type",
+    "locale": "Default language",
+    "ownerFullName": "Owner name",
+    "ownerEmail": "Owner email",
+    "submit": "Create shop"
+  },
+  "users": {
+    "invite": "Add admin",
+    "inviteTitle": "Add a platform admin",
+    "inviteDescription": "Sends an email invitation. The invitee becomes a SUPER_ADMIN.",
+    "email": "Email",
+    "fullName": "Full name",
+    "status": "Status",
+    "lastLogin": "Last sign-in",
+    "actions": "Actions",
+    "never": "Never",
+    "you": "You",
+    "submit": "Send invitation",
+    "disable": "Disable",
+    "enable": "Enable",
+    "listLabel": "Platform admins",
+    "userStatus": {
+      "ACTIVE": "Active",
+      "INVITED": "Invited",
+      "DISABLED": "Disabled"
+    },
+    "disableTitle": "Disable {{name}}",
+    "disableBody": "This admin is signed out at once and can no longer open the console.",
+    "disableConfirm": "Confirm"
+  },
+  "audit": {
+    "companyId": "Shop ID",
+    "action": "Action",
+    "filter": "Filter",
+    "clear": "Clear",
+    "loadMore": "Load more",
+    "empty": "No entries",
+    "end": "That's everything",
+    "listLabel": "Audit log entries",
+    "columns": {
+      "time": "Time",
+      "actor": "By",
+      "action": "Action",
+      "entity": "Item",
+      "shop": "Shop",
+      "ip": "IP"
+    },
+    "actorType": {
+      "STAFF": "Staff",
+      "SUPER_ADMIN": "Platform admin",
+      "CUSTOMER": "Customer",
+      "SYSTEM": "System",
+      "GUEST": "Guest"
+    }
+  },
+  "system": {
+    "db": "Database",
+    "redis": "Redis",
+    "dbSize": "Database size",
+    "sse": "Realtime connections",
+    "outbox": "Outbox (emails and background jobs)",
+    "outboxEmpty": "Nothing queued",
+    "refresh": "Refresh",
+    "up": "OK",
+    "down": "Problem",
+    "outboxStatus": {
+      "PENDING": "Pending",
+      "SENT": "Sent",
+      "FAILED": "Retrying",
+      "DEAD": "Undelivered"
+    }
+  }
+}

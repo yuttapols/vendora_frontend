@@ -4,6 +4,12 @@
     "title": "OpenAPI definition",
     "version": "v0"
   },
+  "servers": [
+    {
+      "url": "http://localhost:8091",
+      "description": "Generated server url"
+    }
+  ],
   "paths": {
     "/api/v1/admin/settings/theme": {
       "get": {
@@ -544,12 +550,91 @@
         }
       }
     },
+    "/api/v1/console/users": {
+      "get": {
+        "tags": [
+          "console-user-controller"
+        ],
+        "operationId": "list",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListStaffDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "console-user-controller"
+        ],
+        "operationId": "create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSuperAdminRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseStaffDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/console/outbox/{id}/retry": {
+      "post": {
+        "tags": [
+          "console-system-controller"
+        ],
+        "operationId": "retryOutbox",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/console/companies": {
       "get": {
         "tags": [
           "console-company-controller"
         ],
-        "operationId": "list",
+        "operationId": "list_1",
         "parameters": [
           {
             "name": "q",
@@ -620,7 +705,7 @@
         "tags": [
           "console-company-controller"
         ],
-        "operationId": "create",
+        "operationId": "create_1",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1155,6 +1240,47 @@
         }
       }
     },
+    "/api/v1/console/users/{id}": {
+      "patch": {
+        "tags": [
+          "console-user-controller"
+        ],
+        "operationId": "patch",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchSuperAdminRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseStaffDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/console/companies/{id}": {
       "get": {
         "tags": [
@@ -1189,7 +1315,7 @@
         "tags": [
           "console-company-controller"
         ],
-        "operationId": "patch",
+        "operationId": "patch_1",
         "parameters": [
           {
             "name": "id",
@@ -1230,7 +1356,7 @@
         "tags": [
           "staff-controller"
         ],
-        "operationId": "patch_1",
+        "operationId": "patch_2",
         "parameters": [
           {
             "name": "id",
@@ -1376,6 +1502,115 @@
         }
       }
     },
+    "/api/v1/console/system": {
+      "get": {
+        "tags": [
+          "console-system-controller"
+        ],
+        "operationId": "system",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseConsoleSystemDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/console/dashboard": {
+      "get": {
+        "tags": [
+          "console-dashboard-controller"
+        ],
+        "operationId": "dashboard",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseConsoleDashboardDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/console/audit-logs": {
+      "get": {
+        "tags": [
+          "console-audit-controller"
+        ],
+        "operationId": "list_2",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 50,
+              "minLength": 0
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "minLength": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseCursorResponseAuditLogDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/me": {
       "get": {
         "tags": [
@@ -1401,7 +1636,7 @@
         "tags": [
           "staff-controller"
         ],
-        "operationId": "list_1",
+        "operationId": "list_3",
         "responses": {
           "200": {
             "description": "OK",
@@ -1951,6 +2186,74 @@
           "email"
         ]
       },
+      "CreateSuperAdminRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "minLength": 0
+          },
+          "fullName": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "email",
+          "fullName"
+        ]
+      },
+      "ApiResponseStaffDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "errorDesc": {
+            "type": "string"
+          },
+          "displayMessage": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/StaffDto"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "StaffDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "email": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "lastLoginAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "ConsoleCreateCompanyRequest": {
         "type": "object",
         "properties": {
@@ -2246,54 +2549,6 @@
           "role"
         ]
       },
-      "ApiResponseStaffDto": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "type": "string"
-          },
-          "errorCode": {
-            "type": "string"
-          },
-          "errorDesc": {
-            "type": "string"
-          },
-          "displayMessage": {
-            "type": "string"
-          },
-          "data": {
-            "$ref": "#/components/schemas/StaffDto"
-          },
-          "requestId": {
-            "type": "string"
-          }
-        }
-      },
-      "StaffDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "email": {
-            "type": "string"
-          },
-          "fullName": {
-            "type": "string"
-          },
-          "role": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "lastLoginAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
       "ApiResponseOnboardingStatusDto": {
         "type": "object",
         "properties": {
@@ -2381,6 +2636,19 @@
             "type": "string"
           }
         }
+      },
+      "PatchSuperAdminRequest": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "ACTIVE|DISABLED"
+          }
+        },
+        "required": [
+          "status"
+        ]
       },
       "CompanyAdminPatch": {
         "type": "object",
@@ -2611,6 +2879,135 @@
           }
         }
       },
+      "ApiResponseListStaffDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "errorDesc": {
+            "type": "string"
+          },
+          "displayMessage": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffDto"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiResponseConsoleSystemDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "errorDesc": {
+            "type": "string"
+          },
+          "displayMessage": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ConsoleSystemDto"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "ConsoleSystemDto": {
+        "type": "object",
+        "properties": {
+          "dbStatus": {
+            "type": "string"
+          },
+          "redisStatus": {
+            "type": "string"
+          },
+          "dbSizeBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "outboxByStatus": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "sseConnections": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ApiResponseConsoleDashboardDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "errorDesc": {
+            "type": "string"
+          },
+          "displayMessage": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ConsoleDashboardDto"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "ConsoleDashboardDto": {
+        "type": "object",
+        "properties": {
+          "byStatus": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "byShopType": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "newLast7Days": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "todaySalesSatang": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "outboxDead": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "ApiResponsePageResponseConsoleCompanyRow": {
         "type": "object",
         "properties": {
@@ -2729,6 +3126,84 @@
           }
         }
       },
+      "ApiResponseCursorResponseAuditLogDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "errorDesc": {
+            "type": "string"
+          },
+          "displayMessage": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/CursorResponseAuditLogDto"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "AuditLogDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "companyId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "actorType": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "action": {
+            "type": "string"
+          },
+          "entityType": {
+            "type": "string"
+          },
+          "entityId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "detail": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "ip": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CursorResponseAuditLogDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditLogDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        }
+      },
       "ApiResponseMeResponse": {
         "type": "object",
         "properties": {
@@ -2796,32 +3271,6 @@
             "items": {
               "type": "string"
             }
-          }
-        }
-      },
-      "ApiResponseListStaffDto": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "type": "string"
-          },
-          "errorCode": {
-            "type": "string"
-          },
-          "errorDesc": {
-            "type": "string"
-          },
-          "displayMessage": {
-            "type": "string"
-          },
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/StaffDto"
-            }
-          },
-          "requestId": {
-            "type": "string"
           }
         }
       }
