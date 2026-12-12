@@ -1,8 +1,10 @@
 import { resolveLocale, type Locale } from '@vendora/i18n';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import enAuth from '../../locales/en/auth.json';
 import enCommon from '../../locales/en/common.json';
 import enNav from '../../locales/en/nav.json';
+import thAuth from '../../locales/th/auth.json';
 import thCommon from '../../locales/th/common.json';
 import thNav from '../../locales/th/nav.json';
 
@@ -18,13 +20,13 @@ function storedLocale(): string | undefined {
 
 void i18n.use(initReactI18next).init({
   resources: {
-    th: { common: thCommon, nav: thNav },
-    en: { common: enCommon, nav: enNav },
+    th: { common: thCommon, nav: thNav, auth: thAuth },
+    en: { common: enCommon, nav: enNav, auth: enAuth },
   },
   lng: resolveLocale([storedLocale()], 'th'),
   fallbackLng: 'th',
   defaultNS: 'common',
-  ns: ['common', 'nav'],
+  ns: ['common', 'nav', 'auth'],
   interpolation: { escapeValue: false }, // React escapes output
   returnNull: false,
 });

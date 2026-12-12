@@ -1,0 +1,39 @@
+import { ApiError } from '@vendora/api-client';
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import * as authApi from './api';
+import { VerifyEmailPage } from './VerifyEmailPage';
+
+vi.mock('./api', () => ({ verifyEmail: vi.fn(), resendVerification: vi.fn(), onboardingStatus: vi.fn() }));
+
+describe('VerifyEmailPage', () => {
+  beforeEach(() => history.replaceState(null, '', '/admin/verify-email?token=abc123'));
+
+  it('verify_invalidToken_showsExpiredLinkState', async () => {
+    vi.mocked(authApi.verifyEmail).mockRejectedValue(new ApiError(400, 'ER-001-007', 'ลิงก์หมดอายุ', null));
+    render(
+      <MemoryRouter>
+        <VerifyEmailPage />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByTestId('link-expired')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'ส่งลิงก์ยืนยันใหม่' })).toBeTruthy();
+    expect(authApi.verifyEmail).toHaveBeenCalledTimes(1);
+    expect(authApi.verifyEmail).toHaveBeenCalledWith('abc123');
+    // the one-time token is removed from the address bar
+    expect(location.search).not.toContain('token');
+  });
+
+  it('verify_missingToken_showsExpiredWithoutCallingApi', async () => {
+    history.replaceState(null, '', '/admin/verify-email');
+    vi.mocked(authApi.verifyEmail).mockClear();
+    render(
+      <MemoryRouter>
+        <VerifyEmailPage />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByTestId('link-expired')).toBeTruthy();
+    expect(authApi.verifyEmail).not.toHaveBeenCalled();
+  });
+});

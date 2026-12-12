@@ -31,7 +31,10 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     // Same-origin API in dev; keep Origin = http://localhost:5173 so backend CORS/CSRF checks see the real origin.
-    proxy: { '/api': { target: 'http://localhost:8080', changeOrigin: false } },
+    // API_PROXY_TARGET (dev only, never sent to the browser) lets a second backend run on another port.
+    proxy: {
+      '/api': { target: process.env.API_PROXY_TARGET ?? 'http://localhost:8080', changeOrigin: false },
+    },
   },
   preview: { port: 4173 },
 });

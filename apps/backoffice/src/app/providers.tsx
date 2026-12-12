@@ -2,7 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from '@vendora/ui';
 import { useEffect, useState, type ReactNode } from 'react';
 import { authStore } from '../lib/auth-store';
-import { applyAccountLocale } from '../lib/i18n';
+import i18n, { applyAccountLocale, currentLocale } from '../lib/i18n';
+import { loadMessages } from '../lib/messages';
 import { applyColorScheme, applyTheme, storedColorScheme } from '../lib/theme';
 
 /** Keeps <html> in step with the session: shop theme, account locale, OS colour scheme. */
@@ -14,6 +15,13 @@ function useSessionEffects() {
       applyTheme(state.me?.company?.theme);
       if (state.me) applyAccountLocale(state.me.user?.locale);
     });
+  }, []);
+
+  useEffect(() => {
+    void loadMessages(currentLocale());
+    const onLanguage = () => void loadMessages(currentLocale());
+    i18n.on('languageChanged', onLanguage);
+    return () => i18n.off('languageChanged', onLanguage);
   }, []);
 
   useEffect(() => {

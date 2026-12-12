@@ -50,6 +50,14 @@ describe('auth store', () => {
     expect(store.getState()).toMatchObject({ status: 'authenticated', accessToken: 'access-2' });
   });
 
+  it('adoptSession_keepsTokenAndLoadsMe', async () => {
+    const api = fakeApi();
+    const store = createAuthStore(api);
+    await store.getState().adoptSession({ accessToken: 'from-verify' });
+    expect(store.getState()).toMatchObject({ status: 'authenticated', accessToken: 'from-verify' });
+    expect(api.me).toHaveBeenCalledTimes(1);
+  });
+
   it('logout_clearsTokenFromMemory', async () => {
     const api = fakeApi();
     const store = createAuthStore(api);

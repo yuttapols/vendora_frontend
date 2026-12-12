@@ -24,7 +24,7 @@ const common = {
   clientVersion: CLIENT_VERSION,
 } as const;
 
-// Refresh and logout go through a client that never refreshes itself, or a 401 on /auth/refresh would loop.
+// Refresh and login go through a client that never refreshes itself, or a 401 on /auth/refresh would loop.
 const sessionApi = createApiClient({
   ...common,
   getAccessToken: () => null,
@@ -59,6 +59,7 @@ export const authApi: AuthApi = {
     return unwrap(await sessionApi.POST('/api/v1/auth/login', { body: { email, password } })) ?? {};
   },
   async logout() {
-    await sessionApi.POST('/api/v1/auth/logout', { body: {} });
+    // Needs the Bearer token (and a refresh if it just expired) or the server keeps the refresh token alive.
+    await api.POST('/api/v1/auth/logout', { body: {} });
   },
 };

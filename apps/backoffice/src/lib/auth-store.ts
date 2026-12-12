@@ -25,6 +25,8 @@ export interface AuthState {
   login(email: string, password: string): Promise<void>;
   logout(): Promise<void>;
   setSession(session: Pick<LoginResponse, 'accessToken'>): void;
+  /** A session handed out by verify-email / accept-invite: keep the token, then load /auth/me. */
+  adoptSession(session: Pick<LoginResponse, 'accessToken'>): Promise<void>;
   /** Called when a refresh failed mid-session. */
   expire(): void;
 }
@@ -53,7 +55,11 @@ export function createAuthStore(api: AuthApi): StoreApi<AuthState> {
     },
 
     async login(email, password) {
-      get().setSession(await api.login(email, password));
+      await get().adoptSession(await api.login(email, password));
+    },
+
+    async adoptSession(session) {
+      get().setSession(session);
       const me = await api.me();
       set({ me, status: 'authenticated' });
     },

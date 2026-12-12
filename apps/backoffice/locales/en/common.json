@@ -3,8 +3,17 @@
   "loading": "Loading…",
   "comingSoon": "Soon",
   "skipToContent": "Skip to content",
-  "language": { "label": "Language", "th": "ไทย", "en": "English" },
-  "colorScheme": { "label": "Color scheme", "light": "Light", "dark": "Dark", "system": "System" },
+  "language": {
+    "label": "Language",
+    "th": "ไทย",
+    "en": "English"
+  },
+  "colorScheme": {
+    "label": "Color scheme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
   "menu": {
     "open": "Open menu",
     "close": "Close menu",
@@ -12,19 +21,28 @@
     "expand": "Expand sidebar",
     "title": "Main menu"
   },
-  "account": { "menu": "My account", "logout": "Log out" },
-  "shop": { "label": "Shop" },
-  "console": { "label": "System admin" },
+  "account": {
+    "menu": "My account",
+    "logout": "Log out"
+  },
+  "shop": {
+    "label": "Shop"
+  },
+  "console": {
+    "label": "System admin"
+  },
   "forbidden": {
     "title": "No access",
     "body": "Your account is not allowed to use this page.",
     "back": "Back to home"
   },
-  "notFound": { "title": "Page not found", "back": "Back to home" },
+  "notFound": {
+    "title": "Page not found",
+    "back": "Back to home"
+  },
   "dashboard": {
     "greeting": "Hello {{name}}",
     "placeholderTitle": "Dashboard is coming",
     "placeholderBody": "Today's sales, orders and payments will appear here in the next release. Meanwhile, set up your shop and invite your staff."
-  },
-  "login": { "title": "Log in" }
+  }
 }

@@ -1,5 +1,9 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
-import { LoginPlaceholder } from '../features/auth/LoginPlaceholder';
+import { AcceptInvitePage } from '../features/auth/AcceptInvitePage';
+import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage';
+import { LoginPage } from '../features/auth/LoginPage';
+import { ResetPasswordPage } from '../features/auth/ResetPasswordPage';
+import { VerifyEmailPage } from '../features/auth/VerifyEmailPage';
 import { DashboardPlaceholder } from '../features/dashboard/DashboardPlaceholder';
 import { StatusPage } from '../features/errors/StatusPage';
 import { AppShell } from '../layouts/AppShell';
@@ -13,7 +17,12 @@ function Home() {
 }
 
 export const routes: RouteObject[] = [
-  { path: '/login', element: <LoginPlaceholder /> },
+  // Outside AppShell; paths match the links in backend emails (EmailLinks)
+  { path: '/login', element: <LoginPage /> },
+  { path: '/forgot-password', element: <ForgotPasswordPage /> },
+  { path: '/reset-password', element: <ResetPasswordPage /> },
+  { path: '/accept-invite', element: <AcceptInvitePage /> },
+  { path: '/verify-email', element: <VerifyEmailPage /> },
   {
     element: <RequireAuth />,
     children: [
