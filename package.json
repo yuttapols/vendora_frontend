@@ -1,0 +1,24 @@
+{
+  "name": "vendora-frontend",
+  "private": true,
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=24",
+    "pnpm": ">=10"
+  },
+  "scripts": {
+    "ci": "turbo run lint typecheck test build",
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "format": "prettier --write .",
+    "gen:api": "pnpm --filter @vendora/api-client gen:api"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2",
+    "turbo": "^2.11.14",
+    "typescript": "~6.0.3"
+  }
+}

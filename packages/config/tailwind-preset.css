@@ -1,0 +1,14 @@
+/* Shared Tailwind v4 tokens. Colors come from CSS variables set by the theme engine (packages/ui). */
+@theme {
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --font-sans: 'Noto Sans Thai Looped', system-ui, sans-serif;
+  --font-print: 'Sarabun', sans-serif;
+  --color-primary: var(--vd-primary);
+  --color-primary-foreground: var(--vd-on-primary);
+  --color-background: var(--vd-bg);
+  --color-foreground: var(--vd-fg);
+  --color-muted: var(--vd-muted);
+  --color-border: var(--vd-border);
+  --radius-card: 0.75rem;
+}
