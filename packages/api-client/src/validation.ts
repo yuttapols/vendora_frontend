@@ -213,6 +213,9 @@ export const businessHoursSchema = z.array(businessHourSchema).superRefine((days
   }
 });
 
+export const staffRole = z.enum(['ADMIN_COMPANY', 'EMPLOYEE'], { error: ONE_OF });
+export const inviteStaffSchema = z.object({ email, fullName: personName, role: staffRole });
+
 /** BR-U5: a phone or an email, plus a password and a display name. */
 export const customerRegisterSchema = z
   .object({

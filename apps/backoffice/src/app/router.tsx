@@ -11,6 +11,7 @@ import { PaymentSettings } from '../features/settings/PaymentSettings';
 import { ProfileSettings } from '../features/settings/ProfileSettings';
 import { SettingsLayout } from '../features/settings/SettingsLayout';
 import { ThemeSettings } from '../features/settings/ThemeSettings';
+import { StaffPage } from '../features/staff/StaffPage';
 import { StatusPage } from '../features/errors/StatusPage';
 import { AppShell } from '../layouts/AppShell';
 import { useAuth } from '../lib/auth-store';
@@ -45,6 +46,11 @@ export const routes: RouteObject[] = [
             path: 'console',
             element: <RequireAuth roles={['SUPER_ADMIN']} />,
             children: [{ index: true, element: <DashboardPlaceholder /> }],
+          },
+          {
+            path: 'staff',
+            element: <RequireAuth roles={['ADMIN_COMPANY']} />,
+            children: [{ index: true, element: <StaffPage /> }],
           },
           {
             path: 'settings',

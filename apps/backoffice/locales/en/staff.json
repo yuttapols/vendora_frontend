@@ -1,0 +1,35 @@
+{
+  "description": "Invite staff to your shop, set their role and disable accounts when people leave.",
+  "listLabel": "Staff list",
+  "never": "Never",
+  "cancel": "Cancel",
+  "failed": "Something went wrong. Please try again.",
+  "fields": {
+    "fullName": "Full name",
+    "email": "Email",
+    "role": "Role",
+    "status": "Status",
+    "lastLogin": "Last login",
+    "actions": "Actions"
+  },
+  "role": { "ADMIN_COMPANY": "Shop admin", "EMPLOYEE": "Employee" },
+  "status": { "ACTIVE": "Active", "INVITED": "Invited", "DISABLED": "Disabled" },
+  "invite": {
+    "open": "Invite staff",
+    "title": "Invite staff",
+    "description": "We will email an invitation to set a password. The link works for 7 days.",
+    "roleHint": "Shop admins can change settings and manage staff; employees run the shop floor only.",
+    "submit": "Send invitation"
+  },
+  "actions": {
+    "roleOf": "Role of {{name}}",
+    "resend": "Resend invitation",
+    "disable": "Disable access",
+    "enable": "Enable access"
+  },
+  "disable": {
+    "title": "Disable {{name}}?",
+    "body": "They are signed out right away and cannot log in until you enable them again.",
+    "confirm": "Confirm disable"
+  }
+}
