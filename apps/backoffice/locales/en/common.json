@@ -42,7 +42,11 @@
     "setupNote": "Sales and orders will show here in the next version. Until then, get your shop ready.",
     "shopLink": "Your shop link",
     "shopLinkNote": "Send it to customers or put it up at the shop",
-    "openShop": "Open the storefront"
+    "openShop": "Open the storefront",
+    "notOpenTitle": "Your shop is not open yet",
+    "notOpenAdmin": "Finish the remaining steps and open the shop. Customers can use the shop link after that.",
+    "notOpenStaff": "A shop admin has to open the shop before customers can use its link.",
+    "finishSetup": "Finish setup and open"
   },
   "popup": {
     "confirm": "Confirm",
@@ -79,5 +83,9 @@
     "danger": "That did not work",
     "now": "Just now",
     "close": "Close notification"
+  },
+  "stale": {
+    "title": "Could not load the latest data",
+    "since": "What you see is from {{time}}."
   }
 }

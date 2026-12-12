@@ -34,6 +34,8 @@ interface TableCard<Row> extends CardState {
   rowKey: (row: Row) => string | number;
   /** Search and filters, below the title. */
   toolbar?: ReactNode;
+  /** In place of the rows when they could not be loaded; the toolbar stays, so a filter can be changed. */
+  error?: ReactNode;
   /** Pagination or "load more". */
   footer?: ReactNode;
   className?: string;
@@ -50,6 +52,7 @@ export function DataTableCard<Row>({
   onRowClick,
   rowLabel,
   toolbar,
+  error,
   footer,
   className,
   ...state
@@ -74,79 +77,84 @@ export function DataTableCard<Row>({
       />
       {toolbar ? <div className="px-5 pb-4 md:px-6">{toolbar}</div> : null}
       <div className="flex flex-1 flex-col border-t border-border">
-        <CardContent
-          state={state}
-          isEmpty={rows.length === 0}
-          skeleton={[0, 1, 2, 3, 4].map((i) => (
-            <div
-              key={i}
-              className="flex items-center gap-4 border-b border-border px-5 py-4 last:border-0 md:px-6"
-            >
-              <Skeleton className="size-9 rounded-pill" />
-              <Skeleton className="h-4 flex-1" />
-              <Skeleton className="h-4 w-20" />
-              <Skeleton className="h-6 w-20 rounded-pill" />
-            </div>
-          ))}
-        >
-          {wide ? (
-            <Table aria-label={title}>
-              <TableHeader>
-                <TableRow>
-                  {columns.map((c) => (
-                    <TableHead key={c.key} className={cn(c.align === 'right' && 'text-right', c.className)}>
-                      {c.header}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((row) => (
-                  <TableRow key={rowKey(row)} className="relative">
-                    {columns.map((c, i) => (
-                      <TableCell key={c.key} className={cn(c.align === 'right' && 'text-right', c.className)}>
-                        {c.cell(row)}
-                        {i === 0 ? open(row) : null}
-                      </TableCell>
+        {error ?? (
+          <CardContent
+            state={state}
+            isEmpty={rows.length === 0}
+            skeleton={[0, 1, 2, 3, 4].map((i) => (
+              <div
+                key={i}
+                className="flex items-center gap-4 border-b border-border px-5 py-4 last:border-0 md:px-6"
+              >
+                <Skeleton className="size-9 rounded-pill" />
+                <Skeleton className="h-4 flex-1" />
+                <Skeleton className="h-4 w-20" />
+                <Skeleton className="h-6 w-20 rounded-pill" />
+              </div>
+            ))}
+          >
+            {wide ? (
+              <Table aria-label={title}>
+                <TableHeader>
+                  <TableRow>
+                    {columns.map((c) => (
+                      <TableHead key={c.key} className={cn(c.align === 'right' && 'text-right', c.className)}>
+                        {c.header}
+                      </TableHead>
                     ))}
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          ) : (
-            <ul aria-label={title} className="divide-y divide-border">
-              {rows.map((row) => (
-                <li key={rowKey(row)} className="relative px-5 py-4 md:px-6">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
+                </TableHeader>
+                <TableBody>
+                  {rows.map((row) => (
+                    <TableRow key={rowKey(row)} className="relative">
+                      {columns.map((c, i) => (
+                        <TableCell
+                          key={c.key}
+                          className={cn(c.align === 'right' && 'text-right', c.className)}
+                        >
+                          {c.cell(row)}
+                          {i === 0 ? open(row) : null}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            ) : (
+              <ul aria-label={title} className="divide-y divide-border">
+                {rows.map((row) => (
+                  <li key={rowKey(row)} className="relative px-5 py-4 md:px-6">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        {columns
+                          .filter((c) => c.mobile === 'title')
+                          .map((c) => (
+                            <div key={c.key}>{c.cell(row)}</div>
+                          ))}
+                      </div>
                       {columns
-                        .filter((c) => c.mobile === 'title')
+                        .filter((c) => c.mobile === 'aside')
                         .map((c) => (
                           <div key={c.key}>{c.cell(row)}</div>
                         ))}
                     </div>
-                    {columns
-                      .filter((c) => c.mobile === 'aside')
-                      .map((c) => (
-                        <div key={c.key}>{c.cell(row)}</div>
-                      ))}
-                  </div>
-                  <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
-                    {columns
-                      .filter((c) => !c.mobile)
-                      .map((c) => (
-                        <div key={c.key} className="min-w-0">
-                          <dt className="text-xs text-muted-foreground">{c.header}</dt>
-                          <dd className="break-words">{c.cell(row)}</dd>
-                        </div>
-                      ))}
-                  </dl>
-                  {open(row)}
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
+                    <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
+                      {columns
+                        .filter((c) => !c.mobile)
+                        .map((c) => (
+                          <div key={c.key} className="min-w-0">
+                            <dt className="text-xs text-muted-foreground">{c.header}</dt>
+                            <dd className="break-words">{c.cell(row)}</dd>
+                          </div>
+                        ))}
+                    </dl>
+                    {open(row)}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        )}
       </div>
       {footer ? <div className="border-t border-border px-5 py-3 md:px-6">{footer}</div> : null}
     </Card>

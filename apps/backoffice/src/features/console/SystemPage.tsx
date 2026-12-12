@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Button, StatStrip, StatusPill } from '@vendora/ui';
 import { Clock, Database, HardDrive, MailCheck, MailX, Radio, RefreshCw, RotateCw, Zap } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { RefreshFailed } from '../../app/RefreshFailed';
 import { PageHeader } from '../../layouts/PageHeader';
 import { currentLocale } from '../../lib/i18n';
 import { Pending } from '../settings/SettingsLayout';
@@ -39,6 +40,7 @@ export function SystemPage() {
           </Button>
         }
       />
+      <RefreshFailed query={query} />
       {data ? (
         <>
           <StatStrip

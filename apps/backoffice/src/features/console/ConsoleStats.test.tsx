@@ -1,4 +1,5 @@
-import { screen, within } from '@testing-library/react';
+import { ApiError } from '@vendora/api-client';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { renderRoute } from '../../test/render';
 import * as consoleApi from './api';
@@ -65,5 +66,17 @@ describe('console figures', () => {
     expect(screen.getByText('ส่งไม่ออก').parentElement?.textContent).toContain('2');
     // a status with nothing in it is shown as 0, not left out
     expect(screen.getByText('รอส่งซ้ำ').parentElement?.textContent).toContain('0');
+  });
+
+  it('system_refreshFails_saysTheFiguresAreOld', async () => {
+    vi.mocked(consoleApi.getSystem).mockResolvedValueOnce({ dbStatus: 'UP', redisStatus: 'UP' });
+    renderRoute(<SystemPage />);
+    expect(await screen.findAllByText('ปกติ')).toHaveLength(2);
+    expect(screen.queryByRole('alert')).toBeNull();
+    vi.mocked(consoleApi.getSystem).mockRejectedValue(new ApiError(503, '503', 'ระบบไม่ว่าง', null));
+    fireEvent.click(screen.getByRole('button', { name: 'รีเฟรช' }));
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('ระบบไม่ว่าง');
+    expect(alert.textContent).toContain('ที่เห็นอยู่เป็นข้อมูลเมื่อ');
   });
 });

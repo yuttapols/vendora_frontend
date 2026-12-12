@@ -59,6 +59,8 @@ export function OnboardingWizard() {
     onSuccess: async () => {
       toast.success(msg('success.shop.published'));
       await queryClient.invalidateQueries({ queryKey: settingsKeys.onboarding });
+      // The first page must not go on saying that the shop is not open yet.
+      queryClient.removeQueries({ queryKey: ['public-shop'] });
       navigate('/', { replace: true });
     },
     onError: (error) => {

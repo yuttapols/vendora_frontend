@@ -7,8 +7,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../lib/auth-store';
 import { currentLocale } from '../../lib/i18n';
+import { RefreshFailed } from '../../app/RefreshFailed';
 import { PageHeader } from '../../layouts/PageHeader';
-import { Pending } from '../settings/SettingsLayout';
+import { listState } from '../../app/list-state';
 import { listStaff } from './api';
 import { InviteStaffDialog } from './InviteStaffDialog';
 import { staffKey, StaffRole, StaffRowActions } from './StaffRowActions';
@@ -43,47 +44,45 @@ export function StaffPage() {
         }
       />
 
-      {data ? (
-        <DataTableCard
-          className="h-auto"
-          title={t('listLabel')}
-          subtitle={t('total', { count: data.length })}
-          rows={data}
-          rowKey={(s) => s.id ?? 0}
-          columns={[
-            {
-              key: 'fullName',
-              header: t('fields.fullName'),
-              mobile: 'title',
-              cell: (s) => <Identity name={s.fullName || s.email || ''} note={s.email} />,
-            },
-            {
-              key: 'role',
-              header: t('fields.role'),
-              cell: (s) => (s.id === myId ? t(`role.${s.role ?? 'EMPLOYEE'}`) : <StaffRole staff={s} />),
-            },
-            {
-              key: 'status',
-              header: t('fields.status'),
-              mobile: 'aside',
-              cell: (s) => <StatusBadge status={s.status} />,
-            },
-            {
-              key: 'lastLogin',
-              header: t('fields.lastLogin'),
-              cell: (s) => (s.lastLoginAt ? formatDate(s.lastLoginAt, locale, SHOP_TZ) : t('never')),
-            },
-            {
-              key: 'actions',
-              header: <span className="lg:sr-only">{t('fields.actions')}</span>,
-              align: 'right',
-              cell: (s) => (s.id === myId ? <Badge>{t('you')}</Badge> : <StaffRowActions staff={s} />),
-            },
-          ]}
-        />
-      ) : (
-        <Pending query={staff} />
-      )}
+      <RefreshFailed query={staff} />
+      <DataTableCard
+        className="h-auto"
+        {...listState(staff, t)}
+        title={t('listLabel')}
+        subtitle={data ? t('total', { count: data.length }) : undefined}
+        rows={data ?? []}
+        rowKey={(s) => s.id ?? 0}
+        columns={[
+          {
+            key: 'fullName',
+            header: t('fields.fullName'),
+            mobile: 'title',
+            cell: (s) => <Identity name={s.fullName || s.email || ''} note={s.email} />,
+          },
+          {
+            key: 'role',
+            header: t('fields.role'),
+            cell: (s) => (s.id === myId ? t(`role.${s.role ?? 'EMPLOYEE'}`) : <StaffRole staff={s} />),
+          },
+          {
+            key: 'status',
+            header: t('fields.status'),
+            mobile: 'aside',
+            cell: (s) => <StatusBadge status={s.status} />,
+          },
+          {
+            key: 'lastLogin',
+            header: t('fields.lastLogin'),
+            cell: (s) => (s.lastLoginAt ? formatDate(s.lastLoginAt, locale, SHOP_TZ) : t('never')),
+          },
+          {
+            key: 'actions',
+            header: <span className="lg:sr-only">{t('fields.actions')}</span>,
+            align: 'right',
+            cell: (s) => (s.id === myId ? <Badge>{t('you')}</Badge> : <StaffRowActions staff={s} />),
+          },
+        ]}
+      />
 
       <InviteStaffDialog
         open={inviting}

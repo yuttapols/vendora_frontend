@@ -1,3 +1,5 @@
+import { useQuery } from '@tanstack/react-query';
+import { ApiError } from '@vendora/api-client';
 import { buttonVariants, Card, CardHeader, cn, IconTile } from '@vendora/ui';
 import { ChevronRight, ExternalLink } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -6,6 +8,8 @@ import { MenuIcon } from '../../layouts/icons';
 import { buildMenu } from '../../layouts/menu';
 import { PageHeader } from '../../layouts/PageHeader';
 import { useAuth } from '../../lib/auth-store';
+import { roleOf } from '../../lib/capabilities';
+import { getPublicShop } from '../settings/api';
 
 const ICON: Record<string, string> = {
   settingsProfile: 'store',
@@ -61,38 +65,71 @@ export function DashboardPlaceholder() {
             </ul>
           </Card>
         ) : null}
-        {slug ? (
-          <section
-            aria-labelledby="shop-link"
-            className={cn(
-              'flex flex-col rounded-card bg-linear-160 from-banner-from from-40% to-banner-to p-5 text-white md:p-6',
-              !pages.length && 'lg:col-span-3',
-            )}
-          >
-            <h2 id="shop-link" className="font-display text-base leading-6 font-bold">
-              {t('dashboard.shopLink')}
-            </h2>
-            <p className="text-[0.8125rem] leading-5 text-banner-text">{t('dashboard.shopLinkNote')}</p>
-            <div className="mt-auto pt-10">
-              <p className="font-display text-xl leading-8 font-bold break-words">
-                {`${location.host}/s/`}
-                <wbr />
-                {slug}
-              </p>
-              {/* The storefront is another app, so a plain link. */}
-              <a
-                href={`/s/${slug}`}
-                target="_blank"
-                rel="noreferrer"
-                className={cn(buttonVariants({ variant: 'secondary' }), 'mt-4')}
-              >
-                <ExternalLink aria-hidden className="size-4" />
-                {t('dashboard.openShop')}
-              </a>
-            </div>
-          </section>
-        ) : null}
+        {slug ? <ShopCard slug={slug} wide={!pages.length} canOpen={roleOf(me) === 'ADMIN_COMPANY'} /> : null}
       </div>
     </>
   );
 }
+
+const NOT_PUBLISHED = 'ER-002-005';
+
+/** The shop's link once customers can use it; before that, the way to open the shop. */
+function ShopCard({ slug, wide, canOpen }: { slug: string; wide: boolean; canOpen: boolean }) {
+  const { t } = useTranslation();
+  const shop = useQuery({
+    queryKey: ['public-shop', slug],
+    queryFn: () => getPublicShop(slug),
+    // "Not open yet" is an answer, not a fault to try again.
+    retry: (count, error) => count < 1 && !isNotPublished(error),
+  });
+  const closed = isNotPublished(shop.error);
+  // Not known yet, or the server did not say: promise nothing.
+  if (!shop.data && !closed) return null;
+  return (
+    <section
+      aria-labelledby="shop-link"
+      className={cn(
+        'flex flex-col rounded-card bg-linear-160 from-banner-from from-40% to-banner-to p-5 text-white md:p-6',
+        wide && 'lg:col-span-3',
+      )}
+    >
+      <h2 id="shop-link" className="font-display text-base leading-6 font-bold">
+        {t(closed ? 'dashboard.notOpenTitle' : 'dashboard.shopLink')}
+      </h2>
+      <p className="mt-1 text-sm text-banner-text">
+        {t(
+          closed ? (canOpen ? 'dashboard.notOpenAdmin' : 'dashboard.notOpenStaff') : 'dashboard.shopLinkNote',
+        )}
+      </p>
+      {closed ? (
+        canOpen ? (
+          <div className="mt-auto pt-10">
+            <Link to="/onboarding" className={buttonVariants({ variant: 'secondary' })}>
+              {t('dashboard.finishSetup')}
+            </Link>
+          </div>
+        ) : null
+      ) : (
+        <div className="mt-auto pt-10">
+          <p className="font-display text-xl leading-8 font-bold break-words">
+            {`${location.host}/s/`}
+            <wbr />
+            {slug}
+          </p>
+          {/* The storefront is another app, so a plain link. */}
+          <a
+            href={`/s/${slug}`}
+            target="_blank"
+            rel="noreferrer"
+            className={cn(buttonVariants({ variant: 'secondary' }), 'mt-4')}
+          >
+            <ExternalLink aria-hidden className="size-4" />
+            {t('dashboard.openShop')}
+          </a>
+        </div>
+      )}
+    </section>
+  );
+}
+
+const isNotPublished = (error: unknown) => error instanceof ApiError && error.errorCode === NOT_PUBLISHED;

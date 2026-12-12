@@ -22,11 +22,12 @@ import { UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { z } from 'zod';
+import { listState } from '../../app/list-state';
+import { RefreshFailed } from '../../app/RefreshFailed';
 import { PageHeader } from '../../layouts/PageHeader';
 import { useAuth } from '../../lib/auth-store';
 import { currentLocale } from '../../lib/i18n';
 import { errorText, fieldText, msg, useMsg } from '../../lib/messages';
-import { Pending } from '../settings/SettingsLayout';
 import { consoleKeys, createAdmin, listAdmins, setAdminStatus, type AdminUser } from './api';
 import { PLATFORM_TZ, UserStatusBadge } from './shared';
 
@@ -68,65 +69,62 @@ export function UsersPage() {
           </Button>
         }
       />
-      {data ? (
-        <DataTableCard
-          className="h-auto"
-          title={t('users.listLabel')}
-          subtitle={t('users.total', { count: data.length })}
-          rows={data}
-          rowKey={(u) => u.id ?? 0}
-          columns={[
-            {
-              key: 'fullName',
-              header: t('users.fullName'),
-              mobile: 'title',
-              cell: (u) => <Identity name={u.fullName || u.email || ''} note={u.email} />,
-            },
-            {
-              key: 'status',
-              header: t('users.status'),
-              mobile: 'aside',
-              cell: (u) => <UserStatusBadge status={u.status} />,
-            },
-            {
-              key: 'lastLogin',
-              header: t('users.lastLogin'),
-              cell: (u) =>
-                u.lastLoginAt ? formatDate(u.lastLoginAt, locale, PLATFORM_TZ) : t('users.never'),
-            },
-            {
-              key: 'actions',
-              header: <span className="lg:sr-only">{t('users.actions')}</span>,
-              align: 'right',
-              cell: (u) =>
-                u.id === myId ? (
-                  <Badge>{t('users.you')}</Badge>
-                ) : u.status === 'DISABLED' ? (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    disabled={change.isPending}
-                    onClick={() => change.mutate({ id: u.id ?? 0, status: 'ACTIVE' })}
-                  >
-                    {t('users.enable')}
-                  </Button>
-                ) : (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    className="text-danger"
-                    disabled={change.isPending}
-                    onClick={() => void disable(u)}
-                  >
-                    {t('users.disable')}
-                  </Button>
-                ),
-            },
-          ]}
-        />
-      ) : (
-        <Pending query={query} />
-      )}
+      <RefreshFailed query={query} />
+      <DataTableCard
+        className="h-auto"
+        {...listState(query, t)}
+        title={t('users.listLabel')}
+        subtitle={data ? t('users.total', { count: data.length }) : undefined}
+        rows={data ?? []}
+        rowKey={(u) => u.id ?? 0}
+        columns={[
+          {
+            key: 'fullName',
+            header: t('users.fullName'),
+            mobile: 'title',
+            cell: (u) => <Identity name={u.fullName || u.email || ''} note={u.email} />,
+          },
+          {
+            key: 'status',
+            header: t('users.status'),
+            mobile: 'aside',
+            cell: (u) => <UserStatusBadge status={u.status} />,
+          },
+          {
+            key: 'lastLogin',
+            header: t('users.lastLogin'),
+            cell: (u) => (u.lastLoginAt ? formatDate(u.lastLoginAt, locale, PLATFORM_TZ) : t('users.never')),
+          },
+          {
+            key: 'actions',
+            header: <span className="lg:sr-only">{t('users.actions')}</span>,
+            align: 'right',
+            cell: (u) =>
+              u.id === myId ? (
+                <Badge>{t('users.you')}</Badge>
+              ) : u.status === 'DISABLED' ? (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={change.isPending}
+                  onClick={() => change.mutate({ id: u.id ?? 0, status: 'ACTIVE' })}
+                >
+                  {t('users.enable')}
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="text-danger"
+                  disabled={change.isPending}
+                  onClick={() => void disable(u)}
+                >
+                  {t('users.disable')}
+                </Button>
+              ),
+          },
+        ]}
+      />
 
       <InviteAdminDialog open={inviting} onOpenChange={setInviting} onInvited={() => void reload()} />
     </>

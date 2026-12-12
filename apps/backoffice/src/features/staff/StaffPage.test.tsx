@@ -102,6 +102,21 @@ describe('StaffPage', () => {
     expect(staffApi.patchStaff).toHaveBeenCalledWith(2, { status: 'DISABLED' });
   });
 
+  it('roleChange_running_blocksDisableOfTheSamePersonOnly', async () => {
+    let finish = () => {};
+    vi.mocked(staffApi.patchStaff).mockReturnValue(new Promise<void>((r) => (finish = () => r())) as never);
+    renderPage();
+    const row = (await screen.findByText('ผู้จัดการ')).closest('tr') as HTMLElement;
+    const other = screen.getByText('พนักงานใหม่').closest('tr') as HTMLElement;
+    const off = (r: HTMLElement) =>
+      (within(r).getByRole('button', { name: 'ระงับการใช้งาน' }) as HTMLButtonElement).disabled;
+    fireEvent.change(within(row).getByRole('combobox'), { target: { value: 'EMPLOYEE' } });
+    await waitFor(() => expect(off(row)).toBe(true));
+    expect(off(other)).toBe(false);
+    finish();
+    await waitFor(() => expect(off(row)).toBe(false));
+  });
+
   it('resendOnlyForInvited', async () => {
     renderPage();
     const invited = (await screen.findByText('พนักงานใหม่')).closest('tr') as HTMLElement;

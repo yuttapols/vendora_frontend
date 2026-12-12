@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button, NativeSelect, popup, toast } from '@vendora/ui';
 import { useTranslation } from 'react-i18next';
 import { errorText, msg } from '../../lib/messages';
@@ -10,7 +10,11 @@ export const staffKey = ['staff'] as const;
 function usePatchStaff(id: number) {
   const { t } = useTranslation('staff');
   const queryClient = useQueryClient();
-  return useMutation({
+  const mutationKey = ['staff', 'patch', id];
+  // The role and the buttons sit in two cells: while one change runs, both wait.
+  const busy = useIsMutating({ mutationKey }) > 0;
+  const { mutate } = useMutation({
+    mutationKey,
     mutationFn: (body: PatchStaff) => patchStaff(id, body),
     onSuccess: async () => {
       toast.success(msg('success.staff.updated'));
@@ -18,6 +22,7 @@ function usePatchStaff(id: number) {
     },
     onError: (error) => toast.error(errorText(error, t('failed'))),
   });
+  return { mutate, busy };
 }
 
 export function StaffRole({ staff }: { staff: Staff }) {
@@ -27,7 +32,7 @@ export function StaffRole({ staff }: { staff: Staff }) {
     <NativeSelect
       aria-label={t('actions.roleOf', { name: staff.fullName || staff.email || '' })}
       value={staff.role}
-      disabled={patch.isPending}
+      disabled={patch.busy}
       onChange={(e) => patch.mutate({ role: e.target.value })}
     >
       <option value="EMPLOYEE">{t('role.EMPLOYEE')}</option>
@@ -69,7 +74,7 @@ export function StaffRowActions({ staff }: { staff: Staff }) {
         <Button
           size="sm"
           variant="secondary"
-          disabled={patch.isPending}
+          disabled={patch.busy}
           onClick={() => patch.mutate({ status: 'ACTIVE' })}
         >
           {t('actions.enable')}
@@ -79,7 +84,7 @@ export function StaffRowActions({ staff }: { staff: Staff }) {
           size="sm"
           variant="secondary"
           className="text-danger"
-          disabled={patch.isPending}
+          disabled={patch.busy}
           onClick={() => void disable()}
         >
           {t('actions.disable')}

@@ -14,7 +14,7 @@ export async function landingPath(me: MeResponse | null, next?: string | null): 
     try {
       if (!(await onboardingStatus()).published) return '/onboarding';
     } catch {
-      // the dashboard still works; the wizard is reachable from settings
+      // the dashboard still works; the wizard is reachable from the shop's first page
     }
   }
   return target;

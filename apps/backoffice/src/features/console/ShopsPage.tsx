@@ -7,9 +7,10 @@ import { Plus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
+import { listState } from '../../app/list-state';
+import { RefreshFailed } from '../../app/RefreshFailed';
 import { PageHeader } from '../../layouts/PageHeader';
 import { currentLocale } from '../../lib/i18n';
-import { Pending } from '../settings/SettingsLayout';
 import { consoleKeys, listCompanies, PAGE_SIZE, type CompanyQuery } from './api';
 import { CreateShopDialog } from './CreateShopDialog';
 import { CompanyStatusBadge, PLATFORM_TZ, SearchForm } from './shared';
@@ -62,83 +63,85 @@ export function ShopsPage() {
           </Button>
         }
       />
-      {data ? (
-        <DataTableCard
-          className="h-auto"
-          title={t('shops.listLabel')}
-          subtitle={t('shops.total', { count: total })}
-          toolbar={
-            <div className="flex flex-wrap gap-2.5">
-              <SearchForm
-                label={t('shops.searchLabel')}
-                placeholder={t('shops.searchPlaceholder')}
-                value={search}
-                onChange={setSearch}
-                onSubmit={onSearch}
-              />
-              <NativeSelect
-                aria-label={t('shops.typeFilter')}
-                value={query.shopType ?? ''}
-                onChange={(e) => update({ shopType: e.target.value || undefined })}
-                className="max-sm:flex-1"
-              >
-                <option value="">{t('shops.allTypes')}</option>
-                <option value="RETAIL_QUEUE">{t('shopType.RETAIL_QUEUE')}</option>
-                <option value="DINE_IN_TABLE">{t('shopType.DINE_IN_TABLE')}</option>
-              </NativeSelect>
-              <NativeSelect
-                aria-label={t('shops.statusFilter')}
-                value={query.status ?? ''}
-                onChange={(e) => update({ status: e.target.value || undefined })}
-                className="max-sm:flex-1"
-              >
-                <option value="">{t('shops.allStatuses')}</option>
-                <option value="ACTIVE">{t('status.ACTIVE')}</option>
-                <option value="PENDING_VERIFICATION">{t('status.PENDING_VERIFICATION')}</option>
-                <option value="SUSPENDED">{t('status.SUSPENDED')}</option>
-              </NativeSelect>
-            </div>
-          }
-          rows={data.items ?? []}
-          rowKey={(s) => s.id ?? 0}
-          empty={{ title: t('shops.empty') }}
-          columns={[
-            {
-              key: 'shop',
-              header: t('shops.columns.shop'),
-              mobile: 'title',
-              cell: (s) => (
-                <Identity name={s.name ?? ''} note={`/s/${s.slug ?? ''}`}>
-                  <Link to={`/console/shops/${s.id}`} className="tap-target hover:underline">
-                    {s.name}
-                  </Link>
-                </Identity>
-              ),
-            },
-            {
-              key: 'type',
-              header: t('shops.columns.type'),
-              cell: (s) => (s.shopType ? t(`shopType.${s.shopType}`) : null),
-            },
-            {
-              key: 'status',
-              header: t('shops.columns.status'),
-              mobile: 'aside',
-              cell: (s) => <CompanyStatusBadge status={s.status} />,
-            },
-            {
-              key: 'owner',
-              header: t('shops.columns.owner'),
-              cell: (s) => <span className="break-all">{s.ownerEmail}</span>,
-            },
-            {
-              key: 'createdAt',
-              header: t('shops.columns.createdAt'),
-              align: 'right',
-              cell: (s) => (s.createdAt ? formatDate(s.createdAt, locale, PLATFORM_TZ) : null),
-            },
-          ]}
-          footer={
+      <RefreshFailed query={result} />
+      <DataTableCard
+        className="h-auto"
+        {...listState(result, t)}
+        title={t('shops.listLabel')}
+        subtitle={data ? t('shops.total', { count: total }) : undefined}
+        toolbar={
+          <div className="flex flex-wrap gap-2.5">
+            <SearchForm
+              label={t('shops.searchLabel')}
+              placeholder={t('shops.searchPlaceholder')}
+              value={search}
+              onChange={setSearch}
+              onSubmit={onSearch}
+            />
+            <NativeSelect
+              aria-label={t('shops.typeFilter')}
+              value={query.shopType ?? ''}
+              onChange={(e) => update({ shopType: e.target.value || undefined })}
+              className="max-sm:flex-1"
+            >
+              <option value="">{t('shops.allTypes')}</option>
+              <option value="RETAIL_QUEUE">{t('shopType.RETAIL_QUEUE')}</option>
+              <option value="DINE_IN_TABLE">{t('shopType.DINE_IN_TABLE')}</option>
+            </NativeSelect>
+            <NativeSelect
+              aria-label={t('shops.statusFilter')}
+              value={query.status ?? ''}
+              onChange={(e) => update({ status: e.target.value || undefined })}
+              className="max-sm:flex-1"
+            >
+              <option value="">{t('shops.allStatuses')}</option>
+              <option value="ACTIVE">{t('status.ACTIVE')}</option>
+              <option value="PENDING_VERIFICATION">{t('status.PENDING_VERIFICATION')}</option>
+              <option value="SUSPENDED">{t('status.SUSPENDED')}</option>
+            </NativeSelect>
+          </div>
+        }
+        rows={data?.items ?? []}
+        rowKey={(s) => s.id ?? 0}
+        empty={{ title: t('shops.empty') }}
+        columns={[
+          {
+            key: 'shop',
+            header: t('shops.columns.shop'),
+            mobile: 'title',
+            cell: (s) => (
+              <Identity name={s.name ?? ''} note={`/s/${s.slug ?? ''}`}>
+                <Link to={`/console/shops/${s.id}`} className="tap-target hover:underline">
+                  {s.name}
+                </Link>
+              </Identity>
+            ),
+          },
+          {
+            key: 'type',
+            header: t('shops.columns.type'),
+            cell: (s) => (s.shopType ? t(`shopType.${s.shopType}`) : null),
+          },
+          {
+            key: 'status',
+            header: t('shops.columns.status'),
+            mobile: 'aside',
+            cell: (s) => <CompanyStatusBadge status={s.status} />,
+          },
+          {
+            key: 'owner',
+            header: t('shops.columns.owner'),
+            cell: (s) => <span className="break-all">{s.ownerEmail}</span>,
+          },
+          {
+            key: 'createdAt',
+            header: t('shops.columns.createdAt'),
+            align: 'right',
+            cell: (s) => (s.createdAt ? formatDate(s.createdAt, locale, PLATFORM_TZ) : null),
+          },
+        ]}
+        footer={
+          data ? (
             <nav
               className="flex items-center justify-end gap-2"
               aria-label={t('shops.pageOf', { page: page + 1, pages })}
@@ -163,11 +166,9 @@ export function ShopsPage() {
                 {t('shops.next')}
               </Button>
             </nav>
-          }
-        />
-      ) : (
-        <Pending query={result} />
-      )}
+          ) : undefined
+        }
+      />
 
       <CreateShopDialog
         open={creating}

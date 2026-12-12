@@ -92,9 +92,9 @@ export function ThemeForm({
       </div>
       <div className="flex flex-col items-center gap-4">
         <p className="text-sm text-muted-foreground">{t('preview.title')}</p>
-        <div className="flex items-start gap-6">
+        <div className="flex flex-col items-center gap-6 min-[110rem]:flex-row min-[110rem]:items-start">
           <StorefrontPreview palette={palette} shopName={shopName} size="phone" />
-          <div className="hidden min-[110rem]:block">
+          <div className="hidden xl:block">
             <StorefrontPreview palette={palette} shopName={shopName} size="tablet" />
           </div>
         </div>

@@ -15,6 +15,8 @@ import { DataTableCard } from '@vendora/ui/data-table-card';
 import { Ban, ChevronRight, ListOrdered, MailWarning, MailX, UtensilsCrossed } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { listState } from '../../app/list-state';
+import { RefreshFailed } from '../../app/RefreshFailed';
 import { PageHeader } from '../../layouts/PageHeader';
 import { currentLocale } from '../../lib/i18n';
 import { Pending } from '../settings/SettingsLayout';
@@ -43,6 +45,7 @@ export function ConsoleDashboard() {
           </Link>
         }
       />
+      <RefreshFailed query={query} />
       {data ? (
         <div className="grid items-stretch gap-6 lg:grid-cols-3">
           <ShopsOverview data={data} />
@@ -160,19 +163,12 @@ function LatestShops() {
   const { t } = useTranslation('console');
   const locale = currentLocale();
   const query = useQuery({ queryKey: consoleKeys.companies({}), queryFn: () => listCompanies({}) });
-  if (!query.data) {
-    return (
-      <Card className="lg:col-span-2">
-        <CardHeader title={t('dashboard.latest')} />
-        <Pending query={query} />
-      </Card>
-    );
-  }
   return (
     <DataTableCard
       className="lg:col-span-2"
       title={t('dashboard.latest')}
-      rows={(query.data.items ?? []).slice(0, LATEST)}
+      {...listState(query, t)}
+      rows={(query.data?.items ?? []).slice(0, LATEST)}
       rowKey={(s) => s.id ?? 0}
       empty={{ title: t('dashboard.noShops') }}
       columns={[

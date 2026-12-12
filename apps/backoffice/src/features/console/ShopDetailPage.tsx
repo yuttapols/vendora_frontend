@@ -6,6 +6,8 @@ import { Banknote, KeyRound, Store, Users } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
+import { listState } from '../../app/list-state';
+import { RefreshFailed } from '../../app/RefreshFailed';
 import { PageHeader } from '../../layouts/PageHeader';
 import { currentLocale } from '../../lib/i18n';
 import { errorText, msg } from '../../lib/messages';
@@ -147,6 +149,8 @@ function ShopDetail({ id }: { id: number }) {
         }
       />
 
+      <RefreshFailed query={query} />
+
       <StatStrip
         items={[
           {
@@ -231,6 +235,7 @@ function ShopDetail({ id }: { id: number }) {
 
       <DataTableCard
         className="h-auto"
+        {...listState(audit, t)}
         title={t('detail.audit')}
         actions={
           <Link

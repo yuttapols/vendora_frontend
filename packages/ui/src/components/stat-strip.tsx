@@ -19,6 +19,9 @@ const COLUMNS: Record<number, string> = {
   4: 'sm:grid-cols-2 xl:grid-cols-4',
 };
 
+/** Icon (2.5rem), its left edge and a gap; no icon between 640 and 1024px. */
+const PAST_ICON = 'max-sm:pl-19 lg:pl-20';
+
 /** Figures that belong together, in one card with thin lines between them. Two to four of them. */
 export function StatStrip({
   title,
@@ -43,19 +46,20 @@ export function StatStrip({
       {/* The gap shows the background: that is the line between two figures. */}
       <dl className={cn('grid gap-px bg-border', COLUMNS[items.length])}>
         {items.map((s) => (
-          <div key={s.key} className="flex items-start gap-4 bg-surface p-5 md:px-6">
-            {s.icon ? (
-              <IconTile tone={s.tone} className="sm:max-lg:hidden">
-                {s.icon}
-              </IconTile>
-            ) : null}
-            <div className="min-w-0">
-              <dt className="text-[0.8125rem] font-medium text-muted-foreground">{s.label}</dt>
-              <dd className="mt-0.5 font-display text-2xl leading-8 font-bold tracking-tight break-words text-foreground tabular-nums">
-                {s.value}
-              </dd>
-              {s.note ? <dd className="mt-0.5 text-xs text-muted-foreground">{s.note}</dd> : null}
-            </div>
+          // <dl> allows one <div> around a <dt>/<dd> pair, so the icon lives inside the <dt>.
+          <div key={s.key} className={cn('relative bg-surface p-5 md:px-6', s.icon && PAST_ICON)}>
+            <dt className="text-[0.8125rem] font-medium text-muted-foreground">
+              {s.icon ? (
+                <IconTile tone={s.tone} className="absolute top-5 left-5 sm:max-lg:hidden md:left-6">
+                  {s.icon}
+                </IconTile>
+              ) : null}
+              {s.label}
+            </dt>
+            <dd className="mt-0.5 font-display text-2xl leading-8 font-bold tracking-tight break-words text-foreground tabular-nums">
+              {s.value}
+            </dd>
+            {s.note ? <dd className="mt-0.5 text-xs text-muted-foreground">{s.note}</dd> : null}
           </div>
         ))}
       </dl>
