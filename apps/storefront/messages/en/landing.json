@@ -1,0 +1,32 @@
+{
+  "metaTitle": "Vendora — ordering and back office for small shops",
+  "metaDescription": "Sign up, pick your shop type and open your storefront within a day. No POS hardware needed.",
+  "heroTitle": "Open your shop online within a day",
+  "heroBody": "Ordering and back office for restaurants, drink stands and small counter shops. No POS hardware to buy, no custom system to build.",
+  "heroCta": "Open a shop free",
+  "typesTitle": "Pick the way your shop works",
+  "typeA": {
+    "title": "Queue shop",
+    "body": "Customers choose, pay and get a queue number to follow. Made for cafés, drink stands and counter shops."
+  },
+  "typeB": {
+    "title": "Table ordering",
+    "body": "Customers scan the table's QR code, order as many rounds as they like and pay once at the end. Made for sit-down restaurants."
+  },
+  "stepsTitle": "Start in 3 steps",
+  "step1": {
+    "title": "Sign up and pick a shop type",
+    "body": "One email address, your own shop name and URL."
+  },
+  "step2": {
+    "title": "Set up the shop",
+    "body": "Opening hours, ways to get paid, shop colours and language."
+  },
+  "step3": {
+    "title": "Open the storefront",
+    "body": "Share your shop link and invite staff to help."
+  },
+  "paymentsTitle": "Money goes straight to your shop",
+  "paymentsBody": "Take cash, PromptPay or transfers to your own bank account. Vendora never holds your money.",
+  "bottomTitle": "Ready to open?"
+}

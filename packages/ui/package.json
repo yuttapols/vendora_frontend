@@ -5,6 +5,10 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./theme": "./src/theme/index.ts",
+    "./button": "./src/components/button.tsx",
+    "./form-field": "./src/components/form-field.tsx",
+    "./input": "./src/components/input.tsx",
     "./fonts.css": "./src/fonts.css"
   },
   "scripts": {

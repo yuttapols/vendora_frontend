@@ -1,8 +1,5 @@
 export { cn } from './cn';
-export { contrastRatio, relativeLuminance } from './theme/contrast';
-export { cssVarsToStyle, toCssVars } from './theme/cssVars';
-export { buildPalette, SCALE_STEPS, type ScaleStep, type ThemePalette } from './theme/palette';
-export { BRAND, isPresetName, PRESETS, type ThemePresetName } from './theme/presets';
+export * from './theme';
 export * from './components/badge';
 export * from './components/button';
 export * from './components/card';

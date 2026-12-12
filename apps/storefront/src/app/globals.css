@@ -1,0 +1,10 @@
+@import 'tailwindcss';
+@import '@vendora/config/tailwind-preset.css';
+
+/* Storefront is light only in the MVP (doc 04 §2.4). */
+@source '../../../../packages/ui/src';
+
+html,
+body {
+  @apply bg-background font-sans text-foreground antialiased;
+}

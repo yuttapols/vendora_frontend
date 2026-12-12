@@ -1,0 +1,41 @@
+{
+  "metaTitle": "Open a shop with Vendora",
+  "title": "Open a shop with Vendora",
+  "description": "Fill this in once, then confirm your email to start setting up.",
+  "account": "Your account",
+  "shop": "Your shop",
+  "fullName": "Full name",
+  "email": "Email",
+  "password": "Password",
+  "passwordHint": "At least 8 characters, with letters and numbers",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "shopName": "Shop name",
+  "slug": "Shop URL name",
+  "slugHint": "a-z, 0-9 and hyphens, 3–40 characters",
+  "slugAvailable": "This name is available",
+  "shopType": "Shop type",
+  "typeA": {
+    "title": "Queue",
+    "body": "Customers order, pay and get a queue number, like a café"
+  },
+  "typeB": {
+    "title": "Table ordering",
+    "body": "Customers scan a QR code at the table and pay at the end, like a restaurant"
+  },
+  "locale": "Main language of the shop",
+  "localeHint": "What customers see first. You can change it later.",
+  "languages": {
+    "th": "ไทย",
+    "en": "English"
+  },
+  "submit": "Sign up and create the shop",
+  "haveAccount": "Already have a shop?",
+  "checkEmail": {
+    "title": "Check your email",
+    "body": "We sent a confirmation link to {email}. Open it to start setting up your shop.",
+    "spam": "Can't find it? Look in your spam folder or send it again.",
+    "resend": "Send the email again",
+    "resendIn": "You can send again in {seconds} seconds"
+  }
+}
