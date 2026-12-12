@@ -25,15 +25,15 @@ const STAFF: Role[] = ['ADMIN_COMPANY', 'EMPLOYEE'];
 const ADMIN: Role[] = ['ADMIN_COMPANY'];
 const SUPER: Role[] = ['SUPER_ADMIN'];
 
-const sub = (key: string, labelKey: string, to: string): MenuItem => ({
+const sub = (key: string, labelKey: string, to: string, icon = 'settings'): MenuItem => ({
   key,
   labelKey,
   to,
   group: 'shop',
-  icon: 'settings',
+  icon,
 });
 
-// Order follows doc 04 §3 / §3.1. `to` is set only for screens that exist in Iteration 1.
+// Order follows doc 04 §3 / §3.1. `to` is set only for screens that exist so far.
 const MENU: MenuDef[] = [
   {
     key: 'consoleDashboard',
@@ -106,15 +106,31 @@ const MENU: MenuDef[] = [
   },
   { key: 'orders', group: 'sales', labelKey: 'orders', icon: 'orders', roles: STAFF, disabled: true },
   { key: 'payments', group: 'sales', labelKey: 'payments', icon: 'payments', roles: STAFF, disabled: true },
-  { key: 'catalog', group: 'shop', labelKey: 'catalog', icon: 'catalog', roles: ADMIN, disabled: true },
+  // Employees see the catalog (and flip "sold out") and the stock; editing is checked per button (design §7).
+  {
+    key: 'catalog',
+    group: 'shop',
+    labelKey: 'catalog',
+    to: '/catalog',
+    icon: 'catalog',
+    roles: STAFF,
+    children: [
+      sub('catalogProducts', 'catalogPages.products', '/catalog', 'catalog'),
+      sub('catalogCategories', 'catalogPages.categories', '/catalog/categories', 'catalog'),
+    ],
+  },
   {
     key: 'stock',
     group: 'shop',
     labelKey: 'stock',
+    to: '/stock',
     icon: 'stock',
-    roles: ADMIN,
+    roles: STAFF,
     capability: 'STOCK',
-    disabled: true,
+    children: [
+      sub('stockLevels', 'stockPages.levels', '/stock', 'stock'),
+      sub('stockHistory', 'stockPages.history', '/stock/history', 'stock'),
+    ],
   },
   { key: 'reports', group: 'overview', labelKey: 'reports', icon: 'reports', roles: ADMIN, disabled: true },
   {
@@ -138,6 +154,7 @@ const MENU: MenuDef[] = [
       sub('settingsHours', 'settingsPages.hours', '/settings/hours'),
       sub('settingsPayment', 'settingsPages.payment', '/settings/payment'),
       sub('settingsTheme', 'settingsPages.theme', '/settings/theme'),
+      sub('settingsOrdering', 'settingsPages.ordering', '/settings/ordering'),
       sub('settingsQr', 'settingsPages.qr', '/settings/qr'),
     ],
   },

@@ -1,4 +1,5 @@
 export { activity } from './activity';
+export type * from './catalog';
 export {
   createApiClient,
   unwrap,

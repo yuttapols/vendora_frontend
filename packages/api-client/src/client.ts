@@ -1,11 +1,14 @@
 import createClient, { type Client } from 'openapi-fetch';
 import { tracked } from './activity';
 import { readJson, toApiError } from './errors';
+import type { CatalogPaths } from './catalog';
 import type { paths } from './schema';
 
 export type Locale = 'th' | 'en';
 export type ClientKind = 'backoffice' | 'storefront' | 'native';
-export type ApiClient = Client<paths>;
+/** Generated paths plus the Iteration 2 ones written by hand until the backend exports them. */
+export type ApiPaths = paths & CatalogPaths;
+export type ApiClient = Client<ApiPaths>;
 
 export interface ApiClientOptions {
   baseUrl: string;
@@ -67,7 +70,7 @@ export function createApiClient(opts: ApiClientOptions): ApiClient {
     return response;
   }
 
-  return createClient<paths>({
+  return createClient<ApiPaths>({
     baseUrl: opts.baseUrl,
     fetch: (request) => tracked(request, () => apiFetch(request)),
   });

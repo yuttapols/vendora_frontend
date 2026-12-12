@@ -366,3 +366,163 @@ export const auditLogQuery = urlQuery({
   companyId: idParam,
   action: z.string().regex(/^[A-Z][A-Z_]{0,49}$/),
 });
+
+// ---- Iteration 2: catalog and stock (backend design §2.1–2.4) ----
+
+const SKU = /^[A-Za-z0-9._-]{1,40}$/;
+const MONEY = /^[0-9]{1,6}(\.[0-9]{1,2})?$/;
+const WHOLE = /^[0-9]{1,6}$/;
+const DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+/** Price and option delta: 0–10,000,000 satang (BR-P1, BR-P4). */
+const MAX_SATANG = 10_000_000;
+const MAX_STOCK_STEP = 100_000;
+
+/** Baht as typed ("1,250.5") to satang, or null when it is not 0–100,000.00 with at most 2 decimals. */
+export function moneyToSatang(value: string): number | null {
+  const v = value.trim().replace(/,/g, '');
+  if (!MONEY.test(v)) return null;
+  const [baht = '0', fraction = ''] = v.split('.');
+  const satang = Number(baht) * 100 + Number(fraction.padEnd(2, '0'));
+  return satang <= MAX_SATANG ? satang : null;
+}
+
+const money = z.string().transform((v, ctx) => {
+  const satang = moneyToSatang(v);
+  if (satang === null) {
+    ctx.addIssue({ code: 'custom', message: 'validation.catalog.price' });
+    return z.NEVER;
+  }
+  return satang;
+});
+
+/** A whole number 0–max typed in a text box. */
+const wholeNumber = (max: number, key = 'validation.catalog.wholeNumber') =>
+  z.string().transform((v, ctx) => {
+    const n = WHOLE.test(v.trim()) ? Number(v.trim()) : NaN;
+    if (!(n <= max)) {
+      ctx.addIssue({ code: 'custom', message: key });
+      return z.NEVER;
+    }
+    return n;
+  });
+
+const entityId = z.number().int().positive().optional();
+
+export const categorySchema = z.object({
+  name: requiredText(60),
+  nameEn: optionalText(60),
+  active: z.boolean(),
+});
+
+export const optionSchema = z
+  .object({
+    id: entityId,
+    name: requiredText(60),
+    nameEn: optionalText(60),
+    price: money,
+    available: z.boolean(),
+  })
+  .transform(({ price, id, ...rest }) => ({
+    ...(id ? { id } : {}),
+    ...rest,
+    priceDeltaSatang: price,
+  }));
+
+/** BR-P3: 0 ≤ min ≤ max, 1 ≤ max ≤ number of options; 1–30 options a group (Q11, Q12). */
+export const optionGroupSchema = z
+  .object({
+    id: entityId,
+    name: requiredText(60),
+    nameEn: optionalText(60),
+    minSelect: wholeNumber(30, 'validation.catalog.selectCount'),
+    maxSelect: wholeNumber(30, 'validation.catalog.selectCount'),
+    options: z.array(optionSchema).min(1, { error: 'validation.catalog.options' }).max(30, {
+      error: 'validation.catalog.options',
+    }),
+  })
+  .superRefine((g, ctx) => {
+    if (g.options.length === 0) return; // already told to add options
+    if (g.maxSelect < 1 || g.maxSelect > g.options.length) {
+      ctx.addIssue({ code: 'custom', path: ['maxSelect'], message: 'validation.catalog.maxSelect' });
+    } else if (g.minSelect > g.maxSelect) {
+      ctx.addIssue({ code: 'custom', path: ['minSelect'], message: 'validation.catalog.minAboveMax' });
+    }
+  })
+  .transform(({ id, ...rest }) => ({ ...(id ? { id } : {}), ...rest }));
+
+/** At most 20 groups a product; their order is the order shown to customers. */
+export const optionGroupsSchema = z.array(optionGroupSchema).max(20, { error: 'validation.catalog.groups' });
+
+/** The product form; the output is the POST body (PUT adds `version` and leaves optionGroups out). */
+export const productFormSchema = z
+  .object({
+    categoryId: z.string().regex(/^[1-9][0-9]{0,17}$/, { error: REQUIRED }),
+    name: requiredText(100),
+    nameEn: optionalText(100),
+    sku: optionalPattern(SKU, 'validation.pattern.sku'),
+    price: money,
+    sortOrder: wholeNumber(100_000),
+    available: z.boolean(),
+    description: optionalMultilineText(500),
+    descriptionEn: optionalMultilineText(500),
+    trackStock: z.boolean(),
+    lowStockThreshold: wholeNumber(100_000),
+    optionGroups: optionGroupsSchema,
+  })
+  .transform(({ categoryId, price, ...rest }) => ({
+    categoryId: Number(categoryId),
+    ...rest,
+    priceSatang: price,
+  }));
+
+/** RESTOCK adds 1–100,000; ADJUST adds or takes 1–100,000 and needs a reason (BR-S6). */
+export const stockAdjustSchema = z
+  .object({
+    type: z.enum(['RESTOCK', 'ADJUST'], { error: ONE_OF }),
+    direction: z.enum(['IN', 'OUT'], { error: ONE_OF }),
+    amount: z.string(),
+    note: optionalText(200),
+  })
+  .transform((v, ctx) => {
+    const amount = WHOLE.test(v.amount.trim()) ? Number(v.amount.trim()) : 0;
+    if (amount < 1 || amount > MAX_STOCK_STEP) {
+      ctx.addIssue({ code: 'custom', path: ['amount'], message: 'validation.stock.quantity' });
+    }
+    if (v.type === 'ADJUST' && v.note === null) {
+      ctx.addIssue({ code: 'custom', path: ['note'], message: REQUIRED });
+    }
+    const quantity = v.type === 'ADJUST' && v.direction === 'OUT' ? -amount : amount;
+    return { type: v.type, quantity, note: v.note };
+  });
+
+const searchText = z
+  .string()
+  .trim()
+  .max(100)
+  .refine((v) => !CONTROL_CHARS.test(v));
+const flag = z.enum(['true', 'false']).transform((v) => v === 'true');
+
+export const productListQuery = urlQuery({
+  q: searchText,
+  categoryId: idParam,
+  available: flag,
+  lowStock: flag,
+  page: pageNumber,
+}).transform((v) => ({ ...v, page: v.page ?? 0 }));
+
+export const stockListQuery = urlQuery({ q: searchText, lowOnly: flag, page: pageNumber }).transform((v) => ({
+  ...v,
+  page: v.page ?? 0,
+}));
+
+export const stockReason = z.enum(['ORDER_ACCEPTED', 'ORDER_CANCELLED', 'RESTOCK', 'ADJUST'], {
+  error: ONE_OF,
+});
+
+/** Dates are the shop's calendar days; a `to` before `from` is dropped, as the backend refuses it. */
+export const stockMovementQuery = urlQuery({
+  productId: idParam,
+  reason: stockReason,
+  from: z.string().regex(DATE),
+  to: z.string().regex(DATE),
+}).transform(({ to, ...v }) => (to && (!v.from || v.from <= to) ? { ...v, to } : v));

@@ -6,9 +6,32 @@ interface Cached {
 }
 
 // Rules that only the forms have (the backend accepts any text), so it has no message for them.
+// Catalog and stock ranges have one generic message in the backend ("at most {value}") without the value.
 const FORM_ONLY: Record<Locale, Record<string, string>> = {
-  th: { 'validation.pattern.personName': 'ใช้ได้เฉพาะตัวอักษร ไม่มีตัวเลขหรือสัญลักษณ์' },
-  en: { 'validation.pattern.personName': 'Use letters only, no numbers or symbols.' },
+  th: {
+    'validation.pattern.personName': 'ใช้ได้เฉพาะตัวอักษร ไม่มีตัวเลขหรือสัญลักษณ์',
+    'validation.pattern.sku': 'ใช้ได้เฉพาะ A–Z, 0–9 และ . _ - ไม่เกิน 40 ตัว',
+    'validation.catalog.price': 'กรอกเป็นบาท 0–100,000 ทศนิยมไม่เกิน 2 ตำแหน่ง',
+    'validation.catalog.wholeNumber': 'กรอกจำนวนเต็ม 0–100,000',
+    'validation.catalog.selectCount': 'กรอกจำนวนเต็ม 0–30',
+    'validation.catalog.maxSelect': 'ต้องเลือกได้อย่างน้อย 1 และไม่เกินจำนวนตัวเลือก',
+    'validation.catalog.minAboveMax': 'ขั้นต่ำต้องไม่มากกว่าจำนวนที่เลือกได้มากสุด',
+    'validation.catalog.options': 'แต่ละกลุ่มมีตัวเลือกได้ 1–30 รายการ',
+    'validation.catalog.groups': 'มีกลุ่มตัวเลือกได้ไม่เกิน 20 กลุ่ม',
+    'validation.stock.quantity': 'กรอกจำนวนเต็ม 1–100,000',
+  },
+  en: {
+    'validation.pattern.personName': 'Use letters only, no numbers or symbols.',
+    'validation.pattern.sku': 'Use A–Z, 0–9 and . _ - only, up to 40 characters.',
+    'validation.catalog.price': 'Enter baht from 0 to 100,000 with at most 2 decimals.',
+    'validation.catalog.wholeNumber': 'Enter a whole number from 0 to 100,000.',
+    'validation.catalog.selectCount': 'Enter a whole number from 0 to 30.',
+    'validation.catalog.maxSelect': 'Must be at least 1 and no more than the number of options.',
+    'validation.catalog.minAboveMax': 'The minimum cannot be more than the maximum.',
+    'validation.catalog.options': 'Each group needs 1–30 options.',
+    'validation.catalog.groups': 'A product can have up to 20 option groups.',
+    'validation.stock.quantity': 'Enter a whole number from 1 to 100,000.',
+  },
 };
 
 function browserStorage(): Storage | null {

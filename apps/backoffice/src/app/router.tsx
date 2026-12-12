@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import { createBrowserRouter, Navigate, Outlet, type RouteObject } from 'react-router';
 import { AcceptInvitePage } from '../features/auth/AcceptInvitePage';
 import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage';
@@ -39,6 +39,26 @@ const SystemPage = lazy(() =>
 const ShopQrPage = lazy(() =>
   import('../features/settings/ShopQrPage').then((m) => ({ default: m.ShopQrPage })),
 );
+
+// Catalog and stock (Iteration 2) load on first visit, with their own texts.
+const CategoriesPage = lazy(() =>
+  import('../features/catalog/CategoriesPage').then((m) => ({ default: m.CategoriesPage })),
+);
+const ProductsPage = lazy(() =>
+  import('../features/catalog/ProductsPage').then((m) => ({ default: m.ProductsPage })),
+);
+const ProductFormPage = lazy(() =>
+  import('../features/catalog/ProductFormPage').then((m) => ({ default: m.ProductFormPage })),
+);
+const StockPage = lazy(() => import('../features/stock/StockPage').then((m) => ({ default: m.StockPage })));
+const StockHistoryPage = lazy(() =>
+  import('../features/stock/StockHistoryPage').then((m) => ({ default: m.StockHistoryPage })),
+);
+const OrderingSettings = lazy(() =>
+  import('../features/settings/OrderingSettings').then((m) => ({ default: m.OrderingSettings })),
+);
+
+const suspended = (children: ReactNode) => <Suspense fallback={<Loading />}>{children}</Suspense>;
 
 function Home() {
   const role = useAuth((s) => roleOf(s.me));
@@ -117,6 +137,30 @@ export const routes: RouteObject[] = [
             ],
           },
           {
+            path: 'catalog',
+            element: <RequireAuth roles={['ADMIN_COMPANY', 'EMPLOYEE']} />,
+            children: [
+              { index: true, element: suspended(<ProductsPage />) },
+              { path: 'categories', element: suspended(<CategoriesPage />) },
+              {
+                path: 'products',
+                element: <RequireAuth roles={['ADMIN_COMPANY']} />,
+                children: [
+                  { path: 'new', element: suspended(<ProductFormPage />) },
+                  { path: ':id', element: suspended(<ProductFormPage />) },
+                ],
+              },
+            ],
+          },
+          {
+            path: 'stock',
+            element: <RequireAuth roles={['ADMIN_COMPANY', 'EMPLOYEE']} />,
+            children: [
+              { index: true, element: suspended(<StockPage />) },
+              { path: 'history', element: suspended(<StockHistoryPage />) },
+            ],
+          },
+          {
             path: 'staff',
             element: <RequireAuth roles={['ADMIN_COMPANY']} />,
             children: [{ index: true, element: <StaffPage /> }],
@@ -133,6 +177,7 @@ export const routes: RouteObject[] = [
                   { path: 'hours', element: <BusinessHoursSettings /> },
                   { path: 'payment', element: <PaymentSettings /> },
                   { path: 'theme', element: <ThemeSettings /> },
+                  { path: 'ordering', element: suspended(<OrderingSettings />) },
                   {
                     path: 'qr',
                     element: (

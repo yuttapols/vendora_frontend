@@ -21,3 +21,17 @@ export function meFixture(
     permissions: [],
   };
 }
+
+/** Phone (false) or desktop (true) width for components that use useMediaQuery. */
+export function stubWidth(wide: boolean, stub: (name: string, value: unknown) => void): void {
+  stub(
+    'matchMedia',
+    (query: string) =>
+      ({
+        matches: wide,
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }) as unknown as MediaQueryList,
+  );
+}
