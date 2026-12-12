@@ -1,5 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
-import { ApiError } from '@vendora/api-client';
 import { buttonVariants, Card, CardHeader, cn, IconTile } from '@vendora/ui';
 import { ChevronRight, ExternalLink } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -9,13 +7,14 @@ import { buildMenu } from '../../layouts/menu';
 import { PageHeader } from '../../layouts/PageHeader';
 import { useAuth } from '../../lib/auth-store';
 import { roleOf } from '../../lib/capabilities';
-import { getPublicShop } from '../settings/api';
+import { isNotPublished, usePublicShop } from '../settings/queries';
 
 const ICON: Record<string, string> = {
   settingsProfile: 'store',
   settingsHours: 'hours',
   settingsPayment: 'payments',
   settingsTheme: 'palette',
+  settingsQr: 'qr',
   staff: 'staff',
 };
 
@@ -71,17 +70,10 @@ export function DashboardPlaceholder() {
   );
 }
 
-const NOT_PUBLISHED = 'ER-002-005';
-
 /** The shop's link once customers can use it; before that, the way to open the shop. */
 function ShopCard({ slug, wide, canOpen }: { slug: string; wide: boolean; canOpen: boolean }) {
   const { t } = useTranslation();
-  const shop = useQuery({
-    queryKey: ['public-shop', slug],
-    queryFn: () => getPublicShop(slug),
-    // "Not open yet" is an answer, not a fault to try again.
-    retry: (count, error) => count < 1 && !isNotPublished(error),
-  });
+  const shop = usePublicShop(slug);
   const closed = isNotPublished(shop.error);
   // Not known yet, or the server did not say: promise nothing.
   if (!shop.data && !closed) return null;
@@ -131,5 +123,3 @@ function ShopCard({ slug, wide, canOpen }: { slug: string; wide: boolean; canOpe
     </section>
   );
 }
-
-const isNotPublished = (error: unknown) => error instanceof ApiError && error.errorCode === NOT_PUBLISHED;

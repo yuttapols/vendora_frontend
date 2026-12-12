@@ -1,22 +1,30 @@
 import { Card, segmentedItem, segmentedList, LoadingDots } from '@vendora/ui';
-import { useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NavLink, Outlet } from 'react-router';
+import { NavLink, Outlet, useLocation } from 'react-router';
 import { LoadFailed } from '../../app/LoadFailed';
 import { PageHeader } from '../../layouts/PageHeader';
 import { useRail } from '../../layouts/shell-context';
 
-const TABS = ['profile', 'hours', 'payment', 'theme'] as const;
+const TABS = ['profile', 'hours', 'payment', 'theme', 'qr'] as const;
 
 export function SettingsLayout() {
   const { t } = useTranslation('settings');
   const rail = useRail();
+  const tabs = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  // On a narrow screen the tabs scroll sideways; the page you are on must not be the hidden one.
+  useEffect(() => {
+    tabs.current
+      ?.querySelector('[aria-current="page"]')
+      ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [pathname, rail]);
   return (
     <>
       <PageHeader />
       {/* The full sidebar lists these pages itself. */}
       {rail ? (
-        <nav aria-label={t('title')} className="max-w-full">
+        <nav ref={tabs} aria-label={t('title')} className="max-w-full">
           <ul className={segmentedList}>
             {TABS.map((tab) => (
               <li key={tab}>

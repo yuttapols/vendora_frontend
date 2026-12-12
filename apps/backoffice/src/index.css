@@ -12,3 +12,28 @@ html,
 body {
   @apply bg-background font-sans text-body antialiased;
 }
+
+/* A page with a print sheet prints that sheet alone, on white, whatever the colours on the screen. */
+.print-sheet {
+  display: none;
+}
+@media print {
+  html:has(.print-sheet),
+  body:has(> .print-sheet) {
+    background: white;
+    color-scheme: light;
+  }
+  body:has(> .print-sheet) > :not(.print-sheet) {
+    display: none;
+  }
+  .print-sheet {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10mm;
+    height: 90vh;
+    color: black;
+    text-align: center;
+  }
+}

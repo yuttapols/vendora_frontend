@@ -35,6 +35,11 @@ const SystemPage = lazy(() =>
   import('../features/console/SystemPage').then((m) => ({ default: m.SystemPage })),
 );
 
+// Brings the QR library, which no other page needs.
+const ShopQrPage = lazy(() =>
+  import('../features/settings/ShopQrPage').then((m) => ({ default: m.ShopQrPage })),
+);
+
 function Home() {
   const role = useAuth((s) => roleOf(s.me));
   return role === 'SUPER_ADMIN' ? <Navigate to="/console" replace /> : <DashboardPlaceholder />;
@@ -128,6 +133,14 @@ export const routes: RouteObject[] = [
                   { path: 'hours', element: <BusinessHoursSettings /> },
                   { path: 'payment', element: <PaymentSettings /> },
                   { path: 'theme', element: <ThemeSettings /> },
+                  {
+                    path: 'qr',
+                    element: (
+                      <Suspense fallback={<Loading />}>
+                        <ShopQrPage />
+                      </Suspense>
+                    ),
+                  },
                 ],
               },
             ],

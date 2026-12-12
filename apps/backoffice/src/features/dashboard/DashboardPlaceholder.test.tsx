@@ -13,7 +13,14 @@ vi.mock('../settings/api', async (orig) => ({
 }));
 
 const links = () => screen.queryAllByRole('link').map((a) => a.getAttribute('href'));
-const SETTINGS = ['/staff', '/settings/profile', '/settings/hours', '/settings/payment', '/settings/theme'];
+const SETTINGS = [
+  '/staff',
+  '/settings/profile',
+  '/settings/hours',
+  '/settings/payment',
+  '/settings/theme',
+  '/settings/qr',
+];
 
 function renderAs(role: 'ADMIN_COMPANY' | 'EMPLOYEE') {
   authStore.setState({ status: 'authenticated', accessToken: 't', me: meFixture(role) });

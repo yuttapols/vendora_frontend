@@ -49,6 +49,14 @@ describe('OnboardingWizard', () => {
     expect(button.disabled).toBe(true);
   });
 
+  it('wizard_published_goesToTheQrCodeOfTheShop', async () => {
+    vi.mocked(onboardingApi.getOnboarding).mockResolvedValue(status(true));
+    vi.mocked(onboardingApi.publish).mockResolvedValue({ published: true });
+    renderRoute(<OnboardingWizard />, { path: '/onboarding', at: '/onboarding?step=publish' });
+    fireEvent.click(await screen.findByRole('button', { name: 'เปิดร้าน' }));
+    expect((await screen.findByTestId('where')).textContent).toBe('/settings/qr');
+  });
+
   it('wizard_publishRequirementsError_jumpsToPaymentStep', async () => {
     vi.mocked(onboardingApi.getOnboarding).mockResolvedValue(status(true));
     vi.mocked(onboardingApi.publish).mockRejectedValue(
