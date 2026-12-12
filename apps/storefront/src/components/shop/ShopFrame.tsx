@@ -15,22 +15,24 @@ function themeStyle(theme: PublicShop['theme']) {
 export function ShopFrame({
   shop,
   now,
+  dark,
   children,
 }: {
   shop: PublicShop | null;
   now: Date;
+  dark: boolean;
   children: ReactNode;
 }) {
   const t = useTranslations('common');
   return (
-    <div style={themeStyle(shop?.theme)} className="flex min-h-dvh flex-col">
+    <div style={themeStyle(shop?.theme)} className="shop flex min-h-dvh flex-col">
       <a
         href="#content"
         className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-surface focus:p-3"
       >
         {t('skipToContent')}
       </a>
-      <ShopHeader shop={shop} now={now} />
+      <ShopHeader shop={shop} now={now} dark={dark} />
       <main id="content" className="flex-1">
         {children}
       </main>

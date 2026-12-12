@@ -78,3 +78,23 @@ describe('back office tokens', () => {
     expect(contrastRatio(tokens.field!, tokens.surface!)).toBeGreaterThanOrEqual(3);
   });
 });
+
+// Shop pages: the shop brings its own colour (palette.test.ts), everything else is from the preset.
+describe('shop page tokens', () => {
+  const preset = read('tailwind-preset.css');
+  const shopLight = { ...tokensOf(':root', preset), ...tokensOf('@theme', preset) };
+  const shopDark = { ...shopLight, ...tokensOf('.dark', preset) };
+
+  it('dark: text, marks and field edges can be seen', () => {
+    const onEverySurface = ['foreground', 'muted-foreground'].flatMap((text) =>
+      ['background', 'surface', 'muted'].map((behind) => [text, behind, 4.5] as const),
+    );
+    const onCards = ['success', 'warning', 'danger', 'info'].map(
+      (tone) => [`color-${tone}`, 'surface', 4.5] as const,
+    );
+    const failing = [...onEverySurface, ...onCards, ['field', 'surface', 3] as const]
+      .map(([a, b, min]) => ({ pair: `${a} on ${b}`, min, ratio: contrastRatio(shopDark[a]!, shopDark[b]!) }))
+      .filter(({ ratio, min }) => ratio < min);
+    expect(failing).toEqual([]);
+  });
+});

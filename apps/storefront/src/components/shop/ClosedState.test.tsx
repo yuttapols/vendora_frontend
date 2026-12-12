@@ -20,7 +20,7 @@ describe('shop states', () => {
       paymentMethods: undefined,
     });
     renderTh(
-      <ShopFrame shop={shop} now={bkk(1, '12:00')}>
+      <ShopFrame shop={shop} now={bkk(1, '12:00')} dark={false}>
         <ShopHome shop={shop} now={bkk(1, '12:00')} />
       </ShopFrame>,
     );
@@ -54,7 +54,7 @@ describe('shop states', () => {
     const html = (theme?: { preset: string; primaryHex?: string }) =>
       renderToString(
         <NextIntlClientProvider locale="th" messages={allMessages.th} timeZone="Asia/Bangkok">
-          <ShopFrame shop={shopFixture({ theme })} now={bkk(1, '12:00')}>
+          <ShopFrame shop={shopFixture({ theme })} now={bkk(1, '12:00')} dark={false}>
             {null}
           </ShopFrame>
         </NextIntlClientProvider>,

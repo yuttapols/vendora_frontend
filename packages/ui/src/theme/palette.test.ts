@@ -97,6 +97,18 @@ describe('shop colour as text and on hover', () => {
     expect(buildPalette({ preset: 'vendora' }).primaryHover).not.toBe('#2563EB');
   });
 
+  it('inTheDark_theButtonStandsOutFromTheCard_andItsLabelStaysReadable', () => {
+    for (const { name, p } of palettes) {
+      expect(contrastRatio(p.dark.primary, '#111A2E'), name).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(p.dark.onPrimary, p.dark.primary), name).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(p.dark.onPrimary, p.dark.primaryHover), name).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('inTheDark_aShopColourThatAlreadyStandsOutIsKept', () => {
+    expect(buildPalette({ preset: 'sunset' }).dark.primary).toBe('#C2410C');
+  });
+
   it('darkShades_areReadableOnTheLightOnes', () => {
     for (const { name, p } of palettes) {
       expect(contrastRatio(p.scale[700], p.scale[100]), name).toBeGreaterThanOrEqual(4.5);
@@ -116,6 +128,9 @@ describe('css variables', () => {
     expect(vars['--primary-text-dark']).toBeDefined();
     expect(vars['--primary-hover']).toBeDefined();
     expect(vars['--ring']).toBeDefined();
+    expect(vars['--primary-dark']).toBeDefined();
+    expect(vars['--on-primary-dark']).toBeDefined();
+    expect(vars['--primary-hover-dark']).toBeDefined();
   });
 
   it('cssVarsToStyle_rendersInlineStyleForSsr', () => {

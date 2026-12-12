@@ -3,12 +3,13 @@ import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { PublicShop } from '../../lib/shop';
 import { shopDisplayName } from '../../lib/shop-name';
+import { ColorSchemeSwitcher } from '../ColorSchemeSwitcher';
 import { LanguageSwitcher } from '../LanguageSwitcher';
 import { AccountLink } from './AccountLink';
 import { OpenStatusBadge } from './OpenStatusBadge';
 
-/** Without a shop (not found) it is a plain Vendora bar that still lets the visitor change language. */
-export function ShopHeader({ shop, now }: { shop: PublicShop | null; now: Date }) {
+/** Without a shop (not found) it is a plain Vendora bar that still lets the visitor change language and colours. */
+export function ShopHeader({ shop, now, dark }: { shop: PublicShop | null; now: Date; dark: boolean }) {
   const locale = useLocale();
   const t = useTranslations('common');
   const name = shop ? shopDisplayName(shop, locale) : t('appName');
@@ -37,7 +38,10 @@ export function ShopHeader({ shop, now }: { shop: PublicShop | null; now: Date }
             )}
             <span className="line-clamp-2 min-w-0 text-lg leading-snug font-bold break-words">{name}</span>
           </Link>
-          <LanguageSwitcher />
+          <div className="flex shrink-0 items-center">
+            <ColorSchemeSwitcher initiallyDark={dark} />
+            <LanguageSwitcher />
+          </div>
         </div>
         {shop?.slug && !suspended ? (
           <div className="flex min-h-11 items-center justify-between gap-3">

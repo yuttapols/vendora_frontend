@@ -13,7 +13,7 @@ function onSchemeChange(changed: () => void) {
   return () => observer.disconnect();
 }
 
-/** Light or dark for Vendora's own pages; the back office uses the same setting. */
+/** Light or dark for Vendora's own pages and every shop; the back office uses the same setting. */
 export function ColorSchemeSwitcher({ initiallyDark }: { initiallyDark: boolean }) {
   const t = useTranslations('common');
   const dark = useSyncExternalStore(onSchemeChange, isDark, () => initiallyDark);
