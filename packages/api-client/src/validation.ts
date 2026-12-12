@@ -82,7 +82,8 @@ export function meetsPasswordPolicy(value: string, ownerEmail?: string | null): 
   );
 }
 
-const newPassword = z
+/** A password being set (signup, reset, invite): BR-U2 policy; the backend also rejects common ones. */
+export const newPassword = z
   .string()
   .min(1, { error: REQUIRED })
   .refine((v) => meetsPasswordPolicy(v), { error: 'error.PASSWORD_POLICY' });
@@ -139,6 +140,9 @@ export const signupSchema = z
 
 export const forgotPasswordSchema = z.object({ email });
 export const resetPasswordSchema = z.object({ token: requiredText(200), newPassword });
+/** Form part of reset: the token comes from the link, not from an input. */
+export const resetPasswordFormSchema = z.object({ newPassword });
+export const acceptInviteFormSchema = z.object({ fullName: personName, password: newPassword });
 export const changePasswordSchema = z.object({ currentPassword: password, newPassword });
 
 export const profileSchema = z.object({

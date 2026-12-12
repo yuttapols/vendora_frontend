@@ -116,6 +116,166 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/customer/shops/{slug}/reset-password': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['resetPassword'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/customer/shops/{slug}/register': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['register'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/customer/shops/{slug}/refresh': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['refresh'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/customer/shops/{slug}/logout': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['logout'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/customer/shops/{slug}/login': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['login'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/customer/shops/{slug}/forgot-password': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['forgotPassword'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/console/companies': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['list'];
+    put?: never;
+    post: operations['create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/console/companies/{id}/suspend': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['suspend'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/console/companies/{id}/owner/reset-password': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['resetOwnerPassword'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/console/companies/{id}/activate': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['activate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/auth/verify-email': {
     parameters: {
       query?: never;
@@ -141,7 +301,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    post: operations['resetPassword'];
+    post: operations['resetPassword_1'];
     delete?: never;
     options?: never;
     head?: never;
@@ -157,7 +317,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    post: operations['refresh'];
+    post: operations['refresh_1'];
     delete?: never;
     options?: never;
     head?: never;
@@ -173,7 +333,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    post: operations['logout'];
+    post: operations['logout_1'];
     delete?: never;
     options?: never;
     head?: never;
@@ -189,7 +349,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    post: operations['login'];
+    post: operations['login_1'];
     delete?: never;
     options?: never;
     head?: never;
@@ -205,7 +365,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    post: operations['forgotPassword'];
+    post: operations['forgotPassword_1'];
     delete?: never;
     options?: never;
     head?: never;
@@ -228,6 +388,54 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/auth/accept-invite': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['acceptInvite'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/staff/{id}/resend-invite': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['resendInvite'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/staff/invite': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['invite'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/onboarding/publish': {
     parameters: {
       query?: never;
@@ -242,6 +450,54 @@ export interface paths {
     options?: never;
     head?: never;
     patch?: never;
+    trace?: never;
+  };
+  '/api/v1/customer/shops/{slug}/me': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['me'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch: operations['updateMe'];
+    trace?: never;
+  };
+  '/api/v1/console/companies/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['detail'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch: operations['patch'];
+    trace?: never;
+  };
+  '/api/v1/admin/staff/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch: operations['patch_1'];
     trace?: never;
   };
   '/api/v1/signup/slug-availability': {
@@ -315,7 +571,23 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get: operations['me'];
+    get: operations['me_1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/staff': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['list_1'];
     put?: never;
     post?: never;
     delete?: never;
@@ -446,6 +718,92 @@ export interface components {
       /** Format: email */
       email: string;
     };
+    ResetPasswordRequest: {
+      token: string;
+      newPassword: string;
+    };
+    CustomerRegisterRequest: {
+      phone?: string;
+      /** Format: email */
+      email?: string;
+      password: string;
+      displayName: string;
+    };
+    ApiResponseCustomerLoginResponse: {
+      status?: string;
+      errorCode?: string;
+      errorDesc?: string;
+      displayMessage?: string;
+      data?: components['schemas']['CustomerLoginResponse'];
+      requestId?: string;
+    };
+    CustomerLoginResponse: {
+      accessToken?: string;
+      /** Format: int64 */
+      expiresIn?: number;
+      customer?: components['schemas']['CustomerMeDto'];
+      refreshToken?: string;
+    };
+    CustomerMeDto: {
+      /** Format: int64 */
+      id?: number;
+      displayName?: string;
+      phone?: string;
+      email?: string;
+      locale?: string;
+      /** Format: int32 */
+      pointsBalance?: number;
+    };
+    RefreshRequest: {
+      refreshToken?: string;
+    };
+    CustomerLoginRequest: {
+      identifier: string;
+      password: string;
+    };
+    ForgotPasswordRequest: {
+      /** Format: email */
+      email: string;
+    };
+    ConsoleCreateCompanyRequest: {
+      shopName: string;
+      slug: string;
+      shopType: string;
+      locale: string;
+      /** Format: email */
+      ownerEmail: string;
+      ownerFullName: string;
+    };
+    ApiResponseCompanyAdminDto: {
+      status?: string;
+      errorCode?: string;
+      errorDesc?: string;
+      displayMessage?: string;
+      data?: components['schemas']['CompanyAdminDto'];
+      requestId?: string;
+    };
+    CompanyAdminDto: {
+      /** Format: int64 */
+      id?: number;
+      slug?: string;
+      name?: string;
+      nameEn?: string;
+      shopType?: string;
+      status?: string;
+      suspendedReason?: string;
+      published?: boolean;
+      phone?: string;
+      address?: string;
+      taxId?: string;
+      defaultLocale?: string;
+      /** Format: date-time */
+      createdAt?: string;
+      /** Format: date-time */
+      onboardingCompletedAt?: string;
+    };
+    SuspendRequest: {
+      reason: string;
+    };
     VerifyEmailRequest: {
       token: string;
     };
@@ -472,25 +830,43 @@ export interface components {
       role?: string;
       locale?: string;
     };
-    ResetPasswordRequest: {
-      token: string;
-      newPassword: string;
-    };
-    RefreshRequest: {
-      refreshToken?: string;
-    };
     LoginRequest: {
       /** Format: email */
       email: string;
       password: string;
     };
-    ForgotPasswordRequest: {
-      /** Format: email */
-      email: string;
-    };
     ChangePasswordRequest: {
       currentPassword: string;
       newPassword: string;
+    };
+    AcceptInviteRequest: {
+      token: string;
+      fullName: string;
+      password: string;
+    };
+    InviteStaffRequest: {
+      /** Format: email */
+      email: string;
+      fullName: string;
+      role: string;
+    };
+    ApiResponseStaffDto: {
+      status?: string;
+      errorCode?: string;
+      errorDesc?: string;
+      displayMessage?: string;
+      data?: components['schemas']['StaffDto'];
+      requestId?: string;
+    };
+    StaffDto: {
+      /** Format: int64 */
+      id?: number;
+      email?: string;
+      fullName?: string;
+      role?: string;
+      status?: string;
+      /** Format: date-time */
+      lastLoginAt?: string;
     };
     ApiResponseOnboardingStatusDto: {
       status?: string;
@@ -507,6 +883,31 @@ export interface components {
       paymentDone?: boolean;
       themeDone?: boolean;
       published?: boolean;
+    };
+    CustomerPatchRequest: {
+      displayName: string;
+      locale: string;
+    };
+    ApiResponseCustomerMeDto: {
+      status?: string;
+      errorCode?: string;
+      errorDesc?: string;
+      displayMessage?: string;
+      data?: components['schemas']['CustomerMeDto'];
+      requestId?: string;
+    };
+    CompanyAdminPatch: {
+      name?: string;
+      nameEn?: string;
+      phone?: string;
+      address?: string;
+      taxId?: string;
+      defaultLocale?: string;
+      shopType?: string;
+    };
+    PatchStaffRequest: {
+      role?: string;
+      status?: string;
     };
     ApiResponseSlugAvailabilityResponse: {
       status?: string;
@@ -570,6 +971,49 @@ export interface components {
       };
       requestId?: string;
     };
+    ApiResponsePageResponseConsoleCompanyRow: {
+      status?: string;
+      errorCode?: string;
+      errorDesc?: string;
+      displayMessage?: string;
+      data?: components['schemas']['PageResponseConsoleCompanyRow'];
+      requestId?: string;
+    };
+    ConsoleCompanyRow: {
+      /** Format: int64 */
+      id?: number;
+      slug?: string;
+      name?: string;
+      shopType?: string;
+      status?: string;
+      published?: boolean;
+      ownerEmail?: string;
+      /** Format: date-time */
+      createdAt?: string;
+    };
+    PageResponseConsoleCompanyRow: {
+      items?: components['schemas']['ConsoleCompanyRow'][];
+      /** Format: int32 */
+      page?: number;
+      /** Format: int32 */
+      size?: number;
+      /** Format: int64 */
+      totalItems?: number;
+    };
+    ApiResponseConsoleCompanyDetail: {
+      status?: string;
+      errorCode?: string;
+      errorDesc?: string;
+      displayMessage?: string;
+      data?: components['schemas']['ConsoleCompanyDetail'];
+      requestId?: string;
+    };
+    ConsoleCompanyDetail: {
+      company?: components['schemas']['CompanyAdminDto'];
+      staff?: components['schemas']['StaffDto'][];
+      /** Format: int64 */
+      sales30dSatang?: number;
+    };
     ApiResponseMeResponse: {
       status?: string;
       errorCode?: string;
@@ -592,6 +1036,14 @@ export interface components {
       company?: components['schemas']['CompanySummaryDto'];
       capabilities?: string[];
       permissions?: string[];
+    };
+    ApiResponseListStaffDto: {
+      status?: string;
+      errorCode?: string;
+      errorDesc?: string;
+      displayMessage?: string;
+      data?: components['schemas']['StaffDto'][];
+      requestId?: string;
     };
   };
   responses: never;
@@ -850,35 +1302,13 @@ export interface operations {
       };
     };
   };
-  verifyEmail: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['VerifyEmailRequest'];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          '*/*': components['schemas']['ApiResponseLoginResponse'];
-        };
-      };
-    };
-  };
   resetPassword: {
     parameters: {
       query?: never;
       header?: never;
-      path?: never;
+      path: {
+        slug: string;
+      };
       cookie?: never;
     };
     requestBody: {
@@ -898,11 +1328,39 @@ export interface operations {
       };
     };
   };
+  register: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CustomerRegisterRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseCustomerLoginResponse'];
+        };
+      };
+    };
+  };
   refresh: {
     parameters: {
       query?: never;
       header?: never;
-      path?: never;
+      path: {
+        slug: string;
+      };
       cookie?: {
         rt?: string;
       };
@@ -919,7 +1377,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['ApiResponseLoginResponse'];
+          '*/*': components['schemas']['ApiResponseCustomerLoginResponse'];
         };
       };
     };
@@ -928,7 +1386,9 @@ export interface operations {
     parameters: {
       query?: never;
       header?: never;
-      path?: never;
+      path: {
+        slug: string;
+      };
       cookie?: {
         rt?: string;
       };
@@ -954,6 +1414,278 @@ export interface operations {
     parameters: {
       query?: never;
       header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CustomerLoginRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseCustomerLoginResponse'];
+        };
+      };
+    };
+  };
+  forgotPassword: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ForgotPasswordRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseVoid'];
+        };
+      };
+    };
+  };
+  list: {
+    parameters: {
+      query?: {
+        q?: string;
+        status?: string;
+        shopType?: string;
+        page?: number;
+        size?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponsePageResponseConsoleCompanyRow'];
+        };
+      };
+    };
+  };
+  create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ConsoleCreateCompanyRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseCompanyAdminDto'];
+        };
+      };
+    };
+  };
+  suspend: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SuspendRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseVoid'];
+        };
+      };
+    };
+  };
+  resetOwnerPassword: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseVoid'];
+        };
+      };
+    };
+  };
+  activate: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseVoid'];
+        };
+      };
+    };
+  };
+  verifyEmail: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['VerifyEmailRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseLoginResponse'];
+        };
+      };
+    };
+  };
+  resetPassword_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ResetPasswordRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseVoid'];
+        };
+      };
+    };
+  };
+  refresh_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: {
+        rt?: string;
+      };
+    };
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['RefreshRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseLoginResponse'];
+        };
+      };
+    };
+  };
+  logout_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: {
+        rt?: string;
+      };
+    };
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['RefreshRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseVoid'];
+        };
+      };
+    };
+  };
+  login_1: {
+    parameters: {
+      query?: never;
+      header?: never;
       path?: never;
       cookie?: never;
     };
@@ -974,7 +1706,7 @@ export interface operations {
       };
     };
   };
-  forgotPassword: {
+  forgotPassword_1: {
     parameters: {
       query?: never;
       header?: never;
@@ -1022,6 +1754,76 @@ export interface operations {
       };
     };
   };
+  acceptInvite: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AcceptInviteRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseLoginResponse'];
+        };
+      };
+    };
+  };
+  resendInvite: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseVoid'];
+        };
+      };
+    };
+  };
+  invite: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['InviteStaffRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseStaffDto'];
+        };
+      };
+    };
+  };
   publish: {
     parameters: {
       query?: never;
@@ -1038,6 +1840,128 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['ApiResponseOnboardingStatusDto'];
+        };
+      };
+    };
+  };
+  me: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseCustomerMeDto'];
+        };
+      };
+    };
+  };
+  updateMe: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CustomerPatchRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseCustomerMeDto'];
+        };
+      };
+    };
+  };
+  detail: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseConsoleCompanyDetail'];
+        };
+      };
+    };
+  };
+  patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CompanyAdminPatch'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseCompanyAdminDto'];
+        };
+      };
+    };
+  };
+  patch_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PatchStaffRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseStaffDto'];
         };
       };
     };
@@ -1128,7 +2052,7 @@ export interface operations {
       };
     };
   };
-  me: {
+  me_1: {
     parameters: {
       query?: never;
       header?: never;
@@ -1144,6 +2068,26 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['ApiResponseMeResponse'];
+        };
+      };
+    };
+  };
+  list_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponseListStaffDto'];
         };
       };
     };

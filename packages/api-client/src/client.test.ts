@@ -65,6 +65,21 @@ describe('createApiClient', () => {
     expect(error.fieldErrors()).toEqual({ email: 'x' });
   });
 
+  it('rateLimited_exposesRetryAfterSeconds', async () => {
+    server.use(
+      http.post(`${BASE}/api/v1/auth/login`, () =>
+        HttpResponse.json(
+          { status: 'E', errorCode: 'ER-000-007', displayMessage: 'ช้าลงหน่อย' },
+          { status: 429, headers: { 'Retry-After': '42' } },
+        ),
+      ),
+    );
+    const error = (await client()
+      .POST('/api/v1/auth/login', { body: { email: 'a@b.co', password: 'x' } })
+      .catch((e: unknown) => e)) as ApiError;
+    expect(error.retryAfter).toBe(42);
+  });
+
   it('on401_refreshesOnceAndRetries', async () => {
     const seen: (string | null)[] = [];
     server.use(

@@ -7,7 +7,9 @@
   "paths": {
     "/api/v1/admin/settings/theme": {
       "get": {
-        "tags": ["settings-controller"],
+        "tags": [
+          "settings-controller"
+        ],
         "operationId": "theme",
         "responses": {
           "200": {
@@ -23,7 +25,9 @@
         }
       },
       "put": {
-        "tags": ["settings-controller"],
+        "tags": [
+          "settings-controller"
+        ],
         "operationId": "updateTheme",
         "requestBody": {
           "content": {
@@ -51,7 +55,9 @@
     },
     "/api/v1/admin/settings/profile": {
       "get": {
-        "tags": ["settings-controller"],
+        "tags": [
+          "settings-controller"
+        ],
         "operationId": "profile",
         "responses": {
           "200": {
@@ -67,7 +73,9 @@
         }
       },
       "put": {
-        "tags": ["settings-controller"],
+        "tags": [
+          "settings-controller"
+        ],
         "operationId": "updateProfile",
         "requestBody": {
           "content": {
@@ -95,7 +103,9 @@
     },
     "/api/v1/admin/settings/payment": {
       "get": {
-        "tags": ["settings-controller"],
+        "tags": [
+          "settings-controller"
+        ],
         "operationId": "payment",
         "responses": {
           "200": {
@@ -111,7 +121,9 @@
         }
       },
       "put": {
-        "tags": ["settings-controller"],
+        "tags": [
+          "settings-controller"
+        ],
         "operationId": "updatePayment",
         "requestBody": {
           "content": {
@@ -139,7 +151,9 @@
     },
     "/api/v1/admin/settings/open-state": {
       "put": {
-        "tags": ["settings-controller"],
+        "tags": [
+          "settings-controller"
+        ],
         "operationId": "updateOpenState",
         "requestBody": {
           "content": {
@@ -167,7 +181,9 @@
     },
     "/api/v1/admin/settings/business-hours": {
       "get": {
-        "tags": ["settings-controller"],
+        "tags": [
+          "settings-controller"
+        ],
         "operationId": "businessHours",
         "responses": {
           "200": {
@@ -183,7 +199,9 @@
         }
       },
       "put": {
-        "tags": ["settings-controller"],
+        "tags": [
+          "settings-controller"
+        ],
         "operationId": "updateBusinessHours",
         "requestBody": {
           "content": {
@@ -214,7 +232,9 @@
     },
     "/api/v1/signup": {
       "post": {
-        "tags": ["signup-controller"],
+        "tags": [
+          "signup-controller"
+        ],
         "operationId": "signup",
         "requestBody": {
           "content": {
@@ -242,7 +262,9 @@
     },
     "/api/v1/signup/resend-verification": {
       "post": {
-        "tags": ["signup-controller"],
+        "tags": [
+          "signup-controller"
+        ],
         "operationId": "resendVerification",
         "requestBody": {
           "content": {
@@ -268,9 +290,469 @@
         }
       }
     },
+    "/api/v1/customer/shops/{slug}/reset-password": {
+      "post": {
+        "tags": [
+          "customer-auth-controller"
+        ],
+        "operationId": "resetPassword",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/customer/shops/{slug}/register": {
+      "post": {
+        "tags": [
+          "customer-auth-controller"
+        ],
+        "operationId": "register",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerRegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseCustomerLoginResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/customer/shops/{slug}/refresh": {
+      "post": {
+        "tags": [
+          "customer-auth-controller"
+        ],
+        "operationId": "refresh",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rt",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseCustomerLoginResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/customer/shops/{slug}/logout": {
+      "post": {
+        "tags": [
+          "customer-auth-controller"
+        ],
+        "operationId": "logout",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rt",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/customer/shops/{slug}/login": {
+      "post": {
+        "tags": [
+          "customer-auth-controller"
+        ],
+        "operationId": "login",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerLoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseCustomerLoginResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/customer/shops/{slug}/forgot-password": {
+      "post": {
+        "tags": [
+          "customer-auth-controller"
+        ],
+        "operationId": "forgotPassword",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/console/companies": {
+      "get": {
+        "tags": [
+          "console-company-controller"
+        ],
+        "operationId": "list",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "minLength": 0
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "PENDING_VERIFICATION|ACTIVE|SUSPENDED"
+            }
+          },
+          {
+            "name": "shopType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "RETAIL_QUEUE|DINE_IN_TABLE"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePageResponseConsoleCompanyRow"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "console-company-controller"
+        ],
+        "operationId": "create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsoleCreateCompanyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseCompanyAdminDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/console/companies/{id}/suspend": {
+      "post": {
+        "tags": [
+          "console-company-controller"
+        ],
+        "operationId": "suspend",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuspendRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/console/companies/{id}/owner/reset-password": {
+      "post": {
+        "tags": [
+          "console-company-controller"
+        ],
+        "operationId": "resetOwnerPassword",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/console/companies/{id}/activate": {
+      "post": {
+        "tags": [
+          "console-company-controller"
+        ],
+        "operationId": "activate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/verify-email": {
       "post": {
-        "tags": ["staff-auth-controller"],
+        "tags": [
+          "staff-auth-controller"
+        ],
         "operationId": "verifyEmail",
         "requestBody": {
           "content": {
@@ -298,8 +780,10 @@
     },
     "/api/v1/auth/reset-password": {
       "post": {
-        "tags": ["staff-auth-controller"],
-        "operationId": "resetPassword",
+        "tags": [
+          "staff-auth-controller"
+        ],
+        "operationId": "resetPassword_1",
         "requestBody": {
           "content": {
             "application/json": {
@@ -326,8 +810,10 @@
     },
     "/api/v1/auth/refresh": {
       "post": {
-        "tags": ["staff-auth-controller"],
-        "operationId": "refresh",
+        "tags": [
+          "staff-auth-controller"
+        ],
+        "operationId": "refresh_1",
         "parameters": [
           {
             "name": "rt",
@@ -363,8 +849,10 @@
     },
     "/api/v1/auth/logout": {
       "post": {
-        "tags": ["staff-auth-controller"],
-        "operationId": "logout",
+        "tags": [
+          "staff-auth-controller"
+        ],
+        "operationId": "logout_1",
         "parameters": [
           {
             "name": "rt",
@@ -400,8 +888,10 @@
     },
     "/api/v1/auth/login": {
       "post": {
-        "tags": ["staff-auth-controller"],
-        "operationId": "login",
+        "tags": [
+          "staff-auth-controller"
+        ],
+        "operationId": "login_1",
         "requestBody": {
           "content": {
             "application/json": {
@@ -428,8 +918,10 @@
     },
     "/api/v1/auth/forgot-password": {
       "post": {
-        "tags": ["staff-auth-controller"],
-        "operationId": "forgotPassword",
+        "tags": [
+          "staff-auth-controller"
+        ],
+        "operationId": "forgotPassword_1",
         "requestBody": {
           "content": {
             "application/json": {
@@ -456,7 +948,9 @@
     },
     "/api/v1/auth/change-password": {
       "post": {
-        "tags": ["staff-auth-controller"],
+        "tags": [
+          "staff-auth-controller"
+        ],
         "operationId": "changePassword",
         "requestBody": {
           "content": {
@@ -482,9 +976,102 @@
         }
       }
     },
+    "/api/v1/auth/accept-invite": {
+      "post": {
+        "tags": [
+          "staff-auth-controller"
+        ],
+        "operationId": "acceptInvite",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptInviteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseLoginResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/staff/{id}/resend-invite": {
+      "post": {
+        "tags": [
+          "staff-controller"
+        ],
+        "operationId": "resendInvite",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/staff/invite": {
+      "post": {
+        "tags": [
+          "staff-controller"
+        ],
+        "operationId": "invite",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteStaffRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseStaffDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/onboarding/publish": {
       "post": {
-        "tags": ["onboarding-controller"],
+        "tags": [
+          "onboarding-controller"
+        ],
         "operationId": "publish",
         "responses": {
           "200": {
@@ -500,9 +1087,190 @@
         }
       }
     },
+    "/api/v1/customer/shops/{slug}/me": {
+      "get": {
+        "tags": [
+          "customer-auth-controller"
+        ],
+        "operationId": "me",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseCustomerMeDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "customer-auth-controller"
+        ],
+        "operationId": "updateMe",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerPatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseCustomerMeDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/console/companies/{id}": {
+      "get": {
+        "tags": [
+          "console-company-controller"
+        ],
+        "operationId": "detail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseConsoleCompanyDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "console-company-controller"
+        ],
+        "operationId": "patch",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompanyAdminPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseCompanyAdminDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/staff/{id}": {
+      "patch": {
+        "tags": [
+          "staff-controller"
+        ],
+        "operationId": "patch_1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchStaffRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseStaffDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/signup/slug-availability": {
       "get": {
-        "tags": ["signup-controller"],
+        "tags": [
+          "signup-controller"
+        ],
         "operationId": "slugAvailability",
         "parameters": [
           {
@@ -530,7 +1298,9 @@
     },
     "/api/v1/public/shops/{slug}": {
       "get": {
-        "tags": ["public-shop-controller"],
+        "tags": [
+          "public-shop-controller"
+        ],
         "operationId": "shop",
         "parameters": [
           {
@@ -558,7 +1328,9 @@
     },
     "/api/v1/public/messages": {
       "get": {
-        "tags": ["public-messages-controller"],
+        "tags": [
+          "public-messages-controller"
+        ],
         "operationId": "messages",
         "parameters": [
           {
@@ -586,7 +1358,9 @@
     },
     "/api/v1/public/health": {
       "get": {
-        "tags": ["public-health-controller"],
+        "tags": [
+          "public-health-controller"
+        ],
         "operationId": "health",
         "responses": {
           "200": {
@@ -604,8 +1378,10 @@
     },
     "/api/v1/auth/me": {
       "get": {
-        "tags": ["staff-auth-controller"],
-        "operationId": "me",
+        "tags": [
+          "staff-auth-controller"
+        ],
+        "operationId": "me_1",
         "responses": {
           "200": {
             "description": "OK",
@@ -620,9 +1396,31 @@
         }
       }
     },
+    "/api/v1/admin/staff": {
+      "get": {
+        "tags": [
+          "staff-controller"
+        ],
+        "operationId": "list_1",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListStaffDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/onboarding": {
       "get": {
-        "tags": ["onboarding-controller"],
+        "tags": [
+          "onboarding-controller"
+        ],
         "operationId": "status",
         "responses": {
           "200": {
@@ -654,7 +1452,9 @@
             "pattern": "#[0-9A-Fa-f]{6}"
           }
         },
-        "required": ["preset"]
+        "required": [
+          "preset"
+        ]
       },
       "ApiResponseThemeDto": {
         "type": "object",
@@ -716,7 +1516,11 @@
             "pattern": "[a-z0-9][a-z0-9-]{1,38}[a-z0-9]"
           }
         },
-        "required": ["defaultLocale", "name", "slug"]
+        "required": [
+          "defaultLocale",
+          "name",
+          "slug"
+        ]
       },
       "ApiResponseProfileDto": {
         "type": "object",
@@ -785,7 +1589,12 @@
             "type": "boolean"
           }
         },
-        "required": ["bankTransferEnabled", "cashEnabled", "promptpayEnabled", "slipUploadEnabled"]
+        "required": [
+          "bankTransferEnabled",
+          "cashEnabled",
+          "promptpayEnabled",
+          "slipUploadEnabled"
+        ]
       },
       "ApiResponsePaymentSettingsDto": {
         "type": "object",
@@ -817,7 +1626,9 @@
             "type": "boolean"
           }
         },
-        "required": ["temporarilyClosed"]
+        "required": [
+          "temporarilyClosed"
+        ]
       },
       "ApiResponseVoid": {
         "type": "object",
@@ -924,7 +1735,15 @@
             "pattern": "th|en"
           }
         },
-        "required": ["email", "fullName", "locale", "password", "shopName", "shopType", "slug"]
+        "required": [
+          "email",
+          "fullName",
+          "locale",
+          "password",
+          "shopName",
+          "shopType",
+          "slug"
+        ]
       },
       "ApiResponseSignupResponse": {
         "type": "object",
@@ -971,7 +1790,296 @@
             "minLength": 0
           }
         },
-        "required": ["email"]
+        "required": [
+          "email"
+        ]
+      },
+      "ResetPasswordRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "newPassword": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "newPassword",
+          "token"
+        ]
+      },
+      "CustomerRegisterRequest": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "pattern": "0[0-9]{8,9}"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "minLength": 0
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "displayName": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "displayName",
+          "password"
+        ]
+      },
+      "ApiResponseCustomerLoginResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "errorDesc": {
+            "type": "string"
+          },
+          "displayMessage": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/CustomerLoginResponse"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "CustomerLoginResponse": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "expiresIn": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/CustomerMeDto"
+          },
+          "refreshToken": {
+            "type": "string"
+          }
+        }
+      },
+      "CustomerMeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "pointsBalance": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "RefreshRequest": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          }
+        }
+      },
+      "CustomerLoginRequest": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 0
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "identifier",
+          "password"
+        ]
+      },
+      "ForgotPasswordRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "ConsoleCreateCompanyRequest": {
+        "type": "object",
+        "properties": {
+          "shopName": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 0
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "[a-z0-9][a-z0-9-]{1,38}[a-z0-9]"
+          },
+          "shopType": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "RETAIL_QUEUE|DINE_IN_TABLE"
+          },
+          "locale": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "th|en"
+          },
+          "ownerEmail": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "minLength": 0
+          },
+          "ownerFullName": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "locale",
+          "ownerEmail",
+          "ownerFullName",
+          "shopName",
+          "shopType",
+          "slug"
+        ]
+      },
+      "ApiResponseCompanyAdminDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "errorDesc": {
+            "type": "string"
+          },
+          "displayMessage": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/CompanyAdminDto"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "CompanyAdminDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "shopType": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "suspendedReason": {
+            "type": "string"
+          },
+          "published": {
+            "type": "boolean"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "taxId": {
+            "type": "string"
+          },
+          "defaultLocale": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "onboardingCompletedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "SuspendRequest": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "reason"
+        ]
       },
       "VerifyEmailRequest": {
         "type": "object",
@@ -982,7 +2090,9 @@
             "minLength": 0
           }
         },
-        "required": ["token"]
+        "required": [
+          "token"
+        ]
       },
       "ApiResponseLoginResponse": {
         "type": "object",
@@ -1046,32 +2156,6 @@
           }
         }
       },
-      "ResetPasswordRequest": {
-        "type": "object",
-        "properties": {
-          "token": {
-            "type": "string",
-            "maxLength": 200,
-            "minLength": 0
-          },
-          "newPassword": {
-            "type": "string",
-            "maxLength": 200,
-            "minLength": 0
-          }
-        },
-        "required": ["newPassword", "token"]
-      },
-      "RefreshRequest": {
-        "type": "object",
-        "properties": {
-          "refreshToken": {
-            "type": "string",
-            "maxLength": 200,
-            "minLength": 0
-          }
-        }
-      },
       "LoginRequest": {
         "type": "object",
         "properties": {
@@ -1087,19 +2171,10 @@
             "minLength": 0
           }
         },
-        "required": ["email", "password"]
-      },
-      "ForgotPasswordRequest": {
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string",
-            "format": "email",
-            "maxLength": 254,
-            "minLength": 0
-          }
-        },
-        "required": ["email"]
+        "required": [
+          "email",
+          "password"
+        ]
       },
       "ChangePasswordRequest": {
         "type": "object",
@@ -1115,7 +2190,109 @@
             "minLength": 0
           }
         },
-        "required": ["currentPassword", "newPassword"]
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ]
+      },
+      "AcceptInviteRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "fullName": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 0
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "fullName",
+          "password",
+          "token"
+        ]
+      },
+      "InviteStaffRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "minLength": 0
+          },
+          "fullName": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 0
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "ADMIN_COMPANY|EMPLOYEE"
+          }
+        },
+        "required": [
+          "email",
+          "fullName",
+          "role"
+        ]
+      },
+      "ApiResponseStaffDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "errorDesc": {
+            "type": "string"
+          },
+          "displayMessage": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/StaffDto"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "StaffDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "email": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "lastLoginAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       },
       "ApiResponseOnboardingStatusDto": {
         "type": "object",
@@ -1160,6 +2337,97 @@
           },
           "published": {
             "type": "boolean"
+          }
+        }
+      },
+      "CustomerPatchRequest": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 0
+          },
+          "locale": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "th|en"
+          }
+        },
+        "required": [
+          "displayName",
+          "locale"
+        ]
+      },
+      "ApiResponseCustomerMeDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "errorDesc": {
+            "type": "string"
+          },
+          "displayMessage": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/CustomerMeDto"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "CompanyAdminPatch": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 0
+          },
+          "nameEn": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 0
+          },
+          "phone": {
+            "type": "string",
+            "pattern": "0[0-9]{8,9}"
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          },
+          "taxId": {
+            "type": "string",
+            "pattern": "[0-9]{13}"
+          },
+          "defaultLocale": {
+            "type": "string",
+            "pattern": "th|en"
+          },
+          "shopType": {
+            "type": "string",
+            "pattern": "RETAIL_QUEUE|DINE_IN_TABLE"
+          }
+        }
+      },
+      "PatchStaffRequest": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "pattern": "ADMIN_COMPANY|EMPLOYEE"
+          },
+          "status": {
+            "type": "string",
+            "pattern": "ACTIVE|DISABLED"
           }
         }
       },
@@ -1343,6 +2611,124 @@
           }
         }
       },
+      "ApiResponsePageResponseConsoleCompanyRow": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "errorDesc": {
+            "type": "string"
+          },
+          "displayMessage": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PageResponseConsoleCompanyRow"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "ConsoleCompanyRow": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "shopType": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "published": {
+            "type": "boolean"
+          },
+          "ownerEmail": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PageResponseConsoleCompanyRow": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConsoleCompanyRow"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ApiResponseConsoleCompanyDetail": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "errorDesc": {
+            "type": "string"
+          },
+          "displayMessage": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ConsoleCompanyDetail"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "ConsoleCompanyDetail": {
+        "type": "object",
+        "properties": {
+          "company": {
+            "$ref": "#/components/schemas/CompanyAdminDto"
+          },
+          "staff": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffDto"
+            }
+          },
+          "sales30dSatang": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "ApiResponseMeResponse": {
         "type": "object",
         "properties": {
@@ -1410,6 +2796,32 @@
             "items": {
               "type": "string"
             }
+          }
+        }
+      },
+      "ApiResponseListStaffDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "errorDesc": {
+            "type": "string"
+          },
+          "displayMessage": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffDto"
+            }
+          },
+          "requestId": {
+            "type": "string"
           }
         }
       }

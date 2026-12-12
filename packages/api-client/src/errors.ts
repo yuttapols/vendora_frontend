@@ -11,8 +11,17 @@ export class ApiError extends Error {
   readonly displayMessage: string;
   readonly data: unknown;
   readonly requestId?: string;
+  /** Seconds from the `Retry-After` header (ER-000-007 RATE_LIMITED), when the server sent one. */
+  readonly retryAfter?: number;
 
-  constructor(status: number, errorCode: string, displayMessage: string, data: unknown, requestId?: string) {
+  constructor(
+    status: number,
+    errorCode: string,
+    displayMessage: string,
+    data: unknown,
+    requestId?: string,
+    retryAfter?: number,
+  ) {
     super(displayMessage || errorCode);
     this.name = 'ApiError';
     this.status = status;
@@ -20,6 +29,7 @@ export class ApiError extends Error {
     this.displayMessage = displayMessage;
     this.data = data;
     this.requestId = requestId;
+    this.retryAfter = retryAfter;
   }
 
   fieldErrors(): Record<string, string> {
@@ -43,7 +53,13 @@ export async function toApiError(response: Response): Promise<ApiError> {
     body?.displayMessage ?? '',
     body?.data ?? null,
     body?.requestId ?? response.headers.get('X-Request-Id') ?? undefined,
+    parseRetryAfter(response.headers.get('Retry-After')),
   );
+}
+
+function parseRetryAfter(value: string | null): number | undefined {
+  if (!value || !/^\d{1,6}$/.test(value.trim())) return undefined;
+  return Number(value.trim());
 }
 
 export async function readJson<T>(response: Response): Promise<T | null> {
