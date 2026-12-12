@@ -1,18 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { formatDate, formatDateTime, formatMoney } from '@vendora/i18n';
-import {
-  Button,
-  Card,
-  popup,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-  toast,
-} from '@vendora/ui';
-import { KeyRound } from 'lucide-react';
+import { Button, buttonVariants, Card, CardHeader, Identity, popup, StatStrip, toast } from '@vendora/ui';
+import { DataTableCard } from '@vendora/ui/data-table-card';
+import { Banknote, KeyRound, Store, Users } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
@@ -20,7 +10,7 @@ import { PageHeader } from '../../layouts/PageHeader';
 import { currentLocale } from '../../lib/i18n';
 import { errorText, msg } from '../../lib/messages';
 import { StatusPage } from '../errors/StatusPage';
-import { Loading } from '../settings/SettingsLayout';
+import { Pending } from '../settings/SettingsLayout';
 import {
   activateCompany,
   consoleKeys,
@@ -30,7 +20,7 @@ import {
   suspendCompany,
   type AdminUser,
 } from './api';
-import { CompanyStatusBadge, PLATFORM_TZ, Stat, UserStatusBadge } from './shared';
+import { AuditAction, CompanyStatusBadge, PLATFORM_TZ, UserStatusBadge } from './shared';
 import { SuspendDialog } from './SuspendDialog';
 
 const ID = /^[1-9][0-9]{0,17}$/;
@@ -45,10 +35,10 @@ function adminsOf(staff: AdminUser[]): AdminUser[] {
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <>
+    <div className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-3 py-2.5 first:pt-0 last:pb-0">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className="m-0 min-w-0 break-words">{children}</dd>
-    </>
+      <dd className="min-w-0 break-words text-foreground">{children}</dd>
+    </div>
   );
 }
 
@@ -63,7 +53,8 @@ function ShopDetail({ id }: { id: number }) {
   const queryClient = useQueryClient();
   const locale = currentLocale();
   const [suspending, setSuspending] = useState(false);
-  const { data, error } = useQuery({ queryKey: consoleKeys.company(id), queryFn: () => getCompany(id) });
+  const query = useQuery({ queryKey: consoleKeys.company(id), queryFn: () => getCompany(id) });
+  const { data } = query;
   const audit = useQuery({
     queryKey: consoleKeys.companyAudit(id),
     queryFn: () => listAuditLogs({ companyId: id }),
@@ -98,21 +89,11 @@ function ShopDetail({ id }: { id: number }) {
     onError: (e) => toast.error(errorText(e, t('failed'))),
   });
 
-  if (error) {
-    return (
-      <>
-        <PageHeader />
-        <p role="alert" className="text-sm text-danger">
-          {errorText(error, t('failed'))}
-        </p>
-      </>
-    );
-  }
   if (!data?.company)
     return (
       <>
-        <PageHeader />
-        <Loading />
+        <PageHeader subtitle="" />
+        <Pending query={query} />
       </>
     );
   const c = data.company;
@@ -133,15 +114,13 @@ function ShopDetail({ id }: { id: number }) {
   const date = (iso?: string) => (iso ? formatDate(iso, locale, PLATFORM_TZ) : t('detail.empty'));
 
   return (
-    <div className="flex flex-col gap-6">
+    <>
       <PageHeader
         title={c.name ?? ''}
-        subtitle={[`/s/${c.slug ?? ''}`, c.shopType ? t(`shopType.${c.shopType}`) : '', date(c.createdAt)]
-          .filter(Boolean)
-          .join(' · ')}
+        badge={<CompanyStatusBadge status={c.status} />}
+        subtitle={`/s/${c.slug ?? ''}`}
         actions={
           <>
-            <CompanyStatusBadge status={c.status} />
             <Button
               variant="secondary"
               disabled={!canReset || reset.isPending}
@@ -168,25 +147,43 @@ function ShopDetail({ id }: { id: number }) {
         }
       />
 
-      <div className="grid gap-6 sm:grid-cols-3">
-        <Stat label={t('detail.sales30d')} value={formatMoney(data.sales30dSatang ?? 0, locale)} />
-        <Stat
-          label={t('detail.staffCount')}
-          value={staff.length}
-          note={invited ? t('detail.invitedCount', { count: invited }) : undefined}
-        />
-        <Stat
-          label={t('detail.published')}
-          value={c.published ? t('detail.publishedYes') : t('detail.publishedNo')}
-        />
-      </div>
+      <StatStrip
+        items={[
+          {
+            key: 'sales',
+            label: t('detail.sales30d'),
+            icon: <Banknote />,
+            value: formatMoney(data.sales30dSatang ?? 0, locale),
+          },
+          {
+            key: 'staff',
+            label: t('detail.staffCount'),
+            icon: <Users />,
+            value: staff.length,
+            note: invited ? t('detail.invitedCount', { count: invited }) : undefined,
+          },
+          {
+            key: 'published',
+            label: t('detail.published'),
+            icon: <Store />,
+            value: c.published ? t('detail.publishedYes') : t('detail.publishedNo'),
+          },
+        ]}
+      />
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <Card className="h-auto gap-3">
-          <h3 className="font-display text-base font-bold text-foreground">{t('detail.info')}</h3>
-          <dl className="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-x-3 gap-y-2 text-sm">
+      <div className="grid items-stretch gap-6 lg:grid-cols-5">
+        <Card className="lg:col-span-2">
+          <CardHeader title={t('detail.info')} subtitle={t('detail.summaryNote')} />
+          <dl className="divide-y divide-border text-sm">
             <Row label={t('detail.owner')}>
-              {owner ? `${owner.fullName ?? ''} · ${owner.email ?? ''}` : t('detail.empty')}
+              {owner ? (
+                <Identity name={owner.fullName || owner.email || ''} note={owner.email} />
+              ) : (
+                t('detail.empty')
+              )}
+            </Row>
+            <Row label={t('shops.columns.type')}>
+              {c.shopType ? t(`shopType.${c.shopType}`) : t('detail.empty')}
             </Row>
             <Row label={t('detail.phone')}>{c.phone || t('detail.empty')}</Row>
             <Row label={t('detail.defaultLocale')}>
@@ -194,68 +191,78 @@ function ShopDetail({ id }: { id: number }) {
             </Row>
             <Row label={t('detail.taxId')}>{c.taxId || t('detail.empty')}</Row>
             <Row label={t('detail.address')}>{c.address || t('detail.empty')}</Row>
+            <Row label={t('detail.createdAt')}>{date(c.createdAt)}</Row>
             <Row label={t('detail.onboardedAt')}>{date(c.onboardingCompletedAt)}</Row>
             {suspended ? (
               <Row label={t('detail.suspendedReason')}>{c.suspendedReason || t('detail.empty')}</Row>
             ) : null}
           </dl>
-          <p className="text-xs text-muted-foreground">{t('detail.summaryNote')}</p>
         </Card>
 
-        <div className="flex min-w-0 flex-col gap-4">
-          <Card className="h-auto overflow-hidden p-0 md:p-0">
-            <h3 className="px-5 py-4 md:px-6 font-display text-base font-bold text-foreground">
-              {t('detail.staff')}
-            </h3>
-            <Table className="min-w-[480px]">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('users.fullName')}</TableHead>
-                  <TableHead>{t('users.email')}</TableHead>
-                  <TableHead>{t('users.status')}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {staff.map((s) => (
-                  <TableRow key={s.id}>
-                    <TableCell>{s.fullName}</TableCell>
-                    <TableCell className="break-all">{s.email}</TableCell>
-                    <TableCell>
-                      <UserStatusBadge status={s.status} />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </Card>
-
-          <Card className="h-auto overflow-hidden p-0 md:p-0">
-            <div className="flex items-center px-5 py-4 md:px-6">
-              <h3 className="flex-1 font-display text-base font-bold text-foreground">{t('detail.audit')}</h3>
-              <Link
-                to={`/console/audit?companyId=${id}`}
-                className="inline-flex min-h-11 items-center text-sm font-semibold text-primary-readable hover:underline"
-              >
-                {t('detail.viewAllAudit')}
-              </Link>
-            </div>
-            {audit.data?.items?.length ? (
-              <ul className="flex flex-col divide-y divide-border px-5 pb-3 md:px-6 text-sm">
-                {audit.data.items.slice(0, 5).map((a) => (
-                  <li key={a.id} className="flex flex-wrap gap-x-3 py-2">
-                    <span className="text-muted-foreground">
-                      {a.createdAt ? formatDateTime(a.createdAt, locale, PLATFORM_TZ) : null}
-                    </span>
-                    <code className="text-xs">{a.action}</code>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="px-5 py-4 text-sm text-muted-foreground md:px-6">{t('detail.noAudit')}</p>
-            )}
-          </Card>
-        </div>
+        <DataTableCard
+          className="lg:col-span-3"
+          title={t('detail.staff')}
+          subtitle={t('users.total', { count: staff.length })}
+          rows={staff}
+          rowKey={(s) => s.id ?? 0}
+          empty={{ title: t('detail.noStaff') }}
+          columns={[
+            {
+              key: 'fullName',
+              header: t('users.fullName'),
+              mobile: 'title',
+              cell: (s) => <Identity name={s.fullName || s.email || ''} note={s.email} />,
+            },
+            {
+              key: 'role',
+              header: t('detail.role'),
+              cell: (s) => (s.role ? t(`common:role.${s.role}`) : null),
+            },
+            {
+              key: 'status',
+              header: t('users.status'),
+              mobile: 'aside',
+              align: 'right',
+              cell: (s) => <UserStatusBadge status={s.status} />,
+            },
+          ]}
+        />
       </div>
+
+      <DataTableCard
+        className="h-auto"
+        title={t('detail.audit')}
+        actions={
+          <Link
+            to={`/console/audit?companyId=${id}`}
+            className={buttonVariants({ variant: 'soft', size: 'sm' })}
+          >
+            {t('detail.viewAllAudit')}
+          </Link>
+        }
+        rows={(audit.data?.items ?? []).slice(0, 5)}
+        rowKey={(a) => a.id ?? 0}
+        empty={{ title: t('detail.noAudit') }}
+        columns={[
+          {
+            key: 'action',
+            header: t('audit.columns.action'),
+            mobile: 'title',
+            cell: (a) => <AuditAction action={a.action} />,
+          },
+          {
+            key: 'actor',
+            header: t('audit.columns.actor'),
+            cell: (a) => t(`audit.actorType.${a.actorType}`, { defaultValue: a.actorType ?? '' }),
+          },
+          {
+            key: 'time',
+            header: t('audit.columns.time'),
+            align: 'right',
+            cell: (a) => (a.createdAt ? formatDateTime(a.createdAt, locale, PLATFORM_TZ) : null),
+          },
+        ]}
+      />
 
       <SuspendDialog
         open={suspending}
@@ -264,6 +271,6 @@ function ShopDetail({ id }: { id: number }) {
         onOpenChange={setSuspending}
         onConfirm={(reason) => suspend.mutate(reason)}
       />
-    </div>
+    </>
   );
 }

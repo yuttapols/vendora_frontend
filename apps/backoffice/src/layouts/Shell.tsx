@@ -5,7 +5,7 @@ import { useLocation } from 'react-router';
 import { BottomNav } from './BottomNav';
 import { CommandPalette } from './CommandPalette';
 import { trailOf, type MenuItem } from './menu';
-import { CrumbsContext, RailContext, type Crumb } from './shell-context';
+import { CrumbsContext, pageWidth, RailContext, type Crumb } from './shell-context';
 import { Sidebar, type ShellUser } from './Sidebar';
 import { TopBar, type Notification } from './TopBar';
 
@@ -39,7 +39,7 @@ export function Shell({
   onLogout: () => void;
   children: ReactNode;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const desktop = useMediaQuery('(min-width: 80rem)');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searching, setSearching] = useState(false);
@@ -49,7 +49,15 @@ export function Shell({
 
   const trail = trailOf(items, pathname);
   const crumbs: Crumb[] = trail.length
-    ? [root, ...trail.map((i) => ({ label: t(`nav:${i.labelKey}`), to: i.to }))]
+    ? [
+        root,
+        ...trail.map((i) => ({
+          label: t(`nav:${i.labelKey}`),
+          to: i.to,
+          // The sample pages of /ui-kit have no such line.
+          about: i18n.exists(`nav:about.${i.key}`) ? t(`nav:about.${i.key}`) : undefined,
+        })),
+      ]
     : [];
 
   useEffect(() => {
@@ -104,16 +112,15 @@ export function Shell({
         />
         <RailContext value={rail}>
           <CrumbsContext value={crumbs}>
-            <main
-              id="main"
-              className="mx-auto flex w-full max-w-[90rem] flex-1 flex-col gap-6 px-4 py-6 md:px-7 md:py-7"
-            >
+            <main id="main" className={`${pageWidth} flex flex-1 flex-col gap-6 px-4 py-6 md:px-7`}>
               {children}
             </main>
           </CrumbsContext>
         </RailContext>
-        <footer className="border-t border-border px-4 py-5 text-xs text-muted-foreground max-md:mb-[calc(3.5rem+env(safe-area-inset-bottom))] md:px-7">
-          {t('footer', { year: new Date().getFullYear() })}
+        <footer className="border-t border-border text-xs text-muted-foreground max-md:mb-[calc(3.5rem+env(safe-area-inset-bottom))]">
+          <p className={`${pageWidth} px-4 py-5 md:px-7`}>
+            {t('footer', { year: new Date().getFullYear() })}
+          </p>
         </footer>
       </div>
 

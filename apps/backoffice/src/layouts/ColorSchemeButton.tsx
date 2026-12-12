@@ -1,25 +1,23 @@
 import { Button, type ButtonProps } from '@vendora/ui';
 import { saveColorScheme, storedColorScheme, type ColorScheme } from '@vendora/ui/color-scheme';
-import { Monitor, Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-const NEXT: Record<ColorScheme, ColorScheme> = { light: 'dark', dark: 'system', system: 'light' };
-const ICON = { system: Monitor, light: Sun, dark: Moon };
-
-/** Light, dark, as the computer: one press for the next. */
+/** Light or dark, as on Vendora's own pages. */
 export function ColorSchemeButton({ variant }: Pick<ButtonProps, 'variant'>) {
   const { t } = useTranslation();
   const [scheme, setScheme] = useState<ColorScheme>(storedColorScheme);
-  const Icon = ICON[scheme];
+  const Icon = scheme === 'dark' ? Moon : Sun;
+  const other: ColorScheme = scheme === 'dark' ? 'light' : 'dark';
   return (
     <Button
       variant={variant}
       size="icon"
       aria-label={`${t('colorScheme.label')}: ${t(`colorScheme.${scheme}`)}`}
       onClick={() => {
-        saveColorScheme(NEXT[scheme]);
-        setScheme(NEXT[scheme]);
+        saveColorScheme(other);
+        setScheme(other);
       }}
     >
       <Icon aria-hidden className="size-4.5" />

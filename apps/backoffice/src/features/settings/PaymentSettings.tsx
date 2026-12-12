@@ -17,7 +17,7 @@ export function PaymentSettings() {
   const { data } = query;
   const save = useSave((v: PaymentFormOutput) => putPayment(toPaymentBody(v)), settingsKeys.payment);
   return (
-    <SettingsSection title={t('tabs.payment')} description={t('payment.description')}>
+    <SettingsSection title={t('payment.methods')} description={t('payment.description')}>
       {data ? (
         <PaymentForm initial={data} onSave={async (v) => void (await save.mutateAsync(v))} />
       ) : (

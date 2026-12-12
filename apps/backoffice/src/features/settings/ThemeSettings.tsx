@@ -20,7 +20,7 @@ export function ThemeSettings() {
   const shopName = useAuth((s) => s.me?.company?.name ?? '');
   const save = useSave(putTheme, settingsKeys.theme, adoptTheme);
   return (
-    <SettingsSection title={t('tabs.theme')} description={t('theme.description')}>
+    <SettingsSection title={t('theme.storefront')} description={t('theme.description')}>
       {data ? (
         <ThemeForm
           initial={data}

@@ -11,8 +11,7 @@
   "colorScheme": {
     "label": "Color scheme",
     "light": "Light",
-    "dark": "Dark",
-    "system": "System"
+    "dark": "Dark"
   },
   "menu": {
     "open": "Open menu",
@@ -39,8 +38,11 @@
   },
   "dashboard": {
     "greeting": "Hello {{name}}",
-    "placeholderTitle": "Dashboard is coming",
-    "placeholderBody": "Today's sales, orders and payments will appear here in the next release. Meanwhile, set up your shop and invite your staff."
+    "setupTitle": "Set up your shop",
+    "setupNote": "Sales and orders will show here in the next version. Until then, get your shop ready.",
+    "shopLink": "Your shop link",
+    "shopLinkNote": "Send it to customers or put it up at the shop",
+    "openShop": "Open the storefront"
   },
   "popup": {
     "confirm": "Confirm",

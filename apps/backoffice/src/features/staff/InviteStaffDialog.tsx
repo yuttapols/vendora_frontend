@@ -11,6 +11,7 @@ import {
   useZodForm,
   Input,
   toast,
+  NativeSelect,
 } from '@vendora/ui';
 import { useTranslation } from 'react-i18next';
 import type { z } from 'zod';
@@ -85,13 +86,10 @@ export function InviteStaffDialog({
             hint={t('invite.roleHint')}
             error={fieldText(m, errors.role?.message)}
           >
-            <select
-              {...register('role')}
-              className="min-h-11 w-full rounded-control border border-field bg-surface px-3 text-base"
-            >
+            <NativeSelect {...register('role')} className="w-full">
               <option value="EMPLOYEE">{t('role.EMPLOYEE')}</option>
               <option value="ADMIN_COMPANY">{t('role.ADMIN_COMPANY')}</option>
-            </select>
+            </NativeSelect>
           </FormField>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => onOpenChange(false)}>

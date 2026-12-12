@@ -7,12 +7,14 @@
     "payment": "Payment methods",
     "theme": "Theme"
   },
-  "language": { "th": "ไทย", "en": "English" },
+  "language": {
+    "th": "ไทย",
+    "en": "English"
+  },
   "profile": {
-    "description": "Shop name, shop link and details shown on receipts.",
     "name": "Shop name",
     "nameEn": "Shop name in English",
-    "nameEnHint": "Optional, shown when customers choose English",
+    "nameEnHint": "Shown when customers choose English",
     "slug": "Shop link",
     "slugAvailable": "This link is available",
     "slugWarning": "After a change, links and QR codes you already shared stop working, and you can change it again only after 30 days.",
@@ -20,16 +22,19 @@
     "taxId": "Tax ID",
     "address": "Shop address",
     "defaultLocale": "Storefront default language",
-    "defaultLocaleHint": "First-time customers see this language and can switch."
+    "defaultLocaleHint": "First-time customers see this language and can switch.",
+    "general": "General",
+    "generalNote": "Name, link and contact details of the shop"
   },
   "hours": {
-    "description": "Customers can order only while the shop is open.",
     "applyAll": "Use the same hours every day",
     "openOn": "Open on {{day}}",
     "closedAllDay": "Closed all day",
     "open": "Opening time",
     "close": "Closing time",
-    "overnight": "Past midnight"
+    "overnight": "Past midnight",
+    "weekly": "Hours for each day",
+    "weeklyNote": "A closing time earlier than the opening time means after midnight"
   },
   "openState": {
     "title": "Close temporarily",
@@ -54,7 +59,8 @@
     "bankAccountName": "Account name",
     "bankAccountNo": "Account number",
     "slip": "Accept transfer slips",
-    "slipHint": "Customers attach a slip photo for the shop to check."
+    "slipHint": "Customers attach a slip photo for the shop to check.",
+    "methods": "Accepted methods"
   },
   "theme": {
     "description": "Main colour of your storefront and buttons. Text is always kept readable.",
@@ -71,7 +77,8 @@
     "custom": "Custom colour",
     "hex": "Colour code (hex)",
     "adjusted": "Adjusted for readability: the button shade was darkened slightly so text stays legible.",
-    "usePreset": "Use the preset colour"
+    "usePreset": "Use the preset colour",
+    "storefront": "Storefront colour"
   },
   "preview": {
     "title": "Storefront preview",
@@ -90,6 +97,8 @@
     "alt": "Shop logo",
     "choose": "Choose a logo",
     "rules": "JPG, PNG or WEBP up to 2 MB; a square image works best.",
-    "uploading": "Uploading…"
+    "uploading": "Uploading…",
+    "title": "Logo",
+    "description": "Shown on the storefront and receipts"
   }
 }

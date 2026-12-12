@@ -140,6 +140,12 @@ describe('cards', () => {
     expect(screen.getByRole('columnheader', { name: 'ลูกค้า' })).toBeTruthy();
   });
 
+  it('table_filtersStayWhileTheListIsEmpty', () => {
+    render(<DataTableCard {...table} rows={[]} empty={empty} toolbar={<input aria-label="ค้นหา" />} />);
+    expect(screen.getByLabelText('ค้นหา')).toBeTruthy();
+    expect(screen.getByText('ยังไม่มีข้อมูล')).toBeTruthy();
+  });
+
   it('table_phone_becomesAListOfCards', () => {
     const original = window.matchMedia;
     window.matchMedia = vi.fn(() => ({

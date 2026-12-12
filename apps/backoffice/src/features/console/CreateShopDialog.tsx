@@ -11,12 +11,12 @@ import {
   useZodForm,
   Input,
   toast,
+  NativeSelect,
 } from '@vendora/ui';
 import { useTranslation } from 'react-i18next';
 import type { z } from 'zod';
 import { errorText, fieldText, msg, useMsg } from '../../lib/messages';
 import { createCompany } from './api';
-import { selectClass } from './shared';
 
 type Input = z.input<typeof validation.consoleCreateCompanySchema>;
 type Form = z.output<typeof validation.consoleCreateCompanySchema>;
@@ -98,16 +98,16 @@ export function CreateShopDialog({
           </FormField>
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField required label={t('create.shopType')} error={fieldText(m, errors.shopType?.message)}>
-              <select className={`${selectClass} w-full`} {...register('shopType')}>
+              <NativeSelect className="w-full" {...register('shopType')}>
                 <option value="RETAIL_QUEUE">{t('shopType.RETAIL_QUEUE')}</option>
                 <option value="DINE_IN_TABLE">{t('shopType.DINE_IN_TABLE')}</option>
-              </select>
+              </NativeSelect>
             </FormField>
             <FormField required label={t('create.locale')} error={fieldText(m, errors.locale?.message)}>
-              <select className={`${selectClass} w-full`} {...register('locale')}>
+              <NativeSelect className="w-full" {...register('locale')}>
                 <option value="th">{t('locale.th')}</option>
                 <option value="en">{t('locale.en')}</option>
-              </select>
+              </NativeSelect>
             </FormField>
           </div>
           <FormField

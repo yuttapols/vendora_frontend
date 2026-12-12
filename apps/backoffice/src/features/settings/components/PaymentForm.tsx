@@ -1,4 +1,4 @@
-import { Button, Card, Form, FormField, only, useZodForm, Input, Switch } from '@vendora/ui';
+import { Button, Form, FormField, only, useZodForm, Input, Switch, NativeSelect } from '@vendora/ui';
 import type { ReactNode } from 'react';
 import { Controller, type Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -65,16 +65,11 @@ export function PaymentForm({
           // the caller shows the error toast
         }
       })}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-5"
     >
-      <MethodCard
-        control={control}
-        name="cashEnabled"
-        title={t('payment.cash')}
-        hint={t('payment.cashHint')}
-      />
+      <Method control={control} name="cashEnabled" title={t('payment.cash')} hint={t('payment.cashHint')} />
 
-      <MethodCard
+      <Method
         control={control}
         name="promptpayEnabled"
         title={t('payment.promptpay')}
@@ -99,9 +94,9 @@ export function PaymentForm({
             </FormField>
           </div>
         ) : null}
-      </MethodCard>
+      </Method>
 
-      <MethodCard
+      <Method
         control={control}
         name="bankTransferEnabled"
         title={t('payment.bank')}
@@ -115,14 +110,14 @@ export function PaymentForm({
               error={fieldText(msg, errors.bankCode?.message)}
               className="sm:col-span-2"
             >
-              <select
+              <NativeSelect
                 {...register('bankCode', {
                   onChange: (e: { target: { value: string } }) => {
                     const found = THAI_BANKS.find((b) => b.code === e.target.value);
                     setValue('bankName', found ? found[locale] : '', { shouldValidate: false });
                   },
                 })}
-                className="min-h-11 w-full rounded-control border border-field bg-surface px-3 text-base text-foreground aria-invalid:border-danger"
+                className="w-full"
               >
                 <option value="">{t('payment.chooseBank')}</option>
                 {THAI_BANKS.map((b) => (
@@ -130,7 +125,7 @@ export function PaymentForm({
                     {b[locale]}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             </FormField>
             <FormField
               required
@@ -148,10 +143,10 @@ export function PaymentForm({
             </FormField>
           </div>
         ) : null}
-      </MethodCard>
+      </Method>
 
       {promptpay || bank ? (
-        <MethodCard
+        <Method
           control={control}
           name="slipUploadEnabled"
           title={t('payment.slip')}
@@ -171,7 +166,7 @@ export function PaymentForm({
 
 type SwitchName = 'cashEnabled' | 'promptpayEnabled' | 'bankTransferEnabled' | 'slipUploadEnabled';
 
-function MethodCard({
+function Method({
   control,
   name,
   title,
@@ -185,10 +180,10 @@ function MethodCard({
   children?: ReactNode;
 }) {
   return (
-    <Card className="h-auto gap-4 p-4 md:p-5">
+    <div className="flex flex-col gap-4 border-b border-border pb-5">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="font-medium">{title}</p>
+          <p className="font-medium text-foreground">{title}</p>
           <p className="text-sm text-muted-foreground">{hint}</p>
         </div>
         <Controller
@@ -200,6 +195,6 @@ function MethodCard({
         />
       </div>
       {children}
-    </Card>
+    </div>
   );
 }

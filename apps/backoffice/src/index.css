@@ -3,7 +3,7 @@
 @import '@vendora/config/backoffice.css';
 @import '@vendora/config/brand.css';
 
-/* Backoffice dark mode follows the `dark` class (OS default + toggle, doc 04 §2.4). */
+/* Backoffice dark mode follows the `dark` class (light until the person picks dark). */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @source '../../../packages/ui/src';

@@ -38,7 +38,7 @@ export function BusinessHoursEditor({
           {t('hours.applyAll')}
         </Button>
       </div>
-      <ul className="divide-y divide-dashed divide-border rounded-card border border-border bg-surface">
+      <ul className="divide-y divide-border">
         {value.map((d) => {
           const name = dayName(d.dayOfWeek as IsoDay, locale);
           const issue = businessHourSchema.safeParse(d).error?.issues[0]?.message;
@@ -47,9 +47,9 @@ export function BusinessHoursEditor({
               key={d.dayOfWeek}
               role="group"
               aria-label={name}
-              className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center"
+              className="flex min-h-17 flex-col justify-center gap-2 py-2.5 sm:flex-row sm:items-center sm:justify-start sm:gap-4"
             >
-              <div className="flex min-w-36 items-center gap-3">
+              <div className="flex min-w-40 items-center gap-3">
                 <Switch
                   checked={!d.closed}
                   aria-label={t('hours.openOn', { day: name })}

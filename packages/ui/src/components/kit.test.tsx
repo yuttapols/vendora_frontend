@@ -9,8 +9,11 @@ import { CountBadge, StatusPill, TrendBadge } from './badge';
 import { Button } from './button';
 import { Card, CardBody, CardHeader } from './card';
 import { EmptyState } from './empty-state';
+import { Identity } from './identity';
+import { NativeSelect } from './native-select';
 import { Progress } from './progress';
 import { SegmentedTabs } from './segmented-tabs';
+import { StatStrip } from './stat-strip';
 
 afterEach(cleanup);
 
@@ -105,5 +108,42 @@ describe('kit components', () => {
   it('emptyState_showsTheNextStep', () => {
     render(<EmptyState title="ยังไม่มีสินค้า" body="เพิ่มสินค้าแรก" action={<Button>เพิ่มสินค้า</Button>} />);
     expect(screen.getByRole('button', { name: 'เพิ่มสินค้า' })).toBeTruthy();
+  });
+});
+
+describe('shared parts of the pages', () => {
+  it('identity_linkTakesThePlaceOfTheName', () => {
+    render(
+      <Identity name="บ้านส้มตำ" note="/s/baan">
+        <a href="/shops/1">บ้านส้มตำ</a>
+      </Identity>,
+    );
+    expect(screen.getAllByText('บ้านส้มตำ')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: 'บ้านส้มตำ' })).toBeTruthy();
+    expect(screen.getByText('/s/baan')).toBeTruthy();
+  });
+
+  it('nativeSelect_isTheBrowserSelect_withItsOwnName', async () => {
+    const onChange = vi.fn();
+    render(
+      <NativeSelect aria-label="สถานะ" onChange={(e) => onChange(e.target.value)}>
+        <option value="">ทุกสถานะ</option>
+        <option value="A">ใช้งาน</option>
+      </NativeSelect>,
+    );
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'สถานะ' }), 'A');
+    expect(onChange).toHaveBeenCalledExactlyOnceWith('A');
+  });
+
+  it('statStrip_zeroIsShown', () => {
+    render(
+      <StatStrip
+        items={[
+          { key: 'a', label: 'รอส่ง', value: 0 },
+          { key: 'b', label: 'ส่งแล้ว', value: 12, note: 'วันนี้' },
+        ]}
+      />,
+    );
+    expect(screen.getAllByRole('definition').map((d) => d.textContent)).toEqual(['0', '12', 'วันนี้']);
   });
 });

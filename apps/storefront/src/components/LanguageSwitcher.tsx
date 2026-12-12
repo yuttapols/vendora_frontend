@@ -1,7 +1,7 @@
 'use client';
 
 import { buttonVariants } from '@vendora/ui/button';
-import { Globe } from 'lucide-react';
+import { Flag } from '@vendora/ui/flag';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { LOCALE_COOKIE } from '../i18n/pick-locale';
@@ -24,7 +24,7 @@ export function LanguageSwitcher() {
         router.refresh();
       }}
     >
-      <Globe aria-hidden className="size-4" />
+      <Flag locale={next} />
       {t('otherLanguage')}
     </button>
   );

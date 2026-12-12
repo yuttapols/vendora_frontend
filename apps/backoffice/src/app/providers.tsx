@@ -6,9 +6,8 @@ import { Toasts } from './Toasts';
 import { authStore } from '../lib/auth-store';
 import i18n, { applyAccountLocale, currentLocale } from '../lib/i18n';
 import { loadMessages } from '../lib/messages';
-import { applyColorScheme, storedColorScheme } from '@vendora/ui/color-scheme';
 
-/** Keeps the page in step with the session: cached data, account locale, OS colour scheme. */
+/** Keeps the page in step with the session: cached data, account locale. */
 function useSessionEffects(queryClient: QueryClient) {
   useEffect(() => {
     return authStore.subscribe((state, prev) => {
@@ -24,14 +23,6 @@ function useSessionEffects(queryClient: QueryClient) {
     const onLanguage = () => void loadMessages(currentLocale());
     i18n.on('languageChanged', onLanguage);
     return () => i18n.off('languageChanged', onLanguage);
-  }, []);
-
-  useEffect(() => {
-    applyColorScheme(storedColorScheme());
-    const mql = matchMedia('(prefers-color-scheme: dark)');
-    const onChange = () => applyColorScheme(storedColorScheme());
-    mql.addEventListener('change', onChange);
-    return () => mql.removeEventListener('change', onChange);
   }, []);
 }
 

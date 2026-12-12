@@ -1,26 +1,16 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { validation } from '@vendora/api-client';
 import { formatDateTime } from '@vendora/i18n';
-import {
-  Button,
-  Card,
-  Input,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@vendora/ui';
+import { Button, Input } from '@vendora/ui';
+import { DataTableCard } from '@vendora/ui/data-table-card';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { PageHeader } from '../../layouts/PageHeader';
 import { currentLocale } from '../../lib/i18n';
-import { errorText } from '../../lib/messages';
-import { Loading } from '../settings/SettingsLayout';
+import { Pending } from '../settings/SettingsLayout';
 import { consoleKeys, listAuditLogs } from './api';
-import { PLATFORM_TZ } from './shared';
+import { AuditAction, PLATFORM_TZ } from './shared';
 
 /** Newest first; "load more" follows the server's cursor. Filters live in the URL. */
 export function AuditLogPage() {
@@ -41,12 +31,13 @@ function AuditLog({
   const locale = currentLocale();
   const [companyId, setCompanyId] = useState(filter.companyId ? String(filter.companyId) : '');
   const [action, setAction] = useState(filter.action ?? '');
-  const { data, error, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteQuery({
+  const query = useInfiniteQuery({
     queryKey: consoleKeys.audit(filter),
     queryFn: ({ pageParam }) => listAuditLogs(pageParam ? { ...filter, cursor: pageParam } : filter),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last?.nextCursor || undefined,
   });
+  const { data, hasNextPage, isFetchingNextPage, fetchNextPage } = query;
   const rows = data?.pages.flatMap((p) => p?.items ?? []);
 
   function onFilter(e: FormEvent) {
@@ -62,107 +53,105 @@ function AuditLog({
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <>
       <PageHeader />
-      <form role="search" onSubmit={onFilter} className="flex flex-wrap items-end gap-2">
-        <label className="flex flex-col gap-1 text-sm">
-          {t('audit.companyId')}
-          <Input
-            inputMode="numeric"
-            maxLength={18}
-            value={companyId}
-            onChange={(e) => setCompanyId(e.target.value.replace(/\D/g, ''))}
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          {t('audit.action')}
-          <Input
-            maxLength={50}
-            autoCapitalize="characters"
-            spellCheck={false}
-            value={action}
-            onChange={(e) => setAction(e.target.value.replace(/[^A-Za-z_]/g, ''))}
-          />
-        </label>
-        <Button type="submit" variant="secondary">
-          {t('audit.filter')}
-        </Button>
-        {filter.companyId || filter.action ? (
-          <Button variant="ghost" onClick={() => setParams(new URLSearchParams())}>
-            {t('audit.clear')}
-          </Button>
-        ) : null}
-      </form>
-
-      {error ? (
-        <p role="alert" className="text-sm text-danger">
-          {errorText(error, t('failed'))}
-        </p>
-      ) : null}
       {rows ? (
-        <Card className="h-auto overflow-hidden p-0 md:p-0">
-          <Table aria-label={t('audit.listLabel')} className="min-w-[720px]">
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('audit.columns.time')}</TableHead>
-                <TableHead>{t('audit.columns.actor')}</TableHead>
-                <TableHead>{t('audit.columns.action')}</TableHead>
-                <TableHead>{t('audit.columns.entity')}</TableHead>
-                <TableHead>{t('audit.columns.shop')}</TableHead>
-                <TableHead>{t('audit.columns.ip')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((a) => (
-                <TableRow key={a.id}>
-                  <TableCell>
-                    {a.createdAt ? formatDateTime(a.createdAt, locale, PLATFORM_TZ) : null}
-                  </TableCell>
-                  <TableCell>
-                    {t(`audit.actorType.${a.actorType}`, { defaultValue: a.actorType ?? '' })}
-                    {a.actorId ? ` #${a.actorId}` : null}
-                  </TableCell>
-                  <TableCell>
-                    <code className="text-xs">{a.action}</code>
-                  </TableCell>
-                  <TableCell>
-                    {a.entityType}
-                    {a.entityId ? ` #${a.entityId}` : null}
-                  </TableCell>
-                  <TableCell>
-                    {a.companyId ? (
-                      <Link
-                        to={`/console/shops/${a.companyId}`}
-                        className="tap-target inline-block min-w-11 text-primary-readable hover:underline"
-                      >
-                        {`#${a.companyId}`}
-                      </Link>
-                    ) : null}
-                  </TableCell>
-                  <TableCell>{a.ip}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-          {rows.length ? null : (
-            <p className="p-6 text-center text-sm text-muted-foreground">{t('audit.empty')}</p>
-          )}
-        </Card>
-      ) : error ? null : (
-        <Loading />
+        <DataTableCard
+          className="h-auto"
+          title={t('audit.listLabel')}
+          toolbar={
+            <form role="search" onSubmit={onFilter} className="flex flex-wrap gap-2.5">
+              <Input
+                aria-label={t('audit.companyId')}
+                placeholder={t('audit.companyId')}
+                inputMode="numeric"
+                maxLength={18}
+                value={companyId}
+                onChange={(e) => setCompanyId(e.target.value.replace(/\D/g, ''))}
+                className="w-32 text-sm max-sm:flex-1 pointer-coarse:text-base"
+              />
+              <Input
+                aria-label={t('audit.action')}
+                placeholder={t('audit.actionExample')}
+                maxLength={50}
+                autoCapitalize="characters"
+                spellCheck={false}
+                value={action}
+                onChange={(e) => setAction(e.target.value.replace(/[^A-Za-z_]/g, ''))}
+                className="w-64 text-sm max-sm:flex-1 pointer-coarse:text-base"
+              />
+              <Button type="submit" variant="secondary">
+                {t('audit.filter')}
+              </Button>
+              {filter.companyId || filter.action ? (
+                <Button variant="ghost" onClick={() => setParams(new URLSearchParams())}>
+                  {t('audit.clear')}
+                </Button>
+              ) : null}
+            </form>
+          }
+          rows={rows}
+          rowKey={(a) => a.id ?? 0}
+          empty={{ title: t('audit.empty') }}
+          columns={[
+            {
+              key: 'action',
+              header: t('audit.columns.action'),
+              mobile: 'title',
+              cell: (a) => <AuditAction action={a.action} />,
+            },
+            {
+              key: 'actor',
+              header: t('audit.columns.actor'),
+              cell: (a) =>
+                `${t(`audit.actorType.${a.actorType}`, { defaultValue: a.actorType ?? '' })}${a.actorId ? ` #${a.actorId}` : ''}`,
+            },
+            {
+              key: 'entity',
+              header: t('audit.columns.entity'),
+              cell: (a) => `${a.entityType ?? ''}${a.entityId ? ` #${a.entityId}` : ''}`,
+            },
+            {
+              key: 'shop',
+              header: t('audit.columns.shop'),
+              cell: (a) =>
+                a.companyId ? (
+                  <Link
+                    to={`/console/shops/${a.companyId}`}
+                    className="tap-target inline-block min-w-11 font-medium text-primary-readable hover:underline"
+                  >
+                    {`#${a.companyId}`}
+                  </Link>
+                ) : null,
+            },
+            { key: 'ip', header: t('audit.columns.ip'), cell: (a) => a.ip },
+            {
+              key: 'time',
+              header: t('audit.columns.time'),
+              align: 'right',
+              cell: (a) => (a.createdAt ? formatDateTime(a.createdAt, locale, PLATFORM_TZ) : null),
+            },
+          ]}
+          footer={
+            hasNextPage ? (
+              <div className="flex justify-center">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={isFetchingNextPage}
+                  onClick={() => void fetchNextPage()}
+                >
+                  {t('audit.loadMore')}
+                </Button>
+              </div>
+            ) : rows.length ? (
+              <p className="text-center text-xs text-muted-foreground">{t('audit.end')}</p>
+            ) : undefined
+          }
+        />
+      ) : (
+        <Pending query={query} />
       )}
-      {hasNextPage ? (
-        <Button
-          variant="secondary"
-          className="self-center"
-          disabled={isFetchingNextPage}
-          onClick={() => void fetchNextPage()}
-        >
-          {t('audit.loadMore')}
-        </Button>
-      ) : rows?.length ? (
-        <p className="text-center text-xs text-muted-foreground">{t('audit.end')}</p>
-      ) : null}
-    </div>
+    </>
   );
 }

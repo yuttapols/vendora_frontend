@@ -38,7 +38,7 @@ export function ThemeForm({
           <div
             role="radiogroup"
             aria-label={t('theme.presets')}
-            className="grid grid-cols-2 gap-3 sm:grid-cols-4"
+            className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3"
           >
             {PRESET_NAMES.map((name) => {
               const selected = preset === name && !primaryHex;
@@ -92,9 +92,11 @@ export function ThemeForm({
       </div>
       <div className="flex flex-col items-center gap-4">
         <p className="text-sm text-muted-foreground">{t('preview.title')}</p>
-        <StorefrontPreview palette={palette} shopName={shopName} size="phone" />
-        <div className="hidden xl:block">
-          <StorefrontPreview palette={palette} shopName={shopName} size="tablet" />
+        <div className="flex items-start gap-6">
+          <StorefrontPreview palette={palette} shopName={shopName} size="phone" />
+          <div className="hidden min-[110rem]:block">
+            <StorefrontPreview palette={palette} shopName={shopName} size="tablet" />
+          </div>
         </div>
       </div>
     </div>

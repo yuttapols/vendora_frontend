@@ -1,10 +1,8 @@
 import { Card } from '@vendora/ui';
-import type { Locale } from '@vendora/i18n';
 import type { ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
 import { Brand } from '../../app/Brand';
 import { ColorSchemeButton } from '../../layouts/ColorSchemeButton';
-import { chooseLocale, currentLocale } from '../../lib/i18n';
+import { LanguageButton } from '../../layouts/LanguageButton';
 
 /** Centered card in the colours of the landing page; works from 360px phones up (doc 04 §5). */
 export function AuthLayout({
@@ -16,8 +14,6 @@ export function AuthLayout({
   subtitle?: ReactNode;
   children: ReactNode;
 }) {
-  const { t } = useTranslation();
-  const other: Locale = currentLocale() === 'th' ? 'en' : 'th';
   return (
     <div className="brand flex min-h-dvh flex-col">
       <header className="flex items-center justify-between px-4 py-3 sm:px-6">
@@ -30,15 +26,7 @@ export function AuthLayout({
         </a>
         <div className="flex items-center gap-1">
           <ColorSchemeButton variant="ghost" />
-          <button
-            type="button"
-            lang={other}
-            title={t('language.label')}
-            onClick={() => chooseLocale(other)}
-            className="min-h-11 rounded-button px-3 text-sm font-medium text-foreground hover:bg-muted"
-          >
-            {t(`language.${other}`)}
-          </button>
+          <LanguageButton variant="ghost" />
         </div>
       </header>
       <main className="flex flex-1 items-start justify-center px-4 pb-10 pt-4 sm:items-center">

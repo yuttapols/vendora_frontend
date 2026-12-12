@@ -4,25 +4,20 @@ import { formatDate } from '@vendora/i18n';
 import {
   Badge,
   Button,
-  Card,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogTitle,
   Form,
   FormField,
+  Identity,
   only,
   useZodForm,
   Input,
   popup,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
   toast,
 } from '@vendora/ui';
+import { DataTableCard } from '@vendora/ui/data-table-card';
 import { UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -31,7 +26,7 @@ import { PageHeader } from '../../layouts/PageHeader';
 import { useAuth } from '../../lib/auth-store';
 import { currentLocale } from '../../lib/i18n';
 import { errorText, fieldText, msg, useMsg } from '../../lib/messages';
-import { Loading } from '../settings/SettingsLayout';
+import { Pending } from '../settings/SettingsLayout';
 import { consoleKeys, createAdmin, listAdmins, setAdminStatus, type AdminUser } from './api';
 import { PLATFORM_TZ, UserStatusBadge } from './shared';
 
@@ -41,7 +36,8 @@ export function UsersPage() {
   const myId = useAuth((s) => s.me?.user?.id);
   const locale = currentLocale();
   const [inviting, setInviting] = useState(false);
-  const { data, error } = useQuery({ queryKey: consoleKeys.users, queryFn: listAdmins });
+  const query = useQuery({ queryKey: consoleKeys.users, queryFn: listAdmins });
+  const { data } = query;
   const reload = () => queryClient.invalidateQueries({ queryKey: consoleKeys.users });
   const change = useMutation({
     mutationFn: (v: { id: number; status: 'ACTIVE' | 'DISABLED' }) => setAdminStatus(v.id, v.status),
@@ -72,66 +68,64 @@ export function UsersPage() {
           </Button>
         }
       />
-      {error ? (
-        <p role="alert" className="text-sm text-danger">
-          {errorText(error, t('failed'))}
-        </p>
-      ) : !data ? (
-        <Loading />
+      {data ? (
+        <DataTableCard
+          className="h-auto"
+          title={t('users.listLabel')}
+          subtitle={t('users.total', { count: data.length })}
+          rows={data}
+          rowKey={(u) => u.id ?? 0}
+          columns={[
+            {
+              key: 'fullName',
+              header: t('users.fullName'),
+              mobile: 'title',
+              cell: (u) => <Identity name={u.fullName || u.email || ''} note={u.email} />,
+            },
+            {
+              key: 'status',
+              header: t('users.status'),
+              mobile: 'aside',
+              cell: (u) => <UserStatusBadge status={u.status} />,
+            },
+            {
+              key: 'lastLogin',
+              header: t('users.lastLogin'),
+              cell: (u) =>
+                u.lastLoginAt ? formatDate(u.lastLoginAt, locale, PLATFORM_TZ) : t('users.never'),
+            },
+            {
+              key: 'actions',
+              header: <span className="lg:sr-only">{t('users.actions')}</span>,
+              align: 'right',
+              cell: (u) =>
+                u.id === myId ? (
+                  <Badge>{t('users.you')}</Badge>
+                ) : u.status === 'DISABLED' ? (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    disabled={change.isPending}
+                    onClick={() => change.mutate({ id: u.id ?? 0, status: 'ACTIVE' })}
+                  >
+                    {t('users.enable')}
+                  </Button>
+                ) : (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    className="text-danger"
+                    disabled={change.isPending}
+                    onClick={() => void disable(u)}
+                  >
+                    {t('users.disable')}
+                  </Button>
+                ),
+            },
+          ]}
+        />
       ) : (
-        <Card className="h-auto overflow-hidden p-0 md:p-0">
-          <Table aria-label={t('users.listLabel')} className="min-w-[640px]">
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('users.fullName')}</TableHead>
-                <TableHead>{t('users.email')}</TableHead>
-                <TableHead>{t('users.status')}</TableHead>
-                <TableHead>{t('users.lastLogin')}</TableHead>
-                <TableHead>
-                  <span className="sr-only">{t('users.actions')}</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {data.map((u) => (
-                <TableRow key={u.id}>
-                  <TableCell className="font-medium">{u.fullName}</TableCell>
-                  <TableCell className="break-all">{u.email}</TableCell>
-                  <TableCell>
-                    <UserStatusBadge status={u.status} />
-                  </TableCell>
-                  <TableCell>
-                    {u.lastLoginAt ? formatDate(u.lastLoginAt, locale, PLATFORM_TZ) : t('users.never')}
-                  </TableCell>
-                  <TableCell>
-                    {u.id === myId ? (
-                      <Badge>{t('users.you')}</Badge>
-                    ) : u.status === 'DISABLED' ? (
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        disabled={change.isPending}
-                        onClick={() => change.mutate({ id: u.id ?? 0, status: 'ACTIVE' })}
-                      >
-                        {t('users.enable')}
-                      </Button>
-                    ) : (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="text-danger"
-                        disabled={change.isPending}
-                        onClick={() => void disable(u)}
-                      >
-                        {t('users.disable')}
-                      </Button>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Card>
+        <Pending query={query} />
       )}
 
       <InviteAdminDialog open={inviting} onOpenChange={setInviting} onInvited={() => void reload()} />

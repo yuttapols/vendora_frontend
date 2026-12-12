@@ -1,4 +1,5 @@
-import { Card, CardHeader, segmentedItem, segmentedList, LoadingDots } from '@vendora/ui';
+import { Card, segmentedItem, segmentedList, LoadingDots } from '@vendora/ui';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet } from 'react-router';
 import { LoadFailed } from '../../app/LoadFailed';
@@ -32,6 +33,7 @@ export function SettingsLayout() {
   );
 }
 
+/** One subject: what it is about on the left, its fields in a card on the right. Stacked on small screens. */
 export function SettingsSection({
   title,
   description,
@@ -41,11 +43,20 @@ export function SettingsSection({
   description?: string;
   children: React.ReactNode;
 }) {
+  const id = useId();
   return (
-    <Card className="h-auto max-w-5xl">
-      <CardHeader title={title} subtitle={description} className="mb-5" />
-      {children}
-    </Card>
+    <section
+      aria-labelledby={id}
+      className="grid gap-x-10 gap-y-4 border-t border-border pt-6 first-of-type:border-t-0 first-of-type:pt-0 lg:grid-cols-[17rem_minmax(0,1fr)]"
+    >
+      <div>
+        <h2 id={id} className="font-display text-base leading-6 font-bold text-foreground">
+          {title}
+        </h2>
+        {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
+      </div>
+      <Card className="h-auto">{children}</Card>
+    </section>
   );
 }
 

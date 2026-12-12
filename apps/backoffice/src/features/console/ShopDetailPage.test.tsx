@@ -71,7 +71,7 @@ describe('ShopDetailPage', () => {
     await user.type(within(dialog).getByLabelText('เหตุผล'), '  ค้างชำระ ');
     await user.click(within(dialog).getByRole('button', { name: 'ยืนยันระงับ' }));
     await waitFor(() => expect(consoleApi.suspendCompany).toHaveBeenCalledWith(7, 'ค้างชำระ'));
-    const header = await screen.findByRole('banner');
+    const header = screen.getByRole('heading', { level: 1 }).closest('header')!;
     expect(await within(header).findByText('ระงับ')).toBeTruthy();
     expect(screen.getByText('ค้างชำระ')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'เปิดใช้งานร้าน' })).toBeTruthy();
@@ -99,7 +99,7 @@ describe('ShopDetailPage', () => {
       { path: '/console/shops/:id', at: '/console/shops/7?companyId=7' },
     );
     expect(await screen.findByText('฿318,420.00')).toBeTruthy();
-    expect(await screen.findByRole('table', { name: 'รายการ audit log' })).toBeTruthy();
+    expect(await screen.findByText('ไม่มีรายการ')).toBeTruthy();
     // one page each; a shared key would fetch once and hand one page the other's shape
     expect(consoleApi.listAuditLogs).toHaveBeenCalledTimes(2);
   });
@@ -111,7 +111,8 @@ describe('ShopDetailPage', () => {
       staff: [{ id: 1, email: 'new@coffee.test', fullName: 'บี', role: 'ADMIN_COMPANY', status: 'INVITED' }],
     });
     renderPage();
-    expect(await screen.findByText('บี · new@coffee.test')).toBeTruthy();
+    // in the shop's details and in the staff list
+    expect(await screen.findAllByText('new@coffee.test')).toHaveLength(2);
     const reset = screen.getByRole('button', { name: 'Reset รหัสเจ้าของ' }) as HTMLButtonElement;
     expect(reset.disabled).toBe(true);
   });

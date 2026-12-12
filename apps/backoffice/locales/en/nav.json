@@ -31,5 +31,18 @@
     "hours": "Opening hours",
     "payment": "Payment methods",
     "theme": "Theme"
+  },
+  "about": {
+    "dashboard": "Get your shop ready, then share its link with your customers",
+    "staff": "Invite staff, set their role and suspend them when they leave",
+    "consoleDashboard": "Shops, sales today and what needs your attention",
+    "consoleShops": "Create or suspend shops and send owners a new password link. You cannot sell on behalf of a shop",
+    "consoleUsers": "People who can open the platform back office",
+    "consoleAudit": "Who did what and when, newest first",
+    "consoleSystem": "Database, connections and emails waiting to be sent",
+    "settingsProfile": "Shop name, shop link and what is printed on receipts",
+    "settingsHours": "Customers can order only while the shop is open",
+    "settingsPayment": "How customers pay your shop",
+    "settingsTheme": "The colours customers see in your shop"
   }
 }

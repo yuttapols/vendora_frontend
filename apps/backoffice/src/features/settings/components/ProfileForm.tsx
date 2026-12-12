@@ -1,5 +1,15 @@
 import { ApiError } from '@vendora/api-client';
-import { Button, Form, FormField, only, useZodForm, Input, Textarea, Notice } from '@vendora/ui';
+import {
+  Button,
+  Form,
+  FormField,
+  only,
+  useZodForm,
+  Input,
+  Textarea,
+  Notice,
+  NativeSelect,
+} from '@vendora/ui';
 import { CircleCheck } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -167,13 +177,10 @@ export function ProfileForm({
             <Textarea rows={3} maxLength={500} autoComplete="street-address" {...register('address')} />
           </FormField>
           <FormField required label={t('profile.defaultLocale')} hint={t('profile.defaultLocaleHint')}>
-            <select
-              {...register('defaultLocale')}
-              className="min-h-11 w-full rounded-control border border-field bg-surface px-3 text-base text-foreground"
-            >
+            <NativeSelect {...register('defaultLocale')} className="w-full">
               <option value="th">{t('language.th')}</option>
               <option value="en">{t('language.en')}</option>
-            </select>
+            </NativeSelect>
           </FormField>
         </>
       )}

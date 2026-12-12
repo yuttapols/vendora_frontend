@@ -73,7 +73,7 @@ export function Sidebar({ items, user, rail = false, onToggleRail, onNavigate }:
             {rail ? (
               <div aria-hidden className="mx-3 mb-3 h-px bg-sidebar-line" />
             ) : (
-              <h2 className="mb-1.5 px-3 text-[0.6875rem] leading-5 font-semibold tracking-wider text-sidebar-muted uppercase">
+              <h2 className="mb-1 px-3 text-xs leading-5 font-medium text-sidebar-muted">
                 {t(`nav:group.${group.key}`)}
               </h2>
             )}

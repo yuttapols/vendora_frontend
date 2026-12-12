@@ -15,38 +15,45 @@
     "en": "English"
   },
   "dashboard": {
-    "byStatus": "Shops by status",
-    "byShopType": "Shops by type",
-    "newLast7Days": "New shops, 7 days",
+    "allShops": "All shops",
+    "shopUnit": "shops",
+    "newShops": "{{count}} new in 7 days",
     "todaySales": "Platform sales today",
-    "outboxDead": "Undelivered emails",
-    "viewShops": "View all shops",
-    "viewSystem": "View system & outbox"
+    "salesNote": "All shops together",
+    "noSalesYet": "No sales yet today",
+    "latest": "Newest shops",
+    "noShops": "No shops yet",
+    "viewShops": "View all shops"
+  },
+  "care": {
+    "title": "Needs attention",
+    "some": "Open an item to see and handle it",
+    "none": "Nothing is waiting right now",
+    "pending": "Shops with an unconfirmed email",
+    "suspended": "Suspended shops",
+    "undelivered": "Undelivered emails"
   },
   "shops": {
     "create": "New shop",
     "searchLabel": "Search shops",
     "searchPlaceholder": "Shop name or slug",
-    "search": "Search",
     "statusFilter": "Status",
     "typeFilter": "Type",
-    "all": "All",
     "empty": "No shops match these filters",
     "listLabel": "Shops",
     "total": "{{count}} shops",
     "pageOf": "Page {{page}} of {{pages}}",
     "prev": "Previous",
     "next": "Next",
-    "manage": "Manage",
     "columns": {
       "shop": "Shop",
       "type": "Type",
       "status": "Status",
       "owner": "Owner",
-      "createdAt": "Joined",
-      "actions": "Actions"
+      "createdAt": "Joined"
     },
-    "scopeNote": "The console manages shops (create, suspend, reset the owner's password) but cannot act on a shop's behalf. Every action is written to the audit log."
+    "allTypes": "All types",
+    "allStatuses": "All statuses"
   },
   "detail": {
     "sales30d": "Sales, 30 days",
@@ -71,8 +78,10 @@
     "resetOwner": "Reset owner password",
     "suspend": "Suspend shop",
     "activate": "Activate shop",
-    "summaryNote": "Super admins see totals only — no slips or individual customer data.",
-    "empty": "—"
+    "summaryNote": "Platform admins see totals only, never slips or individual customer data.",
+    "empty": "—",
+    "noStaff": "No staff yet",
+    "role": "Role"
   },
   "suspend": {
     "title": "Suspend {{name}}",
@@ -120,7 +129,8 @@
     },
     "disableTitle": "Disable {{name}}",
     "disableBody": "This admin is signed out at once and can no longer open the console.",
-    "disableConfirm": "Confirm"
+    "disableConfirm": "Confirm",
+    "total": "{{count}} people"
   },
   "audit": {
     "companyId": "Shop ID",
@@ -145,15 +155,15 @@
       "CUSTOMER": "Customer",
       "SYSTEM": "System",
       "GUEST": "Guest"
-    }
+    },
+    "actionExample": "e.g. COMPANY_SUSPENDED"
   },
   "system": {
     "db": "Database",
     "redis": "Redis",
     "dbSize": "Database size",
     "sse": "Realtime connections",
-    "outbox": "Outbox (emails and background jobs)",
-    "outboxEmpty": "Nothing queued",
+    "outbox": "Emails and background jobs",
     "refresh": "Refresh",
     "up": "OK",
     "down": "Problem",
@@ -162,6 +172,8 @@
       "SENT": "Sent",
       "FAILED": "Retrying",
       "DEAD": "Undelivered"
-    }
+    },
+    "health": "System health",
+    "outboxNote": "Confirmation emails, invitations and password links"
   }
 }

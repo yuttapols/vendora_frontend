@@ -29,7 +29,13 @@ export function CardHeader({
   className?: string;
 }) {
   return (
-    <header className={cn('mb-4 flex flex-wrap items-start justify-between gap-x-4 gap-y-3', className)}>
+    <header
+      className={cn(
+        'mb-4 flex flex-wrap justify-between gap-x-4 gap-y-3',
+        subtitle ? 'items-start' : 'items-center',
+        className,
+      )}
+    >
       <div className="min-w-0">
         <CardTitle>{title}</CardTitle>
         {subtitle ? <CardDescription className="mt-0.5">{subtitle}</CardDescription> : null}

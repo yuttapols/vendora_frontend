@@ -64,6 +64,22 @@ describe('AppShell', () => {
       'ช่องทางชำระเงิน',
     ]);
     expect(crumbs.getByText('ช่องทางชำระเงิน').getAttribute('aria-current')).toBe('page');
+    expect(screen.getByText('วิธีที่ลูกค้าจ่ายเงินให้ร้าน')).toBeTruthy(); // the line about the page
+  });
+
+  it('language_showsTheFlagOfTheOneItChangesTo', () => {
+    renderAt('/');
+    const flag = screen.getByRole('button', { name: 'ภาษา: English' }).firstElementChild;
+    expect(flag?.getAttribute('data-flag')).toBe('en');
+  });
+
+  it('colorTone_hasTwoChoices_lightAndDark', async () => {
+    renderAt('/');
+    await userEvent.click(screen.getByRole('button', { name: 'ธีมสี: สว่าง' }));
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    await userEvent.click(screen.getByRole('button', { name: 'ธีมสี: มืด' }));
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    expect(screen.getByRole('button', { name: 'ธีมสี: สว่าง' })).toBeTruthy();
   });
 
   it('sidebar_opensTheSubmenuOfTheCurrentPageOnly', () => {

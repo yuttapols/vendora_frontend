@@ -1,5 +1,4 @@
 {
-  "description": "Invite staff to your shop, set their role and disable accounts when people leave.",
   "listLabel": "Staff list",
   "never": "Never",
   "cancel": "Cancel",
@@ -12,8 +11,15 @@
     "lastLogin": "Last login",
     "actions": "Actions"
   },
-  "role": { "ADMIN_COMPANY": "Shop admin", "EMPLOYEE": "Employee" },
-  "status": { "ACTIVE": "Active", "INVITED": "Invited", "DISABLED": "Disabled" },
+  "role": {
+    "ADMIN_COMPANY": "Shop admin",
+    "EMPLOYEE": "Employee"
+  },
+  "status": {
+    "ACTIVE": "Active",
+    "INVITED": "Invited",
+    "DISABLED": "Disabled"
+  },
   "invite": {
     "open": "Invite staff",
     "title": "Invite staff",
@@ -31,5 +37,7 @@
     "title": "Disable {{name}}?",
     "body": "They are signed out right away and cannot log in until you enable them again.",
     "confirm": "Confirm disable"
-  }
+  },
+  "total": "{{count}} people",
+  "you": "You"
 }

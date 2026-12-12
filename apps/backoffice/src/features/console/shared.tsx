@@ -1,11 +1,16 @@
-import { Card, StatusPill } from '@vendora/ui';
-import type { ReactNode } from 'react';
+import { StatusPill } from '@vendora/ui';
+import { Search } from 'lucide-react';
+import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 // The platform runs on Thai time; per-shop timezones arrive with the profile timezone field.
 export const PLATFORM_TZ = 'Asia/Bangkok';
 
-const COMPANY_TONE = { ACTIVE: 'success', PENDING_VERIFICATION: 'warning', SUSPENDED: 'danger' } as const;
+export const COMPANY_TONE = {
+  ACTIVE: 'success',
+  PENDING_VERIFICATION: 'warning',
+  SUSPENDED: 'danger',
+} as const;
 const USER_TONE = { ACTIVE: 'success', INVITED: 'warning', DISABLED: 'neutral' } as const;
 
 export function CompanyStatusBadge({ status }: { status?: string }) {
@@ -20,17 +25,43 @@ export function UserStatusBadge({ status }: { status?: string }) {
   return <StatusPill tone={USER_TONE[key] ?? 'neutral'}>{t(`users.userStatus.${key}`)}</StatusPill>;
 }
 
-export function Stat({ label, value, note }: { label: string; value: ReactNode; note?: ReactNode }) {
+/** The code of what was done, as the audit log keeps it. */
+export function AuditAction({ action }: { action?: string }) {
   return (
-    <Card className="gap-1">
-      <span className="text-sm font-medium text-muted-foreground">{label}</span>
-      <strong className="font-display text-2xl font-extrabold tracking-tight text-foreground tabular-nums">
-        {value}
-      </strong>
-      {note ? <span className="text-xs text-muted-foreground">{note}</span> : null}
-    </Card>
+    <code className="rounded-md bg-muted px-2 py-1 text-xs font-medium break-all text-foreground">
+      {action}
+    </code>
   );
 }
 
-export const selectClass =
-  'min-h-control rounded-control border border-field bg-surface px-3 text-sm text-foreground';
+/** The search box above a list; Enter searches. */
+export function SearchForm({
+  label,
+  placeholder,
+  value,
+  onChange,
+  onSubmit,
+}: {
+  label: string;
+  placeholder: string;
+  value: string;
+  onChange: (value: string) => void;
+  onSubmit: (e: FormEvent) => void;
+}) {
+  return (
+    <form role="search" onSubmit={onSubmit} className="min-w-56 flex-1 max-sm:basis-full sm:max-w-sm">
+      <label className="flex min-h-control items-center gap-2.5 rounded-control border border-field bg-surface px-3 text-muted-foreground focus-within:ring-2 focus-within:ring-ring">
+        <Search aria-hidden className="size-4 shrink-0" />
+        <input
+          type="search"
+          aria-label={label}
+          placeholder={placeholder}
+          maxLength={100}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="w-full min-w-0 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground pointer-coarse:text-base"
+        />
+      </label>
+    </form>
+  );
+}

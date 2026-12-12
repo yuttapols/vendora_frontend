@@ -15,38 +15,45 @@
     "en": "English"
   },
   "dashboard": {
-    "byStatus": "ร้านตามสถานะ",
-    "byShopType": "ร้านตามประเภท",
-    "newLast7Days": "ร้านใหม่ 7 วัน",
-    "todaySales": "ยอดรวมแพลตฟอร์มวันนี้",
-    "outboxDead": "อีเมลส่งไม่ออก",
-    "viewShops": "ดูร้านค้าทั้งหมด",
-    "viewSystem": "ดูระบบ & Outbox"
+    "allShops": "ร้านค้าทั้งหมด",
+    "shopUnit": "ร้าน",
+    "newShops": "ใหม่ {{count}} ร้านใน 7 วัน",
+    "todaySales": "ยอดขายทั้งแพลตฟอร์มวันนี้",
+    "salesNote": "รวมยอดของทุกร้าน",
+    "noSalesYet": "วันนี้ยังไม่มียอดขาย",
+    "latest": "ร้านที่สมัครล่าสุด",
+    "noShops": "ยังไม่มีร้านค้า",
+    "viewShops": "ดูร้านค้าทั้งหมด"
+  },
+  "care": {
+    "title": "ต้องดูแล",
+    "some": "กดแต่ละรายการเพื่อดูและจัดการ",
+    "none": "ตอนนี้ไม่มีเรื่องค้าง",
+    "pending": "ร้านที่ยังไม่ยืนยันอีเมล",
+    "suspended": "ร้านที่ถูกระงับ",
+    "undelivered": "อีเมลที่ส่งไม่ออก"
   },
   "shops": {
     "create": "สร้างร้านใหม่",
     "searchLabel": "ค้นหาร้าน",
     "searchPlaceholder": "ค้นหาชื่อร้านหรือ slug",
-    "search": "ค้นหา",
     "statusFilter": "สถานะ",
     "typeFilter": "ประเภท",
-    "all": "ทั้งหมด",
     "empty": "ไม่พบร้านที่ตรงกับเงื่อนไข",
     "listLabel": "รายชื่อร้าน",
     "total": "ทั้งหมด {{count}} ร้าน",
     "pageOf": "หน้า {{page}} จาก {{pages}}",
     "prev": "ก่อนหน้า",
     "next": "ถัดไป",
-    "manage": "จัดการ",
     "columns": {
       "shop": "ร้าน",
       "type": "ประเภท",
       "status": "สถานะ",
       "owner": "เจ้าของ",
-      "createdAt": "สมัครเมื่อ",
-      "actions": "การทำงาน"
+      "createdAt": "สมัครเมื่อ"
     },
-    "scopeNote": "Console ดูและจัดการระดับร้าน (สร้าง ระงับ reset รหัสเจ้าของร้าน) ได้ แต่ทำรายการแทนร้านไม่ได้ ทุกการกระทำบันทึกลง audit log"
+    "allTypes": "ทุกประเภท",
+    "allStatuses": "ทุกสถานะ"
   },
   "detail": {
     "sales30d": "ยอดขาย 30 วัน",
@@ -71,8 +78,10 @@
     "resetOwner": "Reset รหัสเจ้าของ",
     "suspend": "ระงับร้าน",
     "activate": "เปิดใช้งานร้าน",
-    "summaryNote": "SUPER_ADMIN เห็นตัวเลขสรุปเท่านั้น ไม่เห็นสลิปหรือข้อมูลลูกค้ารายคน",
-    "empty": "—"
+    "summaryNote": "ผู้ดูแลแพลตฟอร์มเห็นเฉพาะตัวเลขสรุป ไม่เห็นสลิปหรือข้อมูลลูกค้ารายคน",
+    "empty": "—",
+    "noStaff": "ยังไม่มีพนักงาน",
+    "role": "บทบาท"
   },
   "suspend": {
     "title": "ระงับร้าน {{name}}",
@@ -120,11 +129,12 @@
     },
     "disableTitle": "ระงับ {{name}}",
     "disableBody": "ผู้ดูแลคนนี้จะถูกออกจากระบบทันทีและเข้า Console ไม่ได้",
-    "disableConfirm": "ยืนยันระงับ"
+    "disableConfirm": "ยืนยันระงับ",
+    "total": "ทั้งหมด {{count}} คน"
   },
   "audit": {
     "companyId": "รหัสร้าน",
-    "action": "action",
+    "action": "การกระทำ",
     "filter": "กรอง",
     "clear": "ล้าง",
     "loadMore": "โหลดเพิ่ม",
@@ -134,7 +144,7 @@
     "columns": {
       "time": "เวลา",
       "actor": "โดย",
-      "action": "action",
+      "action": "การกระทำ",
       "entity": "รายการ",
       "shop": "ร้าน",
       "ip": "IP"
@@ -145,15 +155,15 @@
       "CUSTOMER": "ลูกค้า",
       "SYSTEM": "ระบบ",
       "GUEST": "ลูกค้าไม่ล็อกอิน"
-    }
+    },
+    "actionExample": "เช่น COMPANY_SUSPENDED"
   },
   "system": {
     "db": "ฐานข้อมูล",
     "redis": "Redis",
     "dbSize": "ขนาดฐานข้อมูล",
     "sse": "การเชื่อมต่อ realtime",
-    "outbox": "Outbox (อีเมลและงานเบื้องหลัง)",
-    "outboxEmpty": "ไม่มีงานค้าง",
+    "outbox": "อีเมลและงานเบื้องหลัง",
     "refresh": "รีเฟรช",
     "up": "ปกติ",
     "down": "มีปัญหา",
@@ -162,6 +172,8 @@
       "SENT": "ส่งแล้ว",
       "FAILED": "รอส่งซ้ำ",
       "DEAD": "ส่งไม่ออก"
-    }
+    },
+    "health": "สถานะระบบ",
+    "outboxNote": "อีเมลยืนยัน คำเชิญ และลิงก์ตั้งรหัสใหม่ที่ระบบส่งให้"
   }
 }

@@ -1,6 +1,7 @@
 import {
   Boxes,
   ChartColumn,
+  Clock,
   HeartHandshake,
   LayoutDashboard,
   LayoutGrid,
@@ -32,6 +33,7 @@ const ICONS: Record<string, LucideIcon> = {
   qr: QrCode,
   orders: Receipt,
   payments: Wallet,
+  hours: Clock,
   catalog: Package,
   stock: Boxes,
   reports: ChartColumn,

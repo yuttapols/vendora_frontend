@@ -13,6 +13,8 @@
     "./color-scheme": "./src/theme/color-scheme.ts",
     "./button": "./src/components/button.tsx",
     "./checklist": "./src/components/checklist.tsx",
+    "./data-table-card": "./src/cards/data-table-card.tsx",
+    "./flag": "./src/components/flag.tsx",
     "./form": "./src/form.tsx",
     "./form-field": "./src/components/form-field.tsx",
     "./loading": "./src/components/loading.tsx",

@@ -1,4 +1,4 @@
-import { Button, cn } from '@vendora/ui';
+import { Button, cn, Flag } from '@vendora/ui';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { putProfile } from '../../settings/api';
@@ -34,7 +34,8 @@ export function LanguageStep({ onNext, actions }: StepProps) {
               locale === l ? 'border-primary ring-2 ring-ring' : 'border-border hover:bg-muted',
             )}
           >
-            <span className="block font-semibold" lang={l}>
+            <span className="flex items-center gap-2 font-semibold" lang={l}>
+              <Flag locale={l} />
               {t(`language.${l}`)}
             </span>
             <span className="text-sm text-muted-foreground">{t(`language.${l}Hint`)}</span>

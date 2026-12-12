@@ -24,15 +24,17 @@ export function ProfileSettings() {
     (v) => syncCompany({ name: v.name, slug: v.slug }),
   );
   return (
-    <SettingsSection title={t('tabs.profile')} description={t('profile.description')}>
-      {data ? (
-        <div className="flex flex-col gap-6">
-          <LogoUploader />
+    <>
+      <SettingsSection title={t('logo.title')} description={t('logo.description')}>
+        <LogoUploader />
+      </SettingsSection>
+      <SettingsSection title={t('profile.general')} description={t('profile.generalNote')}>
+        {data ? (
           <ProfileForm initial={data} onSave={async (v) => void (await save.mutateAsync(v))} />
-        </div>
-      ) : (
-        <Pending query={query} />
-      )}
-    </SettingsSection>
+        ) : (
+          <Pending query={query} />
+        )}
+      </SettingsSection>
+    </>
   );
 }

@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Brand } from '../../app/Brand';
 import { ColorSchemeButton } from '../../layouts/ColorSchemeButton';
+import { LanguageButton } from '../../layouts/LanguageButton';
 import { errorText, msg } from '../../lib/messages';
 import { settingsKeys } from '../settings/queries';
 import { Pending } from '../settings/SettingsLayout';
@@ -92,6 +93,7 @@ export function OnboardingWizard() {
         </span>
         <div className="flex shrink-0 items-center gap-1">
           <ColorSchemeButton variant="ghost" />
+          <LanguageButton variant="ghost" />
           <Link
             to="/"
             className="inline-flex min-h-11 items-center text-sm font-medium text-primary-readable hover:underline"

@@ -25,7 +25,7 @@ export interface HighlightBannerProps extends CardState {
 
 const shell =
   'relative isolate h-full overflow-hidden rounded-card bg-linear-115 from-banner-from from-45% to-banner-to p-5 text-white md:p-6';
-const eyebrowClass = 'text-xs font-semibold tracking-wide text-banner-text uppercase';
+const eyebrowClass = 'text-[0.8125rem] font-medium text-banner-text';
 
 /** The one dark card on a page: progress towards the sales target. The last bar (today) is lime. */
 export function HighlightBanner({

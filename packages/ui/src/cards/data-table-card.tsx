@@ -32,11 +32,14 @@ interface TableCard<Row> extends CardState {
   columns: DataColumn<Row>[];
   rows: Row[];
   rowKey: (row: Row) => string | number;
+  /** Search and filters, below the title. */
+  toolbar?: ReactNode;
   /** Pagination or "load more". */
   footer?: ReactNode;
+  className?: string;
 }
 
-/** A table from 768px up, a list of small cards on phones. */
+/** A table from 1024px up, a list on phones and upright tablets. */
 export function DataTableCard<Row>({
   title,
   subtitle,
@@ -46,10 +49,12 @@ export function DataTableCard<Row>({
   rowKey,
   onRowClick,
   rowLabel,
+  toolbar,
   footer,
+  className,
   ...state
 }: DataTableCardProps<Row>) {
-  const wide = useMediaQuery('(min-width: 48rem)');
+  const wide = useMediaQuery('(min-width: 64rem)');
   const open = (row: Row) =>
     onRowClick ? (
       <button
@@ -60,8 +65,14 @@ export function DataTableCard<Row>({
       />
     ) : null;
   return (
-    <Card className="overflow-hidden p-0 md:p-0">
-      <CardHeader title={title} subtitle={subtitle} actions={actions} className="mb-0 p-5 md:px-6" />
+    <Card className={cn('overflow-hidden p-0 md:p-0', className)}>
+      <CardHeader
+        title={title}
+        subtitle={subtitle}
+        actions={actions}
+        className="mb-0 px-5 pt-5 pb-4 md:px-6 md:pt-6"
+      />
+      {toolbar ? <div className="px-5 pb-4 md:px-6">{toolbar}</div> : null}
       <div className="flex flex-1 flex-col border-t border-border">
         <CardContent
           state={state}
@@ -105,7 +116,7 @@ export function DataTableCard<Row>({
           ) : (
             <ul aria-label={title} className="divide-y divide-border">
               {rows.map((row) => (
-                <li key={rowKey(row)} className="relative px-5 py-4">
+                <li key={rowKey(row)} className="relative px-5 py-4 md:px-6">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       {columns
@@ -120,7 +131,7 @@ export function DataTableCard<Row>({
                         <div key={c.key}>{c.cell(row)}</div>
                       ))}
                   </div>
-                  <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                  <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
                     {columns
                       .filter((c) => !c.mobile)
                       .map((c) => (

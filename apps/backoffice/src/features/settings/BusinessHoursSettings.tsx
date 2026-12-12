@@ -22,9 +22,9 @@ export function BusinessHoursSettings() {
   const valid = week ? businessHoursSchema.safeParse(week).success : false;
 
   return (
-    <div className="flex flex-col gap-4">
+    <>
       <OpenStateCard />
-      <SettingsSection title={t('tabs.hours')} description={t('hours.description')}>
+      <SettingsSection title={t('hours.weekly')} description={t('hours.weeklyNote')}>
         {week ? (
           <div className="flex flex-col gap-4">
             <BusinessHoursEditor value={week} onChange={setWeek} />
@@ -38,7 +38,7 @@ export function BusinessHoursSettings() {
           <Pending query={query} />
         )}
       </SettingsSection>
-    </div>
+    </>
   );
 }
 
