@@ -9,12 +9,19 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "gen:api": "openapi-typescript openapi.json -o src/schema.d.ts"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "@vendora/config": "workspace:*",
     "eslint": "^10.17.0",
+    "msw": "^3.0.10",
+    "openapi-typescript": "^7.13.0",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "openapi-fetch": "^0.17.0"
   }
 }
