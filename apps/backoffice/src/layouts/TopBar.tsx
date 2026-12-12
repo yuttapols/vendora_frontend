@@ -20,7 +20,7 @@ import { chooseLocale, currentLocale } from '../lib/i18n';
 import { saveColorScheme, storedColorScheme, type ColorScheme } from '../lib/theme';
 import type { ShellUser } from './Sidebar';
 
-const NEXT_SCHEME: Record<ColorScheme, ColorScheme> = { system: 'light', light: 'dark', dark: 'system' };
+const NEXT_SCHEME: Record<ColorScheme, ColorScheme> = { light: 'dark', dark: 'system', system: 'light' };
 const SCHEME_ICON = { system: Monitor, light: Sun, dark: Moon };
 
 export interface Notification {

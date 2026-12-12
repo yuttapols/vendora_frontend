@@ -82,19 +82,13 @@ export function Shell({
         {t('skipToContent')}
       </a>
       <aside className="sticky top-0 hidden h-dvh shrink-0 md:block">
-        <Sidebar
-          items={items}
-          user={user}
-          onLogout={onLogout}
-          rail={rail}
-          onToggleRail={desktop ? toggleCollapsed : undefined}
-        />
+        <Sidebar items={items} user={user} rail={rail} onToggleRail={desktop ? toggleCollapsed : undefined} />
       </aside>
 
       <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
         <SheetContent side="left" className="w-auto bg-sidebar p-0" aria-describedby={undefined}>
           <SheetTitle className="sr-only">{t('menu.title')}</SheetTitle>
-          <Sidebar items={items} user={user} onLogout={onLogout} onNavigate={() => setDrawerOpen(false)} />
+          <Sidebar items={items} user={user} onNavigate={() => setDrawerOpen(false)} />
         </SheetContent>
       </Sheet>
 

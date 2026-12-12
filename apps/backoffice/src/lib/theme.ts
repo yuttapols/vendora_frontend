@@ -9,21 +9,21 @@ export function applyColorScheme(scheme: ColorScheme, root: HTMLElement = docume
   root.classList.toggle('dark', scheme === 'dark' || (scheme === 'system' && prefersDark()));
 }
 
+/** Light until the user picks something else, also on a computer set to dark. */
 export function storedColorScheme(): ColorScheme {
   try {
     const v = localStorage.getItem(COLOR_SCHEME_KEY);
-    return v === 'light' || v === 'dark' ? v : 'system';
+    return v === 'dark' || v === 'system' ? v : 'light';
   } catch {
-    return 'system';
+    return 'light';
   }
 }
 
 export function saveColorScheme(scheme: ColorScheme): void {
   try {
-    if (scheme === 'system') localStorage.removeItem(COLOR_SCHEME_KEY);
-    else localStorage.setItem(COLOR_SCHEME_KEY, scheme);
+    localStorage.setItem(COLOR_SCHEME_KEY, scheme);
   } catch {
-    // ignore: falls back to the OS setting next time
+    // ignore: light again next time
   }
   applyColorScheme(scheme);
 }

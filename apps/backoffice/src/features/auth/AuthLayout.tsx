@@ -20,7 +20,13 @@ export function AuthLayout({
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       <header className="flex items-center justify-between px-4 py-3 sm:px-6">
-        <Brand className="text-foreground" />
+        {/* The landing page is another app, so a plain link. */}
+        <a
+          href="/"
+          className="rounded-control focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          <Brand className="min-h-11 text-foreground" />
+        </a>
         <button
           type="button"
           lang={other}

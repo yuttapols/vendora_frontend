@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { version } from '../../package.json';
 import { Popups } from '../app/Popups';
 import { SettingsLayout } from '../features/settings/SettingsLayout';
 import { authStore } from '../lib/auth-store';
@@ -135,7 +136,8 @@ describe('AppShell', () => {
 
   it('search_staysClosedWhileADialogAsks', async () => {
     renderAt('/');
-    await userEvent.click(inMenu().getByRole('button', { name: 'ออกจากระบบ' }));
+    await userEvent.click(screen.getByRole('button', { name: 'บัญชีของฉัน' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'ออกจากระบบ' }));
     await screen.findByRole('alertdialog');
     await userEvent.keyboard('{Control>}k{/Control}');
     expect(screen.queryByRole('combobox', { name: 'ค้นหาเมนู' })).toBeNull();
@@ -148,6 +150,14 @@ describe('AppShell', () => {
     await userEvent.click(button);
     expect(button.getAttribute('aria-label')).toBe('ขยายแถบเมนู');
     expect(button.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('sidebar_showsTheAppVersion_andLeavesLogOutToTheTopBar', async () => {
+    renderAt('/');
+    expect(inMenu().getByText(`เวอร์ชัน ${version}`)).toBeTruthy();
+    expect(inMenu().queryByRole('button', { name: 'ออกจากระบบ' })).toBeNull();
+    await userEvent.click(inMenu().getByRole('button', { name: 'ย่อแถบเมนู' }));
+    expect(inMenu().getByText(`v${version}`)).toBeTruthy();
   });
 
   it('collapse_isRemembered', async () => {

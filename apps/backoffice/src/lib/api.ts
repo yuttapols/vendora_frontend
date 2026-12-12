@@ -1,8 +1,7 @@
 import { ApiError, createApiClient, createRefresher, unwrap, type ApiClient } from '@vendora/api-client';
 import type { AuthApi } from './auth-store';
 import { currentLocale } from './i18n';
-
-const CLIENT_VERSION = import.meta.env.VITE_APP_VERSION ?? '0.0.0';
+import { APP_VERSION } from './version';
 
 interface SessionBinding {
   getToken: () => string | null;
@@ -34,7 +33,7 @@ const common = {
   baseUrl: '',
   locale: currentLocale,
   client: 'backoffice',
-  clientVersion: CLIENT_VERSION,
+  clientVersion: APP_VERSION,
 } as const;
 
 // Refresh and login go through a client that never refreshes itself, or a 401 on /auth/refresh would loop.

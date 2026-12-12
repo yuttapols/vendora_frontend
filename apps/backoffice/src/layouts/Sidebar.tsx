@@ -1,9 +1,10 @@
 import { Avatar, cn, CountBadge, Tooltip } from '@vendora/ui';
-import { ChevronRight, Lock, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { ChevronRight, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useLocation } from 'react-router';
 import { Brand } from '../app/Brand';
 import { useOnline } from '../lib/useOnline';
+import { APP_VERSION } from '../lib/version';
 import { MenuIcon } from './icons';
 import { groupMenu, trailOf, type MenuItem } from './menu';
 
@@ -16,7 +17,6 @@ export interface ShellUser {
 interface SidebarProps {
   items: MenuItem[];
   user: ShellUser;
-  onLogout: () => void;
   /** Icons only (72px) with tooltips. */
   rail?: boolean;
   /** Left out in the drawer and on tablets, where the width is fixed. */
@@ -29,8 +29,8 @@ const row =
 const iconButton =
   'grid size-control shrink-0 place-items-center rounded-control text-sidebar-muted transition-colors hover:bg-sidebar-active hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime';
 
-/** Dark in both colour schemes: grouped menu on top, the signed-in user at the bottom. */
-export function Sidebar({ items, user, onLogout, rail = false, onToggleRail, onNavigate }: SidebarProps) {
+/** Dark in both colour schemes: grouped menu on top, the signed-in user and the app version at the bottom. */
+export function Sidebar({ items, user, rail = false, onToggleRail, onNavigate }: SidebarProps) {
   const { t } = useTranslation();
   const online = useOnline();
   const { pathname } = useLocation();
@@ -51,11 +51,6 @@ export function Sidebar({ items, user, onLogout, rail = false, onToggleRail, onN
       )}
     </button>
   ) : null;
-  const logout = (
-    <button type="button" onClick={onLogout} aria-label={t('account.logout')} className={iconButton}>
-      <Lock aria-hidden className="size-4.5" />
-    </button>
-  );
 
   return (
     <nav
@@ -95,10 +90,7 @@ export function Sidebar({ items, user, onLogout, rail = false, onToggleRail, onN
 
       <div className={cn('shrink-0 p-3', rail && 'flex flex-col items-center gap-1')}>
         {rail ? (
-          <>
-            <Avatar name={user.name} lime className="size-10" />
-            <Tooltip text={t('account.logout')}>{logout}</Tooltip>
-          </>
+          <Avatar name={user.name} lime className="size-10" />
         ) : (
           <div className="flex items-center gap-3 rounded-card border border-sidebar-line bg-sidebar-active p-3">
             <Avatar name={user.name} lime className="size-10" />
@@ -115,11 +107,11 @@ export function Sidebar({ items, user, onLogout, rail = false, onToggleRail, onN
                 <span className="truncate">{`${user.role} · ${t(online ? 'online' : 'offline')}`}</span>
               </p>
             </div>
-            <Tooltip text={t('account.logout')} side="top">
-              {logout}
-            </Tooltip>
           </div>
         )}
+        <p className={cn('text-[0.6875rem] leading-5 text-sidebar-muted', !rail && 'mt-2 px-3')}>
+          {rail ? `v${APP_VERSION}` : t('version', { version: APP_VERSION })}
+        </p>
       </div>
     </nav>
   );

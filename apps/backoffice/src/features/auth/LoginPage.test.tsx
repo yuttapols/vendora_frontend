@@ -40,6 +40,11 @@ describe('LoginPage', () => {
     vi.useRealTimers();
   });
 
+  it('logo_goesBackToTheLandingPage', () => {
+    renderLogin();
+    expect(screen.getByRole('link', { name: 'Vendora' }).getAttribute('href')).toBe('/');
+  });
+
   it('login_success_navigatesToOnboardingWhenIncomplete', async () => {
     authStore.setState({
       login: vi.fn(async () => {

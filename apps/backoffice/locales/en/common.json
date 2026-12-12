@@ -69,5 +69,6 @@
   },
   "online": "Online",
   "offline": "Offline",
+  "version": "Version {{version}}",
   "footer": "© {{year}} Vendora"
 }
