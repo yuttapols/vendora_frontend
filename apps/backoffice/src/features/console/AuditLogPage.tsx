@@ -13,9 +13,9 @@ import { currentLocale } from '../../lib/i18n';
 import { consoleKeys, listAuditLogs } from './api';
 import { AuditAction, PLATFORM_TZ } from './shared';
 
-/** Newest first; "load more" follows the server's cursor. Filters live in the URL. */
 const filterLabel = 'flex flex-col gap-1.5 text-[0.8125rem] font-medium text-foreground max-sm:basis-full';
 
+/** Newest first; "load more" follows the server's cursor. Filters live in the URL. */
 export function AuditLogPage() {
   const [params, setParams] = useSearchParams();
   const filter = validation.auditLogQuery.parse(Object.fromEntries(params));
