@@ -8,7 +8,8 @@
     "./prettier": "./prettier.config.js",
     "./tsconfig.base.json": "./tsconfig.base.json",
     "./tailwind-preset.css": "./tailwind-preset.css",
-    "./backoffice.css": "./backoffice.css"
+    "./backoffice.css": "./backoffice.css",
+    "./brand.css": "./brand.css"
   },
   "scripts": {
     "test": "vitest run",

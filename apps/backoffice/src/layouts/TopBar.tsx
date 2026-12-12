@@ -13,15 +13,11 @@ import {
   PopoverTrigger,
 } from '@vendora/ui';
 import type { Locale } from '@vendora/i18n';
-import { Bell, ChevronDown, LogOut, Menu as MenuIcon, Monitor, Moon, Search, Sun } from 'lucide-react';
-import { useState } from 'react';
+import { Bell, ChevronDown, LogOut, Menu as MenuIcon, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { ColorSchemeButton } from './ColorSchemeButton';
 import { chooseLocale, currentLocale } from '../lib/i18n';
-import { saveColorScheme, storedColorScheme, type ColorScheme } from '../lib/theme';
 import type { ShellUser } from './Sidebar';
-
-const NEXT_SCHEME: Record<ColorScheme, ColorScheme> = { light: 'dark', dark: 'system', system: 'light' };
-const SCHEME_ICON = { system: Monitor, light: Sun, dark: Moon };
 
 export interface Notification {
   id: number | string;
@@ -48,15 +44,7 @@ export function TopBar({
   onLogout: () => void;
 }) {
   const { t } = useTranslation();
-  const [scheme, setScheme] = useState<ColorScheme>(storedColorScheme);
   const otherLocale: Locale = currentLocale() === 'th' ? 'en' : 'th';
-  const SchemeIcon = SCHEME_ICON[scheme];
-
-  function cycleScheme() {
-    const next = NEXT_SCHEME[scheme];
-    saveColorScheme(next);
-    setScheme(next);
-  }
 
   return (
     <header className="sticky top-0 z-20 flex h-18 items-center gap-1.5 border-b border-border bg-surface px-3 sm:gap-2.5 md:px-7">
@@ -93,14 +81,7 @@ export function TopBar({
         >
           {otherLocale}
         </Button>
-        <Button
-          variant="secondary"
-          size="icon"
-          aria-label={`${t('colorScheme.label')}: ${t(`colorScheme.${scheme}`)}`}
-          onClick={cycleScheme}
-        >
-          <SchemeIcon aria-hidden className="size-4.5" />
-        </Button>
+        <ColorSchemeButton variant="secondary" />
 
         <PopoverRoot>
           <PopoverTrigger asChild>

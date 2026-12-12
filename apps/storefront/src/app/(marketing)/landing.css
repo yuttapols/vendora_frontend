@@ -1,33 +1,7 @@
-/* The landing page only. Dark on purpose; the shop pages stay light (doc 04 §2.4). */
+/* The landing page only. Its colours are brand.css, shared with sign up and log in. */
 .landing {
-  --l-bg: #0c0b13;
-  --l-ink: #14121f;
-  --l-strong: #f5f3fb;
-  --l-text: #bcb8cc;
-  --l-muted: #9590a8;
-  --l-line: rgb(255 255 255 / 0.08);
-  --l-line-strong: rgb(255 255 255 / 0.2);
-  --l-violet: #5b4df8;
-  --l-violet-2: #a9a1ff;
-  --l-lime: #c4f14e;
-  --l-lime-hover: #d3f877;
-  background: var(--l-bg);
-  color: var(--l-text);
-  color-scheme: dark;
+  --glow: 72% 48%;
   overflow-x: clip;
-  /* For the shared buttons. */
-  --foreground: #f5f3fb;
-  --muted: rgb(255 255 255 / 0.08);
-}
-body:has(.landing) {
-  background: #0c0b13;
-}
-/* Violet light behind the cards. */
-.landing::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background: radial-gradient(60vw 80vh at 72% 48%, rgb(76 58 200 / 0.42), transparent 70%);
 }
 .landing .wrap {
   margin-inline: auto;
@@ -45,14 +19,14 @@ body:has(.landing) {
   margin-bottom: 1.25rem;
   font-size: 0.9375rem;
   font-weight: 500;
-  color: var(--l-violet-2);
+  color: var(--primary-text);
 }
 .landing .display {
   font-family: var(--font-display, var(--font-sans));
   font-weight: 800;
   line-height: 1.02;
   letter-spacing: -0.04em;
-  color: var(--l-strong);
+  color: var(--foreground);
   text-wrap: balance;
 }
 /* Thai vowels and tone marks need the height, and tight tracking makes them collide. */
@@ -61,7 +35,7 @@ body:has(.landing) {
   letter-spacing: -0.015em;
 }
 .landing .accent {
-  background: linear-gradient(95deg, #7466ff, #c9c3ff);
+  background: linear-gradient(95deg, var(--accent-from), var(--accent-to));
   /* Room for the tails of g, y and ู, which the clip would cut off. */
   padding-bottom: 0.14em;
   margin-bottom: -0.14em;
@@ -70,9 +44,9 @@ body:has(.landing) {
   color: transparent;
 }
 .landing .glass {
-  border: 1px solid var(--l-line);
+  border: 1px solid var(--border);
   border-radius: 1.25rem;
-  background: rgb(20 18 31 / 0.72);
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
   backdrop-filter: blur(18px);
 }
 .landing .slot {

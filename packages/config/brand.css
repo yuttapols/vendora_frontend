@@ -1,0 +1,106 @@
+/*
+ * The look of Vendora until somebody is inside: landing, sign up, log in and first set-up. White with a
+ * violet main button; with `dark` on <html>, near-black with violet light and a lime one. Put `brand` on the
+ * page's outer element; the values go to the root, so popups and menus, which live outside that element, get
+ * them too. Import after the other token files. Contrast is checked in packages/ui (tokens.test.ts).
+ */
+:root:is(.brand, :has(.brand)) {
+  color-scheme: light;
+
+  --background: #ffffff;
+  --surface: #ffffff;
+  --subtle: #f8f7fd;
+  --muted: #f1effa;
+  --border: #e5e2f1;
+  --field: #8b86a0;
+
+  --foreground: #14121f;
+  --body: #474359;
+  --muted-foreground: #625d77;
+
+  --primary: #5b4df8;
+  --primary-hover: #4a3ce2;
+  --on-primary: #ffffff;
+  --primary-50: #f3f1ff;
+  --primary-soft: #efecfd;
+  --primary-text: #4a3ce2;
+  --primary-text-dark: #4a3ce2;
+  --ring: #5b4df8;
+
+  --success: #14734d;
+  --warning: #8a540a;
+  --danger: #b92d40;
+
+  /* Big words in the headline run from one to the other. */
+  --accent-from: #4a3ce2;
+  --accent-to: #8f7bff;
+  --glow-color: rgb(91 77 248 / 0.16);
+
+  /* The storefront has these as fixed colours. */
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  --font-sans: 'Plus Jakarta Sans', 'Noto Sans Thai', system-ui, sans-serif;
+  --radius-control: 0.75rem;
+  --radius-card: 1.25rem;
+  --button-radius: 62.4375rem;
+}
+
+:root.dark:is(.brand, :has(.brand)) {
+  color-scheme: dark;
+
+  --background: #0c0b13;
+  --surface: #14121f;
+  --subtle: #1a1728;
+  --muted: #242133;
+  --border: rgb(255 255 255 / 0.1);
+  --field: #6f6a87;
+
+  --foreground: #f5f3fb;
+  --body: #bcb8cc;
+  --muted-foreground: #a29db5;
+
+  --primary: #c4f14e;
+  --primary-hover: #d3f877;
+  --on-primary: #14121f;
+  --primary-50: #221c45;
+  --primary-soft: #221c45;
+  --primary-text: #a9a1ff;
+  --primary-text-dark: #a9a1ff;
+  --ring: #a9a1ff;
+
+  --success: #5fd3a4;
+  --success-soft: #12302b;
+  --warning: #edb45a;
+  --warning-soft: #33291b;
+  --info: #7dbdeb;
+  --info-soft: #152c43;
+  --danger: #f58a98;
+  --danger-soft: #391e2e;
+  --danger-fill: #d23b4e;
+  --teal: #5ecfcf;
+  --teal-soft: #11302f;
+  --pink: #f291bb;
+  --pink-soft: #3a1c33;
+
+  --accent-from: #7466ff;
+  --accent-to: #c9c3ff;
+  --glow-color: rgb(76 58 200 / 0.42);
+}
+
+.brand {
+  position: relative;
+  isolation: isolate;
+  background: var(--background);
+  color: var(--body);
+}
+/* Violet light behind the page. */
+.brand::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(60vw 80vh at var(--glow, 50% 42%), var(--glow-color), transparent 70%);
+}

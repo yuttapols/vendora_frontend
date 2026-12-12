@@ -5,7 +5,7 @@ import { Popups } from './Popups';
 import { authStore } from '../lib/auth-store';
 import i18n, { applyAccountLocale, currentLocale } from '../lib/i18n';
 import { loadMessages } from '../lib/messages';
-import { applyColorScheme, storedColorScheme } from '../lib/theme';
+import { applyColorScheme, storedColorScheme } from '@vendora/ui/color-scheme';
 
 /** Keeps the page in step with the session: cached data, account locale, OS colour scheme. */
 function useSessionEffects(queryClient: QueryClient) {

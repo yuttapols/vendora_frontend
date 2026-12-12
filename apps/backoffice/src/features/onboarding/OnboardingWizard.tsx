@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Brand } from '../../app/Brand';
+import { ColorSchemeButton } from '../../layouts/ColorSchemeButton';
 import { errorText, msg } from '../../lib/messages';
 import { settingsKeys } from '../settings/queries';
 import { Pending } from '../settings/SettingsLayout';
@@ -84,7 +85,7 @@ export function OnboardingWizard() {
   );
 
   return (
-    <div className="min-h-dvh bg-background">
+    <div className="brand min-h-dvh">
       <header className="flex items-center justify-between gap-2 border-b border-border bg-surface px-4 py-3 md:px-6">
         <span className="flex min-w-0 items-center gap-3 text-foreground">
           <Brand nameClassName="max-sm:sr-only" />
@@ -92,12 +93,15 @@ export function OnboardingWizard() {
             {t('title')}
           </span>
         </span>
-        <Link
-          to="/"
-          className="inline-flex min-h-11 items-center text-sm font-medium text-primary-readable hover:underline"
-        >
-          {t('later')}
-        </Link>
+        <div className="flex shrink-0 items-center gap-1">
+          <ColorSchemeButton variant="ghost" />
+          <Link
+            to="/"
+            className="inline-flex min-h-11 items-center text-sm font-medium text-primary-readable hover:underline"
+          >
+            {t('later')}
+          </Link>
+        </div>
       </header>
 
       <div className="mx-auto grid max-w-5xl gap-6 p-4 md:p-6 lg:grid-cols-[14rem_minmax(0,1fr)]">

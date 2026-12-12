@@ -5,7 +5,7 @@ import { cn } from '../cn';
 
 // One height for every button (--control-h): 44px, or 40px on a desktop with a mouse in the back office.
 export const buttonVariants = cva(
-  'inline-flex min-h-control items-center justify-center gap-2 rounded-control px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50',
+  'inline-flex min-h-control items-center justify-center gap-2 rounded-button px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       variant: {

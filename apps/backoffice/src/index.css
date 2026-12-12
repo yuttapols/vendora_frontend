@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import '@vendora/config/tailwind-preset.css';
 @import '@vendora/config/backoffice.css';
+@import '@vendora/config/brand.css';
 
 /* Backoffice dark mode follows the `dark` class (OS default + toggle, doc 04 §2.4). */
 @custom-variant dark (&:where(.dark, .dark *));

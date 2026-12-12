@@ -38,7 +38,7 @@ export function LoginPage() {
     defaultValues: { email: '', password: '' },
   });
 
-  if (status === 'booting') return <Splash />;
+  if (status === 'booting') return <Splash brand />;
   if (status === 'authenticated' && !isSubmitting && !leaving) return <Navigate to="/" replace />;
 
   async function onSubmit(values: LoginForm) {

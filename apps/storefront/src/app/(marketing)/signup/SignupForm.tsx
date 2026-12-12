@@ -86,7 +86,7 @@ export function SignupForm({ baseDomain }: { baseDomain: string }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold">{t('title')}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight text-foreground">{t('title')}</h1>
         <p className="text-muted-foreground">{t('description')}</p>
       </div>
       <form
@@ -94,10 +94,10 @@ export function SignupForm({ baseDomain }: { baseDomain: string }) {
         // Without JavaScript a GET would put the password in the URL.
         method="post"
         onSubmit={handleSubmit(onSubmit)}
-        className="flex flex-col gap-8 rounded-2xl border border-border bg-surface p-5 sm:p-8"
+        className="flex flex-col gap-8 rounded-card border border-border bg-surface p-5 sm:p-8"
       >
         <fieldset className="flex flex-col gap-4">
-          <legend className="mb-4 text-lg font-semibold">{t('account')}</legend>
+          <legend className="mb-4 text-lg font-semibold text-foreground">{t('account')}</legend>
           <FormField label={t('fullName')} error={fieldText(msg, errors.fullName?.message)}>
             <Input maxLength={120} autoComplete="name" {...register('fullName')} />
           </FormField>
@@ -122,7 +122,7 @@ export function SignupForm({ baseDomain }: { baseDomain: string }) {
         </fieldset>
 
         <fieldset className="flex flex-col gap-4">
-          <legend className="mb-4 text-lg font-semibold">{t('shop')}</legend>
+          <legend className="mb-4 text-lg font-semibold text-foreground">{t('shop')}</legend>
           <FormField label={t('shopName')} error={fieldText(msg, errors.shopName?.message)}>
             <Input
               maxLength={120}
@@ -156,12 +156,12 @@ export function SignupForm({ baseDomain }: { baseDomain: string }) {
           </div>
 
           <fieldset className="flex flex-col gap-1.5">
-            <legend className="mb-1.5 text-sm font-medium">{t('shopType')}</legend>
+            <legend className="mb-1.5 text-sm font-medium text-foreground">{t('shopType')}</legend>
             <div className="grid gap-3 sm:grid-cols-2">
               {SHOP_TYPES.map(({ value, key }) => (
                 <label
                   key={value}
-                  className="flex cursor-pointer gap-3 rounded-xl border border-border p-4 has-checked:border-primary has-checked:bg-primary-50 has-focus-visible:ring-2 has-focus-visible:ring-ring"
+                  className="flex cursor-pointer gap-3 rounded-control border border-field p-4 has-checked:border-primary has-checked:bg-primary-50 has-focus-visible:ring-2 has-focus-visible:ring-ring"
                 >
                   <input
                     type="radio"
@@ -170,7 +170,7 @@ export function SignupForm({ baseDomain }: { baseDomain: string }) {
                     {...register('shopType')}
                   />
                   <span className="flex flex-col gap-1">
-                    <span className="font-semibold">{t(`${key}.title`)}</span>
+                    <span className="font-semibold text-foreground">{t(`${key}.title`)}</span>
                     <span className="text-sm text-muted-foreground">{t(`${key}.body`)}</span>
                   </span>
                 </label>
@@ -185,7 +185,7 @@ export function SignupForm({ baseDomain }: { baseDomain: string }) {
           >
             <select
               {...register('locale')}
-              className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 text-base"
+              className="min-h-11 w-full rounded-control border border-field bg-surface px-3 text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               <option value="th">{t('languages.th')}</option>
               <option value="en">{t('languages.en')}</option>
@@ -194,7 +194,7 @@ export function SignupForm({ baseDomain }: { baseDomain: string }) {
         </fieldset>
 
         {failure ? (
-          <p role="alert" className="rounded-lg bg-danger/10 p-3 text-sm text-danger">
+          <p role="alert" className="rounded-control bg-danger/10 p-3 text-sm text-danger">
             {failure}
           </p>
         ) : null}

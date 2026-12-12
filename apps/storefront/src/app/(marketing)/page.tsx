@@ -1,12 +1,9 @@
 import { ArrowRight, Banknote, QrCode, Store, Ticket } from 'lucide-react';
-import type { Viewport } from 'next';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { CardCascade } from '../../components/landing/CardCascade';
-import { LanguageSwitcher } from '../../components/LanguageSwitcher';
+import { SiteHeader } from '../../components/SiteHeader';
 import './landing.css';
-
-export const viewport: Viewport = { themeColor: '#0C0B13' };
 
 const FACTS = ['pos', 'types', 'languages'] as const;
 const FEATURES = [
@@ -18,9 +15,9 @@ const FEATURES = [
 const STEPS = ['step1', 'step2', 'step3'] as const;
 
 const pill =
-  'inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--l-lime)';
+  'inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary';
 const big = 'min-h-12 px-6 text-base';
-const lime = 'bg-(--l-lime) text-(--l-ink) hover:bg-(--l-lime-hover)';
+const lime = 'bg-primary text-on-primary hover:bg-primary-hover';
 
 /** "Plain words and *the key ones*": each word lights up as it scrolls in, the key ones in violet. */
 function Reveal({ text }: { text: string }) {
@@ -50,44 +47,30 @@ export default async function LandingPage() {
     online: c('online'),
   };
   return (
-    <div className="landing relative flex-1">
+    <div className="landing brand flex-1">
       <CardCascade labels={labels} />
 
-      <header className="fixed inset-x-0 top-0 z-20 bg-(--l-bg)/55 backdrop-blur-lg">
-        <div className="mx-auto flex h-18 max-w-7xl items-center gap-2 px-5 md:px-8">
-          <Link
-            href="/"
-            className="flex min-h-11 flex-1 items-center gap-2.5 text-lg font-bold text-(--l-strong)"
-          >
-            <img src="/vendora-icon.svg" alt="" width={34} height={34} />
-            <span className="max-sm:sr-only">{tc('appName')}</span>
-          </Link>
+      <SiteHeader
+        className="fixed bg-background/55 backdrop-blur-lg"
+        nav={
           <nav aria-label={t('nav.label')} className="hidden gap-1 text-sm font-medium lg:flex">
             {(['system', 'start'] as const).map((id) => (
               <a
                 key={id}
                 href={`#${id}`}
-                className="inline-flex min-h-11 items-center px-4 hover:text-(--l-strong)"
+                className="inline-flex min-h-11 items-center px-4 hover:text-foreground"
               >
                 {t(`nav.${id}`)}
               </a>
             ))}
           </nav>
-          <div className="flex items-center justify-end lg:flex-1">
-            <LanguageSwitcher />
-            {/* The back office is another app, so a plain link. */}
-            <a
-              href="/admin/login"
-              className="inline-flex min-h-11 shrink-0 items-center px-3 text-sm font-semibold hover:text-(--l-strong)"
-            >
-              {tc('login')}
-            </a>
-            <Link href="/signup" className={`${pill} ${lime} ml-1 min-h-11 px-5 text-sm max-md:hidden`}>
-              {t('heroCta')}
-            </Link>
-          </div>
-        </div>
-      </header>
+        }
+        action={
+          <Link href="/signup" className={`${pill} ${lime} ml-1 min-h-11 px-5 text-sm max-md:hidden`}>
+            {t('heroCta')}
+          </Link>
+        }
+      />
 
       <main id="content">
         <section className="wrap grid min-h-svh grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
@@ -105,7 +88,7 @@ export default async function LandingPage() {
               </Link>
               <a
                 href="#system"
-                className={`${pill} ${big} border border-(--l-line-strong) text-(--l-strong) hover:bg-white/8`}
+                className={`${pill} ${big} border border-field text-foreground hover:bg-muted`}
               >
                 {t('hero.more')}
               </a>
@@ -113,8 +96,8 @@ export default async function LandingPage() {
             <dl aria-label={t('facts.label')} className="mt-12 flex flex-wrap gap-x-10 gap-y-4">
               {FACTS.map((f) => (
                 <div key={f}>
-                  <dt className="text-sm text-(--l-muted)">{t(`facts.${f}Label`)}</dt>
-                  <dd className="mt-0.5 text-2xl font-semibold text-(--l-strong)">{t(`facts.${f}`)}</dd>
+                  <dt className="text-sm text-muted-foreground">{t(`facts.${f}Label`)}</dt>
+                  <dd className="mt-0.5 text-2xl font-semibold text-foreground">{t(`facts.${f}`)}</dd>
                 </div>
               ))}
             </dl>
@@ -145,11 +128,11 @@ export default async function LandingPage() {
           <ul className="relative z-10 flex flex-col gap-5 pt-10 pb-24 lg:pt-14 lg:pb-[20vh]">
             {FEATURES.map(([key, Icon]) => (
               <li key={key} className="glass flex gap-5 p-6">
-                <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-(--l-violet)/60 text-(--l-violet-2)">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-[#5b4df8]/60 text-primary-readable">
                   <Icon aria-hidden className="size-5" />
                 </span>
                 <div>
-                  <h3 className="text-lg font-semibold text-(--l-strong)">{t(`features.${key}.title`)}</h3>
+                  <h3 className="text-lg font-semibold text-foreground">{t(`features.${key}.title`)}</h3>
                   <p className="mt-1 leading-relaxed">{t(`features.${key}.body`)}</p>
                 </div>
               </li>
@@ -157,17 +140,17 @@ export default async function LandingPage() {
           </ul>
         </section>
 
-        <section id="start" className="relative z-10 border-t border-(--l-line) bg-(--l-bg)">
+        <section id="start" className="relative z-10 border-t border-border bg-background">
           <div className="wrap py-24 lg:py-32">
             <h2 className="display text-[clamp(2.25rem,4vw,3.5rem)]">{t('bottomTitle')}</h2>
             <p className="mt-4 text-lg">{t('stepsTitle')}</p>
             <ol className="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-3">
               {STEPS.map((step, i) => (
-                <li key={step} className="border-t border-(--l-line-strong) pt-5">
-                  <span aria-hidden className="text-sm font-semibold text-(--l-violet-2)">
+                <li key={step} className="border-t border-field pt-5">
+                  <span aria-hidden className="text-sm font-semibold text-primary-readable">
                     {i + 1}
                   </span>
-                  <h3 className="mt-2 text-lg font-semibold text-(--l-strong)">{t(`${step}.title`)}</h3>
+                  <h3 className="mt-2 text-lg font-semibold text-foreground">{t(`${step}.title`)}</h3>
                   <p className="mt-1 leading-relaxed">{t(`${step}.body`)}</p>
                 </li>
               ))}
@@ -180,16 +163,16 @@ export default async function LandingPage() {
         </section>
       </main>
 
-      <footer className="relative z-10 border-t border-(--l-line) bg-(--l-bg) text-sm">
+      <footer className="relative z-10 border-t border-border bg-background text-sm">
         <div className="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-6">
-          <p className="text-(--l-muted)">
+          <p className="text-muted-foreground">
             {t('footer.copyright', { year: String(new Date().getFullYear()) })}
           </p>
           <nav aria-label={t('footer.label')} className="flex flex-wrap gap-x-6">
-            <Link href="/signup" className="inline-flex min-h-11 items-center hover:text-(--l-strong)">
+            <Link href="/signup" className="inline-flex min-h-11 items-center hover:text-foreground">
               {t('footer.signup')}
             </Link>
-            <a href="/admin/login" className="inline-flex min-h-11 items-center hover:text-(--l-strong)">
+            <a href="/admin/login" className="inline-flex min-h-11 items-center hover:text-foreground">
               {tc('login')}
             </a>
           </nav>

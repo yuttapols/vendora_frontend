@@ -7,7 +7,7 @@ import { Providers } from './app/providers';
 import { createRouter } from './app/router';
 import { authStore } from './lib/auth-store';
 import { currentLocale } from './lib/i18n';
-import { applyColorScheme, storedColorScheme } from './lib/theme';
+import { applyColorScheme, storedColorScheme } from '@vendora/ui/color-scheme';
 
 applyColorScheme(storedColorScheme());
 document.documentElement.lang = currentLocale();

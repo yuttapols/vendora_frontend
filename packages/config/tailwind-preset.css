@@ -19,6 +19,7 @@
   --field: #e2e8f0;
   /* Height of every button and input: 44px for fingers (doc 04 §5). */
   --control-h: 2.75rem;
+  --button-radius: var(--radius-control);
 }
 
 /* Back office only: storefront is light mode in the MVP (doc 04 §2.4). */
@@ -56,6 +57,7 @@
   --color-border: var(--border);
   --color-field: var(--field);
   --spacing-control: var(--control-h);
+  --radius-button: var(--button-radius);
 }
 
 @theme {

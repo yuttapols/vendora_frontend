@@ -45,7 +45,7 @@ export function VerifyEmailPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per token
   }, [token]);
 
-  if (state.kind === 'verifying') return <Splash />;
+  if (state.kind === 'verifying') return <Splash brand />;
 
   return (
     <AuthLayout title={t('verify.title')}>

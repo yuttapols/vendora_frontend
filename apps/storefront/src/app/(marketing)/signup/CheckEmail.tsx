@@ -38,9 +38,9 @@ export function CheckEmail({ email, msg }: { email: string; msg: (key: string) =
   }
 
   return (
-    <section className="flex flex-col items-center gap-4 rounded-2xl border border-border bg-surface p-8 text-center">
+    <section className="flex flex-col items-center gap-4 rounded-card border border-border bg-surface p-8 text-center">
       <MailCheck aria-hidden className="size-12 text-primary-readable" />
-      <h1 ref={heading} tabIndex={-1} className="text-2xl font-bold outline-none">
+      <h1 ref={heading} tabIndex={-1} className="text-2xl font-bold text-foreground outline-none">
         {t('title')}
       </h1>
       <p className="max-w-md leading-relaxed break-words">{t('body', { email })}</p>

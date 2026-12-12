@@ -10,6 +10,7 @@
     ".": "./src/index.ts",
     "./cards": "./src/cards/index.ts",
     "./theme": "./src/theme/index.ts",
+    "./color-scheme": "./src/theme/color-scheme.ts",
     "./button": "./src/components/button.tsx",
     "./form-field": "./src/components/form-field.tsx",
     "./popup": "./src/components/popup.ts",

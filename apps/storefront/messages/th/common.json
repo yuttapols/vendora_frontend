@@ -4,6 +4,11 @@
   "signup": "เปิดร้านฟรี",
   "switchLanguage": "เปลี่ยนภาษา",
   "otherLanguage": "English",
+  "colorScheme": {
+    "label": "โทนสี",
+    "light": "สว่าง",
+    "dark": "มืด"
+  },
   "skipToContent": "ข้ามไปยังเนื้อหา",
   "failed": "ทำรายการไม่สำเร็จ กรุณาลองใหม่",
   "showPassword": "แสดงรหัสผ่าน",
