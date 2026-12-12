@@ -1,0 +1,54 @@
+{
+  "title": "Get your shop ready",
+  "later": "Do this later",
+  "progress": "Shop setup steps",
+  "stepOf": "Step {{n}} of {{total}}",
+  "steps": {
+    "profile": "Name and link",
+    "logo": "Logo",
+    "shopType": "Shop type",
+    "hours": "Opening hours",
+    "payment": "Payment methods",
+    "theme": "Theme",
+    "language": "Storefront language",
+    "publish": "Publish"
+  },
+  "intro": {
+    "profile": "Customers see this name on your storefront and receipts.",
+    "logo": "A logo helps customers recognise you. You can skip it for now.",
+    "shopType": "Chosen at signup: whether the shop works with a queue or with tables.",
+    "hours": "Set when you take orders each day.",
+    "payment": "Choose how customers can pay, at least one method.",
+    "theme": "Pick a colour that fits your shop. You can skip it for now.",
+    "language": "The first language new customers see.",
+    "publish": "Check the list, then open your shop to customers."
+  },
+  "back": "Back",
+  "skip": "Skip for now",
+  "next": "Next",
+  "saveNext": "Save and continue",
+  "done": "done",
+  "notDone": "not done",
+  "publish": {
+    "submit": "Publish shop",
+    "needPayment": "Enable at least one payment method first.",
+    "failed": "Could not publish the shop. Please try again."
+  },
+  "shopType": {
+    "RETAIL_QUEUE": {
+      "title": "Queue shop",
+      "body": "Customers order on their phone, get a queue number and pick up at the counter."
+    },
+    "DINE_IN_TABLE": {
+      "title": "Dine-in shop",
+      "body": "Customers scan the table QR, order several rounds and pay once."
+    },
+    "locked": "The shop type cannot change after signup. Contact the Vendora team if you need to change it."
+  },
+  "language": {
+    "th": "ไทย",
+    "en": "English",
+    "thHint": "Best for most customers in Thailand",
+    "enHint": "Best for shops serving tourists"
+  }
+}

@@ -5,6 +5,12 @@ import { LoginPage } from '../features/auth/LoginPage';
 import { ResetPasswordPage } from '../features/auth/ResetPasswordPage';
 import { VerifyEmailPage } from '../features/auth/VerifyEmailPage';
 import { DashboardPlaceholder } from '../features/dashboard/DashboardPlaceholder';
+import { OnboardingWizard } from '../features/onboarding/OnboardingWizard';
+import { BusinessHoursSettings } from '../features/settings/BusinessHoursSettings';
+import { PaymentSettings } from '../features/settings/PaymentSettings';
+import { ProfileSettings } from '../features/settings/ProfileSettings';
+import { SettingsLayout } from '../features/settings/SettingsLayout';
+import { ThemeSettings } from '../features/settings/ThemeSettings';
 import { StatusPage } from '../features/errors/StatusPage';
 import { AppShell } from '../layouts/AppShell';
 import { useAuth } from '../lib/auth-store';
@@ -24,6 +30,11 @@ export const routes: RouteObject[] = [
   { path: '/accept-invite', element: <AcceptInvitePage /> },
   { path: '/verify-email', element: <VerifyEmailPage /> },
   {
+    path: '/onboarding',
+    element: <RequireAuth roles={['ADMIN_COMPANY']} />,
+    children: [{ index: true, element: <OnboardingWizard /> }],
+  },
+  {
     element: <RequireAuth />,
     children: [
       {
@@ -34,6 +45,22 @@ export const routes: RouteObject[] = [
             path: 'console',
             element: <RequireAuth roles={['SUPER_ADMIN']} />,
             children: [{ index: true, element: <DashboardPlaceholder /> }],
+          },
+          {
+            path: 'settings',
+            element: <RequireAuth roles={['ADMIN_COMPANY']} />,
+            children: [
+              {
+                element: <SettingsLayout />,
+                children: [
+                  { index: true, element: <Navigate to="profile" replace /> },
+                  { path: 'profile', element: <ProfileSettings /> },
+                  { path: 'hours', element: <BusinessHoursSettings /> },
+                  { path: 'payment', element: <PaymentSettings /> },
+                  { path: 'theme', element: <ThemeSettings /> },
+                ],
+              },
+            ],
           },
           { path: '403', element: <StatusPage kind="forbidden" /> },
           { path: '*', element: <StatusPage kind="notFound" /> },

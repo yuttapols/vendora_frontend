@@ -1,0 +1,95 @@
+{
+  "title": "Shop settings",
+  "save": "Save",
+  "tabs": {
+    "profile": "Shop profile",
+    "hours": "Opening hours",
+    "payment": "Payment methods",
+    "theme": "Theme"
+  },
+  "language": { "th": "ไทย", "en": "English" },
+  "profile": {
+    "description": "Shop name, shop link and details shown on receipts.",
+    "name": "Shop name",
+    "nameEn": "Shop name in English",
+    "nameEnHint": "Optional, shown when customers choose English",
+    "slug": "Shop link",
+    "slugAvailable": "This link is available",
+    "slugWarning": "After a change, links and QR codes you already shared stop working, and you can change it again only after 30 days.",
+    "phone": "Shop phone",
+    "taxId": "Tax ID",
+    "address": "Shop address",
+    "defaultLocale": "Storefront default language",
+    "defaultLocaleHint": "First-time customers see this language and can switch."
+  },
+  "hours": {
+    "description": "Customers can order only while the shop is open.",
+    "applyAll": "Use the same hours every day",
+    "openOn": "Open on {{day}}",
+    "closedAllDay": "Closed all day",
+    "open": "Opening time",
+    "close": "Closing time",
+    "overnight": "Past midnight"
+  },
+  "openState": {
+    "title": "Close temporarily",
+    "description": "Stop taking orders right away, e.g. sold out or away, without changing opening hours.",
+    "closedNow": "The shop is temporarily closed; customers cannot order.",
+    "followHours": "The shop opens and closes on schedule.",
+    "toggle": "Close temporarily"
+  },
+  "payment": {
+    "description": "Enable at least one method before you publish the shop.",
+    "cash": "Cash",
+    "cashHint": "Customers pay at the counter; staff confirm the payment.",
+    "promptpay": "PromptPay",
+    "promptpayHint": "Customers scan a QR code made for each order's amount.",
+    "promptpayId": "PromptPay ID",
+    "promptpayIdHint": "10-digit mobile number or 13-digit ID / company number",
+    "promptpayAccountName": "PromptPay account name",
+    "bank": "Bank transfer",
+    "bankHint": "Show your account number for customers to transfer.",
+    "bankName": "Bank",
+    "chooseBank": "Choose a bank",
+    "bankAccountName": "Account name",
+    "bankAccountNo": "Account number",
+    "slip": "Accept transfer slips",
+    "slipHint": "Customers attach a slip photo for the shop to check."
+  },
+  "theme": {
+    "description": "Main colour of your storefront and buttons. Text is always kept readable.",
+    "presets": "Preset colours",
+    "preset": {
+      "vendora": "Vendora",
+      "sunset": "Sunset",
+      "ocean": "Ocean",
+      "berry": "Berry",
+      "forest": "Forest",
+      "plum": "Plum",
+      "charcoal": "Charcoal"
+    },
+    "custom": "Custom colour",
+    "hex": "Colour code (hex)",
+    "adjusted": "Adjusted for readability: the button shade was darkened slightly so text stays legible.",
+    "usePreset": "Use the preset colour"
+  },
+  "preview": {
+    "title": "Storefront preview",
+    "phone": "Storefront preview on a phone",
+    "tablet": "Storefront preview on a tablet",
+    "openNow": "Open now",
+    "categoryAll": "All",
+    "category1": "Recommended",
+    "category2": "Drinks",
+    "item1": "Basil chicken rice",
+    "item2": "Papaya salad",
+    "item3": "Thai iced tea",
+    "item4": "Shrimp fried rice"
+  },
+  "logo": {
+    "alt": "Shop logo",
+    "choose": "Choose a logo",
+    "rules": "JPG, PNG or WEBP up to 2 MB; a square image works best.",
+    "unavailable": "Logo upload is coming soon. You can skip this step for now."
+  }
+}

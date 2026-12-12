@@ -4,9 +4,13 @@ import { initReactI18next } from 'react-i18next';
 import enAuth from '../../locales/en/auth.json';
 import enCommon from '../../locales/en/common.json';
 import enNav from '../../locales/en/nav.json';
+import enOnboarding from '../../locales/en/onboarding.json';
+import enSettings from '../../locales/en/settings.json';
 import thAuth from '../../locales/th/auth.json';
 import thCommon from '../../locales/th/common.json';
 import thNav from '../../locales/th/nav.json';
+import thOnboarding from '../../locales/th/onboarding.json';
+import thSettings from '../../locales/th/settings.json';
 
 export const LOCALE_KEY = 'vendora.locale';
 
@@ -20,13 +24,13 @@ function storedLocale(): string | undefined {
 
 void i18n.use(initReactI18next).init({
   resources: {
-    th: { common: thCommon, nav: thNav, auth: thAuth },
-    en: { common: enCommon, nav: enNav, auth: enAuth },
+    th: { common: thCommon, nav: thNav, auth: thAuth, settings: thSettings, onboarding: thOnboarding },
+    en: { common: enCommon, nav: enNav, auth: enAuth, settings: enSettings, onboarding: enOnboarding },
   },
   lng: resolveLocale([storedLocale()], 'th'),
   fallbackLng: 'th',
   defaultNS: 'common',
-  ns: ['common', 'nav', 'auth'],
+  ns: ['common', 'nav', 'auth', 'settings', 'onboarding'],
   interpolation: { escapeValue: false }, // React escapes output
   returnNull: false,
 });

@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useAuth } from '../lib/auth-store';
 import { chooseLocale, currentLocale } from '../lib/i18n';
+import { initialOf } from '../lib/text';
 import { saveColorScheme, storedColorScheme, type ColorScheme } from '../lib/theme';
 
 const NEXT_SCHEME: Record<ColorScheme, ColorScheme> = { system: 'light', light: 'dark', dark: 'system' };
@@ -20,7 +21,7 @@ export function TopBar({ title, onOpenMenu }: { title: string; onOpenMenu: () =>
   const locale = currentLocale();
   const otherLocale: Locale = locale === 'th' ? 'en' : 'th';
   const SchemeIcon = SCHEME_ICON[scheme];
-  const initial = (me?.user?.fullName || me?.user?.email || '?').trim().charAt(0).toUpperCase();
+  const initial = initialOf(me?.user?.fullName || me?.user?.email);
 
   function cycleScheme() {
     const next = NEXT_SCHEME[scheme];
