@@ -34,6 +34,8 @@ export default defineConfig({
     // API_PROXY_TARGET (dev only, never sent to the browser) lets a second backend run on another port.
     proxy: {
       '/api': { target: process.env.API_PROXY_TARGET ?? 'http://localhost:8080', changeOrigin: false },
+      // One address in dev, as behind Caddy: everything outside /admin is the storefront, landing page first.
+      '^/(?!admin(/|$)|api/)': { target: 'http://localhost:3000', changeOrigin: false, ws: true },
     },
   },
   preview: { port: 4173 },

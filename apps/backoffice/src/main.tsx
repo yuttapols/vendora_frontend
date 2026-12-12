@@ -13,6 +13,10 @@ applyColorScheme(storedColorScheme());
 document.documentElement.lang = currentLocale();
 // Once, before the first render: RequireAuth shows the splash until this settles.
 void authStore.getState().bootstrap();
+// Back button after logging out: the browser can bring this page back as it was, on the splash.
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted && authStore.getState().status === 'booting') void authStore.getState().bootstrap();
+});
 
 const root = document.getElementById('root');
 if (root) {

@@ -24,7 +24,10 @@ export interface AuthState {
   me: MeResponse | null;
   bootstrap(): Promise<void>;
   login(email: string, password: string): Promise<void>;
-  /** Fails when the server was not reached: the refresh cookie would still be valid. */
+  /**
+   * Ends on the splash; the caller then leaves this app.
+   * Fails when the server was not reached: the refresh cookie would still be valid.
+   */
   logout(): Promise<void>;
   /** A session handed out by verify-email / accept-invite: keep the token, then load /auth/me. */
   adoptSession(session: Pick<LoginResponse, 'accessToken'>): Promise<void>;
@@ -73,7 +76,8 @@ export function createAuthStore(api: AuthApi): StoreApi<AuthState> {
       } catch (error) {
         if (!(error instanceof ApiError && error.status === 401)) throw error;
       }
-      set(SIGNED_OUT);
+      // Not `anonymous`: the caller leaves for the landing page, and the login form must not flash by.
+      set({ ...SIGNED_OUT, status: 'booting' });
     },
 
     expire() {

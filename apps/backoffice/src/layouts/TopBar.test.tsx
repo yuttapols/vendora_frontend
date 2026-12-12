@@ -9,6 +9,11 @@ import { meFixture } from '../test/fixtures';
 import { LocationProbe } from '../test/render';
 import { AppShell } from './AppShell';
 
+vi.mock('../lib/api', async (original) => ({
+  ...(await original<typeof import('../lib/api')>()),
+  authApi: { logout: vi.fn(async () => {}) },
+}));
+
 const originalLogout = authStore.getState().logout;
 
 function renderBar() {
@@ -34,7 +39,10 @@ describe('log out', () => {
   beforeEach(() =>
     authStore.setState({ status: 'authenticated', accessToken: 't', me: meFixture('ADMIN_COMPANY') }),
   );
-  afterEach(() => authStore.setState({ logout: originalLogout }));
+  afterEach(() => {
+    authStore.setState({ logout: originalLogout });
+    vi.restoreAllMocks();
+  });
 
   it('logout_failed_staysAndSaysSo', async () => {
     const busy = new ApiError(503, '503', 'ระบบไม่ว่าง', null);
@@ -46,12 +54,15 @@ describe('log out', () => {
     expect(screen.queryByTestId('where')).toBeNull();
   });
 
-  it('logout_done_goesToLogin', async () => {
-    authStore.setState({ logout: vi.fn(async () => {}) });
+  it('logout_done_leavesForTheLandingPage', async () => {
+    const leave = vi.spyOn(window.location, 'replace').mockImplementation(() => {});
     renderBar();
     await clickLogout();
+    expect(leave).not.toHaveBeenCalled();
     await answer('ออกจากระบบ');
-    expect((await screen.findByTestId('where')).textContent).toBe('/login');
+    await vi.waitFor(() => expect(leave).toHaveBeenCalledExactlyOnceWith('/'));
+    // Still the splash, so the login form does not show up on the way out.
+    expect(authStore.getState()).toMatchObject({ status: 'booting', accessToken: null, me: null });
   });
 
   it('logout_asksFirst_cancelStaysLoggedIn', async () => {

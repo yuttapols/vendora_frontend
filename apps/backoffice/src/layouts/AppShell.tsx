@@ -1,7 +1,7 @@
 import { popup } from '@vendora/ui';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Outlet, useNavigate } from 'react-router';
+import { Outlet } from 'react-router';
 import { useAuth } from '../lib/auth-store';
 import { roleOf } from '../lib/capabilities';
 import { errorText } from '../lib/messages';
@@ -11,7 +11,6 @@ import { Shell } from './Shell';
 /** The shell for the signed-in user. */
 export function AppShell() {
   const { t } = useTranslation(['common', 'auth']);
-  const navigate = useNavigate();
   const me = useAuth((s) => s.me);
   const logout = useAuth((s) => s.logout);
   const items = useMemo(() => (me ? buildMenu(me) : []), [me]);
@@ -30,7 +29,8 @@ export function AppShell() {
       void popup.error(errorText(error, t('auth:networkError')));
       return;
     }
-    navigate('/login', { replace: true });
+    // Out of this app: the landing page belongs to the storefront.
+    window.location.replace('/');
   }
 
   return (

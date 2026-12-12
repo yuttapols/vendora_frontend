@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderTh } from '../../test/render';
 import { Popups } from '../Popups';
 import { AccountLink } from './AccountLink';
@@ -34,6 +34,8 @@ async function askToLogout(answer: string) {
 }
 
 describe('AccountLink', () => {
+  // Loaded on first use; on a busy machine that alone takes longer than a query waits.
+  beforeAll(() => import('@vendora/ui/popup-host'));
   beforeEach(() => session.logout.mockClear());
 
   it('logout_cancelled_staysLoggedIn', async () => {

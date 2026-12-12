@@ -81,7 +81,7 @@ describe('auth store', () => {
     await store.getState().bootstrap();
     await store.getState().logout();
     expect(api.logout).toHaveBeenCalledTimes(1);
-    expect(store.getState()).toMatchObject({ status: 'anonymous', accessToken: null, me: null });
+    expect(store.getState()).toMatchObject({ status: 'booting', accessToken: null, me: null });
   });
 
   it('logout_serverNotReached_failsAndKeepsSession', async () => {
@@ -97,7 +97,7 @@ describe('auth store', () => {
     const store = createAuthStore(fakeApi({ logout: vi.fn(async () => Promise.reject(gone)) }));
     await store.getState().bootstrap();
     await store.getState().logout();
-    expect(store.getState()).toMatchObject({ status: 'anonymous', accessToken: null, me: null });
+    expect(store.getState()).toMatchObject({ status: 'booting', accessToken: null, me: null });
   });
 
   it('adoptSession_meFails_neverMixesOldUserWithNewToken', async () => {
