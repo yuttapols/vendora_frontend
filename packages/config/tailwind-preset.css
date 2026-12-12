@@ -1,14 +1,67 @@
-/* Shared Tailwind v4 tokens. Colors come from CSS variables set by the theme engine (packages/ui). */
+/*
+ * Shared Tailwind v4 tokens (doc 04). Shop colours come from CSS variables written by buildPalette/toCssVars
+ * (packages/ui); components use --primary / --on-primary only. Brand navy stays fixed.
+ */
+:root {
+  --primary: #2563eb;
+  --on-primary: #ffffff;
+  --accent: #14b8a6;
+  --ring: #60a5fa;
+  --background: #f8fafc;
+  --surface: #ffffff;
+  --foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --border: #e2e8f0;
+}
+
+/* Back office only: storefront is light mode in the MVP (doc 04 §2.4). */
+.dark {
+  --background: #0b1220;
+  --surface: #111a2e;
+  --foreground: #e2e8f0;
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+  --border: #243049;
+}
+
+@theme inline {
+  --color-primary: var(--primary);
+  --color-primary-50: var(--primary-50);
+  --color-primary-100: var(--primary-100);
+  --color-primary-200: var(--primary-200);
+  --color-primary-300: var(--primary-300);
+  --color-primary-400: var(--primary-400);
+  --color-primary-500: var(--primary-500);
+  --color-primary-600: var(--primary-600);
+  --color-primary-700: var(--primary-700);
+  --color-primary-800: var(--primary-800);
+  --color-primary-900: var(--primary-900);
+  --color-primary-950: var(--primary-950);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-ring: var(--ring);
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+}
+
 @theme {
+  --color-brand-navy: #0b1e3f;
+  --color-brand-blue: #2563eb;
+  --color-brand-teal: #14b8a6;
+  --color-brand-orange: #f59e0b;
+  --color-brand-gray: #64748b;
+  --color-success: #16a34a;
+  --color-warning: #f59e0b;
+  --color-danger: #dc2626;
+  --color-info: #0284c7;
+  --font-sans: 'Plus Jakarta Sans', 'Noto Sans Thai', system-ui, sans-serif;
+  --font-print: 'Sarabun', sans-serif;
   --breakpoint-md: 48rem;
   --breakpoint-lg: 64rem;
-  --font-sans: 'Noto Sans Thai Looped', system-ui, sans-serif;
-  --font-print: 'Sarabun', sans-serif;
-  --color-primary: var(--vd-primary);
-  --color-primary-foreground: var(--vd-on-primary);
-  --color-background: var(--vd-bg);
-  --color-foreground: var(--vd-fg);
-  --color-muted: var(--vd-muted);
-  --color-border: var(--vd-border);
   --radius-card: 0.75rem;
 }
