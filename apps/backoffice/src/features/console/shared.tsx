@@ -1,4 +1,4 @@
-import { Badge, Card } from '@vendora/ui';
+import { Card, StatusPill } from '@vendora/ui';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -11,23 +11,26 @@ const USER_TONE = { ACTIVE: 'success', INVITED: 'warning', DISABLED: 'neutral' }
 export function CompanyStatusBadge({ status }: { status?: string }) {
   const { t } = useTranslation('console');
   const key = (status ?? 'ACTIVE') as keyof typeof COMPANY_TONE;
-  return <Badge tone={COMPANY_TONE[key] ?? 'neutral'}>{t(`status.${key}`)}</Badge>;
+  return <StatusPill tone={COMPANY_TONE[key] ?? 'neutral'}>{t(`status.${key}`)}</StatusPill>;
 }
 
 export function UserStatusBadge({ status }: { status?: string }) {
   const { t } = useTranslation('console');
   const key = (status ?? 'ACTIVE') as keyof typeof USER_TONE;
-  return <Badge tone={USER_TONE[key] ?? 'neutral'}>{t(`users.userStatus.${key}`)}</Badge>;
+  return <StatusPill tone={USER_TONE[key] ?? 'neutral'}>{t(`users.userStatus.${key}`)}</StatusPill>;
 }
 
 export function Stat({ label, value, note }: { label: string; value: ReactNode; note?: ReactNode }) {
   return (
-    <Card className="flex flex-col gap-1 p-4">
-      <span className="text-sm text-muted-foreground">{label}</span>
-      <strong className="text-2xl font-extrabold tabular-nums">{value}</strong>
+    <Card className="gap-1">
+      <span className="text-sm font-medium text-muted-foreground">{label}</span>
+      <strong className="font-display text-2xl font-extrabold tracking-tight text-foreground tabular-nums">
+        {value}
+      </strong>
       {note ? <span className="text-xs text-muted-foreground">{note}</span> : null}
     </Card>
   );
 }
 
-export const selectClass = 'min-h-11 rounded-lg border border-border bg-surface px-3 text-sm';
+export const selectClass =
+  'min-h-control rounded-control border border-field bg-surface px-3 text-sm text-foreground';

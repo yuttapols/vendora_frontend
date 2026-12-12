@@ -6,7 +6,10 @@ export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 export const DialogTitle = ({ className, ...props }: ComponentProps<typeof DialogPrimitive.Title>) => (
-  <DialogPrimitive.Title className={cn('text-lg font-semibold text-foreground', className)} {...props} />
+  <DialogPrimitive.Title
+    className={cn('font-display text-lg font-bold text-foreground', className)}
+    {...props}
+  />
 );
 export const DialogDescription = ({
   className,

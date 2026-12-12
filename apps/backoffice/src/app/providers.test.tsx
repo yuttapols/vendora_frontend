@@ -46,4 +46,17 @@ describe('Providers', () => {
     expect(screen.getByTestId('data').textContent).toBe('mine');
     expect(load).toHaveBeenCalledTimes(1);
   });
+
+  // The brief fixes one look for every back office; the shop colour is for the shop page.
+  it('shopTheme_doesNotRecolourTheBackOffice', () => {
+    const me = userWithId(1);
+    render(<Providers>{null}</Providers>);
+    act(() =>
+      authStore.setState({
+        status: 'authenticated',
+        me: { ...me, company: { ...me.company, theme: { preset: 'sunset' } } },
+      }),
+    );
+    expect(document.documentElement.style.getPropertyValue('--primary')).toBe('');
+  });
 });

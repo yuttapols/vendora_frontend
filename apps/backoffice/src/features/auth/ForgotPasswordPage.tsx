@@ -47,7 +47,7 @@ export function ForgotPasswordPage() {
     return (
       <AuthLayout title={t('forgot.title')}>
         <div className="flex flex-col items-center gap-4 text-center">
-          <span className="grid size-12 place-items-center rounded-full bg-success/15 text-success">
+          <span className="grid size-12 place-items-center rounded-full bg-success-soft text-success">
             <MailCheck aria-hidden className="size-6" />
           </span>
           <p data-testid="forgot-confirmation" role="status" className="text-sm text-foreground">

@@ -18,5 +18,18 @@
     "users": "Users",
     "audit": "Audit log",
     "system": "System"
+  },
+  "group": {
+    "overview": "Overview",
+    "sales": "Sales",
+    "shop": "Shop",
+    "platform": "Platform",
+    "system": "System"
+  },
+  "settingsPages": {
+    "profile": "Shop profile",
+    "hours": "Opening hours",
+    "payment": "Payment methods",
+    "theme": "Theme"
   }
 }

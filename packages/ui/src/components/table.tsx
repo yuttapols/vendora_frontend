@@ -10,17 +10,40 @@ export function Table({ className, ...props }: ComponentProps<'table'>) {
   );
 }
 
-export const TableHeader = (props: ComponentProps<'thead'>) => <thead {...props} />;
-export const TableBody = (props: ComponentProps<'tbody'>) => <tbody {...props} />;
+export function TableHeader({ className, ...props }: ComponentProps<'thead'>) {
+  return <thead className={cn('bg-subtle', className)} {...props} />;
+}
+
+export function TableBody({ className, ...props }: ComponentProps<'tbody'>) {
+  return (
+    <tbody
+      className={cn('[&_tr]:transition-colors [&_tr:hover]:bg-subtle [&_tr:last-child]:border-0', className)}
+      {...props}
+    />
+  );
+}
 
 export function TableRow({ className, ...props }: ComponentProps<'tr'>) {
   return <tr className={cn('border-b border-border', className)} {...props} />;
 }
 
 export function TableHead({ className, ...props }: ComponentProps<'th'>) {
-  return <th className={cn('px-3 py-2 text-left font-medium text-muted-foreground', className)} {...props} />;
+  return (
+    <th
+      className={cn(
+        'h-11 px-3 text-left text-xs font-semibold tracking-wide whitespace-nowrap text-muted-foreground uppercase first:pl-5 last:pr-5 md:first:pl-6 md:last:pr-6',
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 export function TableCell({ className, ...props }: ComponentProps<'td'>) {
-  return <td className={cn('px-3 py-2 text-foreground', className)} {...props} />;
+  return (
+    <td
+      className={cn('px-3 py-3 text-body first:pl-5 last:pr-5 md:first:pl-6 md:last:pr-6', className)}
+      {...props}
+    />
+  );
 }

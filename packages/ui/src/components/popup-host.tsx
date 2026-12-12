@@ -50,7 +50,7 @@ export function PopupHost({ labels, container }: { labels: PopupLabels; containe
               </span>
             ) : null}
             <div className="min-w-0 flex-1 break-words">
-              <AlertDialog.Title className="text-lg font-semibold">{title}</AlertDialog.Title>
+              <AlertDialog.Title className="font-display text-lg font-bold">{title}</AlertDialog.Title>
               {body ? (
                 <AlertDialog.Description className="mt-1 text-sm text-muted-foreground">
                   {body}

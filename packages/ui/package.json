@@ -8,6 +8,7 @@
   ],
   "exports": {
     ".": "./src/index.ts",
+    "./cards": "./src/cards/index.ts",
     "./theme": "./src/theme/index.ts",
     "./button": "./src/components/button.tsx",
     "./form-field": "./src/components/form-field.tsx",
@@ -22,6 +23,8 @@
     "test": "vitest run --passWithNoTests"
   },
   "devDependencies": {
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/jetbrains-mono": "^5.3.1",
     "@fontsource/noto-sans-thai": "^5.3.1",
     "@fontsource/plus-jakarta-sans": "^5.3.1",
     "@fontsource/sarabun": "^5.3.1",
@@ -43,7 +46,9 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "culori": "^4.0.2",
+    "lucide-react": "^1.91.0",
     "radix-ui": "^1.8.4",
+    "recharts": "^3.11.3",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3"
   },

@@ -40,7 +40,7 @@ export function PublishStep({
         })}
       </ul>
       {!status.paymentDone ? (
-        <p className="rounded-lg bg-warning/10 p-3 text-sm">{t('publish.needPayment')}</p>
+        <p className="rounded-control bg-warning-soft p-3 text-sm">{t('publish.needPayment')}</p>
       ) : null}
       <div className="flex flex-wrap justify-end gap-2">
         {actions}

@@ -49,7 +49,6 @@
     "scopeNote": "The console manages shops (create, suspend, reset the owner's password) but cannot act on a shop's behalf. Every action is written to the audit log."
   },
   "detail": {
-    "back": "All shops",
     "sales30d": "Sales, 30 days",
     "staffCount": "Staff",
     "invitedCount": "{{count}} invited",

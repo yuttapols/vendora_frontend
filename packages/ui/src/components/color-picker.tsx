@@ -46,7 +46,7 @@ export function ColorPicker({ label, value, onChange, notice, className }: Color
           value={text}
           onChange={(e) => emit(e.target.value.trim())}
           aria-invalid={HEX.test(text) ? undefined : true}
-          className="min-h-11 w-32 rounded-lg border border-border bg-surface px-3 font-mono text-base uppercase text-foreground aria-invalid:border-danger"
+          className="min-h-11 w-32 rounded-lg border border-field bg-surface px-3 font-mono text-base uppercase text-foreground aria-invalid:border-danger"
         />
       </div>
       {notice ? <p className="text-xs text-warning">{notice}</p> : null}

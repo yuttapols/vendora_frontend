@@ -134,7 +134,7 @@ export function ProfileForm({
       {slugChanged && initial.slug ? (
         <p
           role="note"
-          className="flex items-start gap-2 rounded-lg bg-warning/10 p-3 text-sm text-foreground"
+          className="flex items-start gap-2 rounded-control bg-warning-soft p-3 text-sm text-foreground"
         >
           <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" />
           {t('profile.slugWarning')}
@@ -159,7 +159,7 @@ export function ProfileForm({
           <FormField label={t('profile.defaultLocale')} hint={t('profile.defaultLocaleHint')}>
             <select
               {...register('defaultLocale')}
-              className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 text-base text-foreground"
+              className="min-h-11 w-full rounded-control border border-field bg-surface px-3 text-base text-foreground"
             >
               <option value="th">{t('language.th')}</option>
               <option value="en">{t('language.en')}</option>

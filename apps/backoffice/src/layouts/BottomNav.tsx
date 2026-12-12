@@ -11,7 +11,7 @@ export function BottomNav({ items, onMore }: { items: MenuItem[]; onMore: () => 
   const cell = 'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium';
   return (
     <nav
-      aria-label={t('menu.title')}
+      aria-label={t('menu.quick')}
       className="fixed inset-x-0 bottom-0 z-30 flex border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       {bottomNavItems(items).map((item) =>

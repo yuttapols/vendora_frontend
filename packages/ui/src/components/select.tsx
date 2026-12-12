@@ -13,7 +13,7 @@ export function SelectTrigger({
   return (
     <SelectPrimitive.Trigger
       className={cn(
-        'flex min-h-11 w-full items-center justify-between rounded-lg border border-border bg-surface px-3 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-danger',
+        'flex min-h-control w-full items-center justify-between rounded-control border border-field bg-surface px-3 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-danger',
         className,
       )}
       {...props}
@@ -39,7 +39,7 @@ export function SelectContent({
         position="popper"
         sideOffset={4}
         className={cn(
-          'z-50 min-w-(--radix-select-trigger-width) rounded-lg border border-border bg-surface p-1 shadow-lg',
+          'z-50 min-w-(--radix-select-trigger-width) rounded-control border border-border bg-surface p-1 shadow-lg',
           className,
         )}
         {...props}
@@ -54,7 +54,7 @@ export function SelectItem({ className, children, ...props }: ComponentProps<typ
   return (
     <SelectPrimitive.Item
       className={cn(
-        'flex min-h-11 cursor-pointer items-center rounded-md px-3 text-sm text-foreground outline-none data-highlighted:bg-muted data-[state=checked]:font-semibold',
+        'flex min-h-control cursor-pointer items-center rounded-md px-3 text-sm text-foreground outline-none data-highlighted:bg-muted data-[state=checked]:font-semibold',
         className,
       )}
       {...props}

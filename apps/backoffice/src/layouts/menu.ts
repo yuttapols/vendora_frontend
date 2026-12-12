@@ -1,11 +1,16 @@
 import { hasCapability, roleOf, type Capability, type Role } from '../lib/capabilities';
 import type { MeResponse } from '../lib/auth-store';
 
+export type MenuGroupKey = 'overview' | 'sales' | 'shop' | 'platform' | 'system' | 'foundation' | 'cards';
+
 export interface MenuItem {
   key: string;
+  group: MenuGroupKey;
   labelKey: string;
   to?: string;
   icon: string;
+  /** Number beside the label, e.g. payments waiting. */
+  badge?: number;
   /** Planned for a later iteration: shown so the shop sees the real layout, with a "coming soon" badge. */
   disabled?: boolean;
   children?: MenuItem[];
@@ -20,17 +25,61 @@ const STAFF: Role[] = ['ADMIN_COMPANY', 'EMPLOYEE'];
 const ADMIN: Role[] = ['ADMIN_COMPANY'];
 const SUPER: Role[] = ['SUPER_ADMIN'];
 
+const sub = (key: string, labelKey: string, to: string): MenuItem => ({
+  key,
+  labelKey,
+  to,
+  group: 'shop',
+  icon: 'settings',
+});
+
 // Order follows doc 04 §3 / §3.1. `to` is set only for screens that exist in Iteration 1.
 const MENU: MenuDef[] = [
-  { key: 'consoleDashboard', labelKey: 'console.dashboard', to: '/console', icon: 'dashboard', roles: SUPER },
-  { key: 'consoleShops', labelKey: 'console.shops', to: '/console/shops', icon: 'store', roles: SUPER },
-  { key: 'consoleUsers', labelKey: 'console.users', to: '/console/users', icon: 'users', roles: SUPER },
-  { key: 'consoleAudit', labelKey: 'console.audit', to: '/console/audit', icon: 'audit', roles: SUPER },
-  { key: 'consoleSystem', labelKey: 'console.system', to: '/console/system', icon: 'system', roles: SUPER },
+  {
+    key: 'consoleDashboard',
+    group: 'overview',
+    labelKey: 'console.dashboard',
+    to: '/console',
+    icon: 'dashboard',
+    roles: SUPER,
+  },
+  {
+    key: 'consoleShops',
+    group: 'platform',
+    labelKey: 'console.shops',
+    to: '/console/shops',
+    icon: 'store',
+    roles: SUPER,
+  },
+  {
+    key: 'consoleUsers',
+    group: 'platform',
+    labelKey: 'console.users',
+    to: '/console/users',
+    icon: 'users',
+    roles: SUPER,
+  },
+  {
+    key: 'consoleAudit',
+    group: 'system',
+    labelKey: 'console.audit',
+    to: '/console/audit',
+    icon: 'audit',
+    roles: SUPER,
+  },
+  {
+    key: 'consoleSystem',
+    group: 'system',
+    labelKey: 'console.system',
+    to: '/console/system',
+    icon: 'system',
+    roles: SUPER,
+  },
 
-  { key: 'dashboard', labelKey: 'dashboard', to: '/', icon: 'dashboard', roles: STAFF },
+  { key: 'dashboard', group: 'overview', labelKey: 'dashboard', to: '/', icon: 'dashboard', roles: STAFF },
   {
     key: 'queueBoard',
+    group: 'sales',
     labelKey: 'queueBoard',
     icon: 'queue',
     roles: STAFF,
@@ -39,6 +88,7 @@ const MENU: MenuDef[] = [
   },
   {
     key: 'tableBoard',
+    group: 'sales',
     labelKey: 'tableBoard',
     icon: 'tables',
     roles: STAFF,
@@ -47,20 +97,49 @@ const MENU: MenuDef[] = [
   },
   {
     key: 'tables',
+    group: 'shop',
     labelKey: 'tables',
     icon: 'qr',
     roles: ADMIN,
     capability: 'TABLE_ORDERING',
     disabled: true,
   },
-  { key: 'orders', labelKey: 'orders', icon: 'orders', roles: STAFF, disabled: true },
-  { key: 'payments', labelKey: 'payments', icon: 'payments', roles: STAFF, disabled: true },
-  { key: 'catalog', labelKey: 'catalog', icon: 'catalog', roles: ADMIN, disabled: true },
-  { key: 'stock', labelKey: 'stock', icon: 'stock', roles: ADMIN, capability: 'STOCK', disabled: true },
-  { key: 'reports', labelKey: 'reports', icon: 'reports', roles: ADMIN, disabled: true },
-  { key: 'customers', labelKey: 'customers', icon: 'customers', roles: ADMIN, disabled: true },
-  { key: 'staff', labelKey: 'staff', to: '/staff', icon: 'staff', roles: ADMIN },
-  { key: 'settings', labelKey: 'settings', to: '/settings', icon: 'settings', roles: ADMIN },
+  { key: 'orders', group: 'sales', labelKey: 'orders', icon: 'orders', roles: STAFF, disabled: true },
+  { key: 'payments', group: 'sales', labelKey: 'payments', icon: 'payments', roles: STAFF, disabled: true },
+  { key: 'catalog', group: 'shop', labelKey: 'catalog', icon: 'catalog', roles: ADMIN, disabled: true },
+  {
+    key: 'stock',
+    group: 'shop',
+    labelKey: 'stock',
+    icon: 'stock',
+    roles: ADMIN,
+    capability: 'STOCK',
+    disabled: true,
+  },
+  { key: 'reports', group: 'overview', labelKey: 'reports', icon: 'reports', roles: ADMIN, disabled: true },
+  {
+    key: 'customers',
+    group: 'sales',
+    labelKey: 'customers',
+    icon: 'customers',
+    roles: ADMIN,
+    disabled: true,
+  },
+  { key: 'staff', group: 'shop', labelKey: 'staff', to: '/staff', icon: 'staff', roles: ADMIN },
+  {
+    key: 'settings',
+    group: 'shop',
+    labelKey: 'settings',
+    to: '/settings',
+    icon: 'settings',
+    roles: ADMIN,
+    children: [
+      sub('settingsProfile', 'settingsPages.profile', '/settings/profile'),
+      sub('settingsHours', 'settingsPages.hours', '/settings/hours'),
+      sub('settingsPayment', 'settingsPages.payment', '/settings/payment'),
+      sub('settingsTheme', 'settingsPages.theme', '/settings/theme'),
+    ],
+  },
 ];
 
 export function buildMenu(me: MeResponse): MenuItem[] {
@@ -68,6 +147,32 @@ export function buildMenu(me: MeResponse): MenuItem[] {
   if (!role) return [];
   return MENU.filter((d) => d.roles.includes(role) && (!d.capability || hasCapability(me, d.capability))).map(
     ({ roles: _roles, capability: _capability, ...item }) => item,
+  );
+}
+
+export interface MenuGroup {
+  key: MenuGroupKey;
+  items: MenuItem[];
+}
+
+/** Sidebar sections in the order their first item appears; a group with no items is left out. */
+export function groupMenu(items: MenuItem[]): MenuGroup[] {
+  const groups = new Map<MenuGroupKey, MenuItem[]>();
+  for (const item of items) groups.set(item.group, [...(groups.get(item.group) ?? []), item]);
+  return [...groups].map(([key, list]) => ({ key, items: list }));
+}
+
+const covers = (to: string | undefined, pathname: string) =>
+  !!to && (to === pathname || (to !== '/' && pathname.startsWith(`${to}/`)));
+
+/** The menu path of a page, e.g. settings → payment; the most exact route wins. */
+export function trailOf(items: MenuItem[], pathname: string): MenuItem[] {
+  const trails = items.flatMap((item) => [[item], ...(item.children ?? []).map((child) => [item, child])]);
+  const exactness = (trail: MenuItem[]) => trail.at(-1)?.to?.length ?? 0;
+  return (
+    trails
+      .filter((trail) => covers(trail.at(-1)?.to, pathname))
+      .sort((a, b) => exactness(b) - exactness(a))[0] ?? []
   );
 }
 

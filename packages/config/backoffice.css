@@ -1,0 +1,160 @@
+/*
+ * Back office design tokens (VENDORA_BACKOFFICE_UI_BRIEF.md). Import after tailwind-preset.css.
+ * Components use these names only: no colour, radius or font is written anywhere else.
+ * Text colours are a little darker than the brief's samples where those missed WCAG AA;
+ * the brief's own tones are kept as *-mark for dots and bars.
+ */
+:root {
+  /* Surfaces */
+  --background: #f2f3f7;
+  --surface: #ffffff;
+  --subtle: #f7f8fd;
+  --muted: #eff0f6;
+  --border: #eceef3;
+  --field: #dcdfe9;
+
+  /* Text */
+  --foreground: #0f1222;
+  --body: #3a3f55;
+  --muted-foreground: #63687d;
+
+  /* Brand */
+  --primary: #5b4df8;
+  --primary-hover: #4a3ce2;
+  --on-primary: #ffffff;
+  --primary-soft: #efecfd;
+  --primary-text: #4a3ce2;
+  --primary-text-dark: #a9a1ff;
+  --ring: #5b4df8;
+  --lime: #c4f14e;
+  --lime-hover: #b5e338;
+  --on-lime: #0f1222;
+
+  /* Highlight banner */
+  --banner-from: #12142a;
+  --banner-to: #4c37c0;
+  --banner-text: #d6d8e4;
+
+  /* Sidebar (dark in both schemes) */
+  --sidebar: #0c0f1e;
+  --sidebar-active: #131931;
+  --sidebar-line: #1e2338;
+  --sidebar-text: #c9ccd8;
+  --sidebar-muted: #868ca3;
+
+  /* Status: text, pale background, and the mark (dot, bar) */
+  --success: #14734d;
+  --success-soft: #e6f6ef;
+  --success-mark: #1f9d6b;
+  --warning: #8a540a;
+  --warning-soft: #fbf3e0;
+  --warning-mark: #e0952b;
+  --info: #1f6296;
+  --info-soft: #eaf3f8;
+  --info-mark: #2b7bb9;
+  --danger: #b92d40;
+  --danger-soft: #fdecee;
+  --danger-mark: #d23b4e;
+  --danger-fill: #d23b4e;
+  --teal: #0b6b6b;
+  --teal-soft: #e0f5f5;
+  --pink: #a82463;
+  --pink-soft: #fceaf2;
+
+  /* Charts: fixed order, checked for colour blindness in both schemes */
+  --chart-1: #5b4df8;
+  --chart-2: #1d8fe0;
+  --chart-3: #e0468f;
+  --chart-4: #d98a0b;
+  --chart-5: #0fa3a3;
+  --chart-bar: #c9c2fc;
+}
+
+.dark {
+  --background: #0b0e1a;
+  --surface: #121629;
+  --subtle: #191e36;
+  --muted: #1c2139;
+  --border: #1e2338;
+  --field: #2c3352;
+
+  --foreground: #f3f4fa;
+  --body: #c9ccd8;
+  --muted-foreground: #9ca1b8;
+
+  --primary-soft: #242250;
+  --ring: #a9a1ff;
+  --sidebar: #080a14;
+
+  --success: #5fd3a4;
+  --success-soft: #12302b;
+  --warning: #edb45a;
+  --warning-soft: #33291b;
+  --info: #7dbdeb;
+  --info-soft: #152c43;
+  --danger: #f58a98;
+  --danger-soft: #391e2e;
+  --teal: #5ecfcf;
+  --teal-soft: #11302f;
+  --pink: #f291bb;
+  --pink-soft: #3a1c33;
+
+  --chart-bar: #4a4391;
+}
+
+/* 40px controls for a mouse; 44px on tablets, phones and any touch screen. */
+@media (min-width: 80rem) and (pointer: fine) {
+  :root {
+    --control-h: 2.5rem;
+  }
+}
+
+@theme inline {
+  --color-subtle: var(--subtle);
+  --color-body: var(--body);
+  --color-primary-soft: var(--primary-soft);
+  --color-lime: var(--lime);
+  --color-lime-hover: var(--lime-hover);
+  --color-on-lime: var(--on-lime);
+  --color-banner-from: var(--banner-from);
+  --color-banner-to: var(--banner-to);
+  --color-banner-text: var(--banner-text);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-line: var(--sidebar-line);
+  --color-sidebar-text: var(--sidebar-text);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-mark: var(--success-mark);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-mark: var(--warning-mark);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-mark: var(--info-mark);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-mark: var(--danger-mark);
+  --color-danger-fill: var(--danger-fill);
+  --color-teal: var(--teal);
+  --color-teal-soft: var(--teal-soft);
+  --color-pink: var(--pink);
+  --color-pink-soft: var(--pink-soft);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-bar: var(--chart-bar);
+}
+
+@theme {
+  --font-sans: 'Inter', 'Noto Sans Thai', system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Noto Sans Thai', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Noto Sans Thai', ui-monospace, monospace;
+  --radius-card: 1rem;
+  --radius-control: 0.625rem;
+  --radius-pill: 62.4375rem;
+  --shadow-card: 0 1px 2px rgb(16 18 34 / 4%);
+}

@@ -7,7 +7,7 @@ import { Popups } from '../app/Popups';
 import { authStore } from '../lib/auth-store';
 import { meFixture } from '../test/fixtures';
 import { LocationProbe } from '../test/render';
-import { TopBar } from './TopBar';
+import { AppShell } from './AppShell';
 
 const originalLogout = authStore.getState().logout;
 
@@ -15,7 +15,7 @@ function renderBar() {
   return render(
     <MemoryRouter initialEntries={['/']}>
       <Routes>
-        <Route path="/" element={<TopBar title="หน้าหลัก" onOpenMenu={() => {}} />} />
+        <Route path="/" element={<AppShell />} />
         <Route path="*" element={<LocationProbe />} />
       </Routes>
       <Popups />
@@ -23,11 +23,14 @@ function renderBar() {
   );
 }
 
-const clickLogout = () => userEvent.click(screen.getByRole('button', { name: 'ออกจากระบบ' }));
+const clickLogout = async () => {
+  await userEvent.click(screen.getByRole('button', { name: 'บัญชีของฉัน' }));
+  await userEvent.click(await screen.findByRole('menuitem', { name: 'ออกจากระบบ' }));
+};
 const answer = async (name: string) =>
   userEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name }));
 
-describe('TopBar', () => {
+describe('log out', () => {
   beforeEach(() =>
     authStore.setState({ status: 'authenticated', accessToken: 't', me: meFixture('ADMIN_COMPANY') }),
   );

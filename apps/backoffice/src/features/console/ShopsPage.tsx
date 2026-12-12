@@ -6,6 +6,7 @@ import { Plus, Search } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
+import { PageHeader } from '../../layouts/PageHeader';
 import { currentLocale } from '../../lib/i18n';
 import { errorText } from '../../lib/messages';
 import { Loading } from '../settings/SettingsLayout';
@@ -51,18 +52,20 @@ export function ShopsPage() {
   const page = query.page;
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground">{t('shops.total', { count: total })}</p>
-        <Button onClick={() => setCreating(true)}>
-          <Plus aria-hidden className="size-4" />
-          {t('shops.create')}
-        </Button>
-      </div>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        subtitle={t('shops.total', { count: total })}
+        actions={
+          <Button onClick={() => setCreating(true)}>
+            <Plus aria-hidden className="size-4" />
+            {t('shops.create')}
+          </Button>
+        }
+      />
 
       <div className="flex flex-wrap gap-2">
         <form role="search" onSubmit={onSearch} className="flex min-w-60 flex-1 gap-2">
-          <label className="flex min-h-11 flex-1 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-muted-foreground">
+          <label className="flex min-h-control flex-1 items-center gap-2 rounded-control border border-field bg-surface px-3 text-muted-foreground">
             <Search aria-hidden className="size-4 shrink-0" />
             <input
               type="search"
@@ -112,7 +115,7 @@ export function ShopsPage() {
       ) : !data ? (
         <Loading />
       ) : (
-        <Card className="overflow-hidden p-0">
+        <Card className="h-auto overflow-hidden p-0 md:p-0">
           <Table aria-label={t('shops.listLabel')} className="min-w-[720px]">
             <TableHeader>
               <TableRow>

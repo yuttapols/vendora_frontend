@@ -7,7 +7,8 @@
     "./eslint": "./eslint.config.js",
     "./prettier": "./prettier.config.js",
     "./tsconfig.base.json": "./tsconfig.base.json",
-    "./tailwind-preset.css": "./tailwind-preset.css"
+    "./tailwind-preset.css": "./tailwind-preset.css",
+    "./backoffice.css": "./backoffice.css"
   },
   "scripts": {
     "test": "vitest run",

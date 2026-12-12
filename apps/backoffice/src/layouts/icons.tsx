@@ -6,9 +6,12 @@ import {
   LayoutGrid,
   ListOrdered,
   Package,
+  Palette,
   QrCode,
   Receipt,
   ScrollText,
+  SlidersHorizontal,
+  SquareDashed,
   Server,
   Settings,
   Store,
@@ -35,6 +38,9 @@ const ICONS: Record<string, LucideIcon> = {
   customers: HeartHandshake,
   staff: UserCog,
   settings: Settings,
+  palette: Palette,
+  controls: SlidersHorizontal,
+  states: SquareDashed,
 };
 
 export function MenuIcon({ name, className }: { name: string; className?: string }) {

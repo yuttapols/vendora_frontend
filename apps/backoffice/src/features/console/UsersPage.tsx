@@ -26,6 +26,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import type { z } from 'zod';
+import { PageHeader } from '../../layouts/PageHeader';
 import { useAuth } from '../../lib/auth-store';
 import { currentLocale } from '../../lib/i18n';
 import { errorText, fieldText, msg, useMsg } from '../../lib/messages';
@@ -61,11 +62,15 @@ export function UsersPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-4">
-      <Button className="self-end" onClick={() => setInviting(true)}>
-        <UserPlus aria-hidden className="size-4" />
-        {t('users.invite')}
-      </Button>
+    <>
+      <PageHeader
+        actions={
+          <Button onClick={() => setInviting(true)}>
+            <UserPlus aria-hidden className="size-4" />
+            {t('users.invite')}
+          </Button>
+        }
+      />
       {error ? (
         <p role="alert" className="text-sm text-danger">
           {errorText(error, t('failed'))}
@@ -73,7 +78,7 @@ export function UsersPage() {
       ) : !data ? (
         <Loading />
       ) : (
-        <Card className="overflow-hidden p-0">
+        <Card className="h-auto overflow-hidden p-0 md:p-0">
           <Table aria-label={t('users.listLabel')} className="min-w-[640px]">
             <TableHeader>
               <TableRow>
@@ -129,7 +134,7 @@ export function UsersPage() {
       )}
 
       <InviteAdminDialog open={inviting} onOpenChange={setInviting} onInvited={() => void reload()} />
-    </div>
+    </>
   );
 }
 

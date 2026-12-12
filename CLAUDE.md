@@ -21,6 +21,13 @@ Frontend ของ Vendora (pnpm workspace + Turborepo). สเปกอยู�
 - Commit: `type(scope): VDR-{nnn} subject` และรัน `scripts/ci-local.sh` ให้ผ่านก่อน commit ทุกครั้ง
 - เครื่องนี้ไม่มี pnpm ติดตั้งทั้งเครื่อง ให้เรียกผ่าน `npx --yes pnpm@10.34.10`
 
+## ใครทำอะไร
+
+- **Senior Frontend** เขียนโค้ดแบบ test-first และแก้ตามที่ Leader ส่งกลับ ห้ามตรวจงานตัวเองแทน Leader
+- **Frontend Leader** ออกแบบ ตอบคำถามคนที่ติด และ review diff ชุดสุดท้ายก่อน commit ทุกครั้ง ไม่เขียนโค้ดเอง รายงานเป็น important หรือ minor พร้อม `ไฟล์:บรรทัด` และสิ่งที่ทำให้พัง ต้องเหลือ important = 0 ถึง commit ได้
+- ไม่มีตำแหน่ง Reviewer แยก ผู้ใช้คือคนรับงานขั้นสุดท้าย
+- Push, merge เข้า `main` และขึ้น release ต้องให้ผู้ใช้สั่งก่อน แม้ Leader จะผ่านแล้ว
+
 ## Popup
 
 - แจ้งเตือน ข้อผิดพลาด และถามยืนยัน ใช้ `popup` จาก `@vendora/ui` (หน้าร้านใช้ `@vendora/ui/popup`) เท่านั้น ห้ามสร้าง dialog เองหรือใช้ `alert()`/`confirm()`

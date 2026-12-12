@@ -5,6 +5,7 @@ import { Check } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Brand } from '../../app/Brand';
 import { errorText, msg } from '../../lib/messages';
 import { settingsKeys } from '../settings/queries';
 import { Pending } from '../settings/SettingsLayout';
@@ -85,9 +86,11 @@ export function OnboardingWizard() {
   return (
     <div className="min-h-dvh bg-background">
       <header className="flex items-center justify-between gap-2 border-b border-border bg-surface px-4 py-3 md:px-6">
-        <span className="flex items-center gap-2 font-semibold">
-          <span className="grid size-9 place-items-center rounded-xl bg-brand-navy text-white">V</span>
-          {t('title')}
+        <span className="flex min-w-0 items-center gap-3 text-foreground">
+          <Brand nameClassName="max-sm:sr-only" />
+          <span className="truncate border-border text-sm font-medium text-muted-foreground sm:border-l sm:pl-3">
+            {t('title')}
+          </span>
         </span>
         <Link
           to="/"
@@ -110,7 +113,7 @@ export function OnboardingWizard() {
                     onClick={() => go(s)}
                     aria-current={s === step ? 'step' : undefined}
                     className={cn(
-                      'flex min-h-11 w-full items-center gap-2 whitespace-nowrap rounded-full px-3 text-sm lg:rounded-lg',
+                      'flex min-h-11 w-full items-center gap-2 whitespace-nowrap rounded-full px-3 text-sm lg:rounded-control',
                       s === step ? 'bg-primary text-on-primary' : 'bg-surface text-foreground hover:bg-muted',
                     )}
                   >
@@ -130,16 +133,18 @@ export function OnboardingWizard() {
           </ol>
         </nav>
 
-        <Card className="p-4 md:p-6">
+        <Card className="h-auto">
           <p className="text-xs font-medium text-muted-foreground">
             {t('stepOf', { n: index + 1, total: STEPS.length })}
           </p>
-          <h1 className="mt-1 text-xl font-semibold">{t(`steps.${step}`)}</h1>
+          <h1 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-foreground">
+            {t(`steps.${step}`)}
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">{t(`intro.${step}`)}</p>
           {notice ? (
             <p
               role="alert"
-              className="mt-4 rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger"
+              className="mt-4 rounded-control border border-danger/20 bg-danger-soft px-3 py-2 text-sm text-danger"
             >
               {notice}
             </p>

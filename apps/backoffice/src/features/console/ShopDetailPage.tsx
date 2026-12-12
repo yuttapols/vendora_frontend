@@ -16,9 +16,9 @@ import { KeyRound } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
+import { PageHeader } from '../../layouts/PageHeader';
 import { currentLocale } from '../../lib/i18n';
 import { errorText, msg } from '../../lib/messages';
-import { initialOf } from '../../lib/text';
 import { StatusPage } from '../errors/StatusPage';
 import { Loading } from '../settings/SettingsLayout';
 import {
@@ -100,12 +100,21 @@ function ShopDetail({ id }: { id: number }) {
 
   if (error) {
     return (
-      <p role="alert" className="text-sm text-danger">
-        {errorText(error, t('failed'))}
-      </p>
+      <>
+        <PageHeader />
+        <p role="alert" className="text-sm text-danger">
+          {errorText(error, t('failed'))}
+        </p>
+      </>
     );
   }
-  if (!data?.company) return <Loading />;
+  if (!data?.company)
+    return (
+      <>
+        <PageHeader />
+        <Loading />
+      </>
+    );
   const c = data.company;
   const staff = data.staff ?? [];
   const owner = adminsOf(staff)[0];
@@ -124,51 +133,42 @@ function ShopDetail({ id }: { id: number }) {
   const date = (iso?: string) => (iso ? formatDate(iso, locale, PLATFORM_TZ) : t('detail.empty'));
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-4">
-      <nav className="text-sm text-muted-foreground" aria-label={t('detail.back')}>
-        <Link to="/console/shops" className="inline-flex min-h-11 items-center hover:underline">
-          {t('detail.back')}
-        </Link>{' '}
-        / {c.name}
-      </nav>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title={c.name ?? ''}
+        subtitle={[`/s/${c.slug ?? ''}`, c.shopType ? t(`shopType.${c.shopType}`) : '', date(c.createdAt)]
+          .filter(Boolean)
+          .join(' · ')}
+        actions={
+          <>
+            <CompanyStatusBadge status={c.status} />
+            <Button
+              variant="secondary"
+              disabled={!canReset || reset.isPending}
+              onClick={() => void askReset()}
+            >
+              <KeyRound aria-hidden className="size-4" />
+              {t('detail.resetOwner')}
+            </Button>
+            {suspended ? (
+              <Button key="activate" disabled={activate.isPending} onClick={() => activate.mutate()}>
+                {t('detail.activate')}
+              </Button>
+            ) : (
+              <Button
+                key="suspend"
+                variant="secondary"
+                className="text-danger"
+                onClick={() => setSuspending(true)}
+              >
+                {t('detail.suspend')}
+              </Button>
+            )}
+          </>
+        }
+      />
 
-      <header className="flex flex-wrap items-center gap-3">
-        <span
-          aria-hidden
-          className="flex size-14 items-center justify-center rounded-2xl bg-primary text-xl font-extrabold text-on-primary"
-        >
-          {initialOf(c.name ?? '')}
-        </span>
-        <div className="min-w-0 flex-1">
-          <h2 className="m-0 text-2xl font-bold">{c.name}</h2>
-          <p className="text-sm text-muted-foreground">
-            {[`/s/${c.slug ?? ''}`, c.shopType ? t(`shopType.${c.shopType}`) : '', date(c.createdAt)]
-              .filter(Boolean)
-              .join(' · ')}
-          </p>
-        </div>
-        <CompanyStatusBadge status={c.status} />
-        <Button variant="secondary" disabled={!canReset || reset.isPending} onClick={() => void askReset()}>
-          <KeyRound aria-hidden className="size-4" />
-          {t('detail.resetOwner')}
-        </Button>
-        {suspended ? (
-          <Button key="activate" disabled={activate.isPending} onClick={() => activate.mutate()}>
-            {t('detail.activate')}
-          </Button>
-        ) : (
-          <Button
-            key="suspend"
-            variant="secondary"
-            className="text-danger"
-            onClick={() => setSuspending(true)}
-          >
-            {t('detail.suspend')}
-          </Button>
-        )}
-      </header>
-
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-6 sm:grid-cols-3">
         <Stat label={t('detail.sales30d')} value={formatMoney(data.sales30dSatang ?? 0, locale)} />
         <Stat
           label={t('detail.staffCount')}
@@ -181,9 +181,9 @@ function ShopDetail({ id }: { id: number }) {
         />
       </div>
 
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <Card className="flex flex-col gap-3 p-4">
-          <h3 className="text-base font-bold">{t('detail.info')}</h3>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <Card className="h-auto gap-3">
+          <h3 className="font-display text-base font-bold text-foreground">{t('detail.info')}</h3>
           <dl className="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-x-3 gap-y-2 text-sm">
             <Row label={t('detail.owner')}>
               {owner ? `${owner.fullName ?? ''} · ${owner.email ?? ''}` : t('detail.empty')}
@@ -203,8 +203,10 @@ function ShopDetail({ id }: { id: number }) {
         </Card>
 
         <div className="flex min-w-0 flex-col gap-4">
-          <Card className="overflow-hidden p-0">
-            <h3 className="px-4 pt-4 text-base font-bold">{t('detail.staff')}</h3>
+          <Card className="h-auto overflow-hidden p-0 md:p-0">
+            <h3 className="px-5 py-4 md:px-6 font-display text-base font-bold text-foreground">
+              {t('detail.staff')}
+            </h3>
             <Table className="min-w-[480px]">
               <TableHeader>
                 <TableRow>
@@ -227,9 +229,9 @@ function ShopDetail({ id }: { id: number }) {
             </Table>
           </Card>
 
-          <Card className="overflow-hidden p-0">
-            <div className="flex items-center px-4 pt-4">
-              <h3 className="flex-1 text-base font-bold">{t('detail.audit')}</h3>
+          <Card className="h-auto overflow-hidden p-0 md:p-0">
+            <div className="flex items-center px-5 py-4 md:px-6">
+              <h3 className="flex-1 font-display text-base font-bold text-foreground">{t('detail.audit')}</h3>
               <Link
                 to={`/console/audit?companyId=${id}`}
                 className="inline-flex min-h-11 items-center text-sm font-semibold text-primary-readable hover:underline"
@@ -238,7 +240,7 @@ function ShopDetail({ id }: { id: number }) {
               </Link>
             </div>
             {audit.data?.items?.length ? (
-              <ul className="flex flex-col divide-y divide-border px-4 pb-2 text-sm">
+              <ul className="flex flex-col divide-y divide-border px-5 pb-3 md:px-6 text-sm">
                 {audit.data.items.slice(0, 5).map((a) => (
                   <li key={a.id} className="flex flex-wrap gap-x-3 py-2">
                     <span className="text-muted-foreground">
@@ -249,7 +251,7 @@ function ShopDetail({ id }: { id: number }) {
                 ))}
               </ul>
             ) : (
-              <p className="p-4 text-sm text-muted-foreground">{t('detail.noAudit')}</p>
+              <p className="px-5 py-4 text-sm text-muted-foreground md:px-6">{t('detail.noAudit')}</p>
             )}
           </Card>
         </div>

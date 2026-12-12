@@ -87,7 +87,7 @@ export function InviteStaffDialog({
           >
             <select
               {...register('role')}
-              className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 text-base"
+              className="min-h-11 w-full rounded-control border border-field bg-surface px-3 text-base"
             >
               <option value="EMPLOYEE">{t('role.EMPLOYEE')}</option>
               <option value="ADMIN_COMPANY">{t('role.ADMIN_COMPANY')}</option>

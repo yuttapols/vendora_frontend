@@ -1,10 +1,9 @@
-import { cn, toCssVars, type ThemePalette } from '@vendora/ui';
+import { cn, initialOf, toCssVars, type ThemePalette } from '@vendora/ui';
 import { Plus } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { formatMoney } from '@vendora/i18n';
 import { useTranslation } from 'react-i18next';
 import { currentLocale } from '../../../lib/i18n';
-import { initialOf } from '../../../lib/text';
 
 /** Live mock of the shop page, coloured only through the palette's CSS variables. */
 export function StorefrontPreview({

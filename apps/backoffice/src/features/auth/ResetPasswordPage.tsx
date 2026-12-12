@@ -61,7 +61,7 @@ export function ResetPasswordPage() {
         />
       ) : state === 'done' ? (
         <div className="flex flex-col items-center gap-4 text-center">
-          <span className="grid size-12 place-items-center rounded-full bg-success/15 text-success">
+          <span className="grid size-12 place-items-center rounded-full bg-success-soft text-success">
             <CircleCheck aria-hidden className="size-6" />
           </span>
           <p role="status" className="text-sm">

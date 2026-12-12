@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import '@vendora/config/tailwind-preset.css';
+@import '@vendora/config/backoffice.css';
 
 /* Backoffice dark mode follows the `dark` class (OS default + toggle, doc 04 §2.4). */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -8,5 +9,5 @@
 
 html,
 body {
-  @apply bg-background font-sans text-foreground antialiased;
+  @apply bg-background font-sans text-body antialiased;
 }

@@ -3,3 +3,5 @@ pnpm-lock.yaml
 **/.next
 **/coverage
 .superpowers
+packages/api-client/openapi.json
+packages/api-client/src/schema.d.ts

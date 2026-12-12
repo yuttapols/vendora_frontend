@@ -16,6 +16,9 @@
   --muted: #f1f5f9;
   --muted-foreground: #64748b;
   --border: #e2e8f0;
+  --field: #e2e8f0;
+  /* Height of every button and input: 44px for fingers (doc 04 §5). */
+  --control-h: 2.75rem;
 }
 
 /* Back office only: storefront is light mode in the MVP (doc 04 §2.4). */
@@ -51,6 +54,8 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
+  --color-field: var(--field);
+  --spacing-control: var(--control-h);
 }
 
 @theme {
@@ -62,12 +67,15 @@
   --color-success: #16a34a;
   --color-warning: #f59e0b;
   --color-danger: #dc2626;
+  --color-danger-fill: #dc2626;
   --color-info: #0284c7;
   --font-sans: 'Plus Jakarta Sans', 'Noto Sans Thai', system-ui, sans-serif;
+  --font-display: var(--font-sans);
   --font-print: 'Sarabun', sans-serif;
   --breakpoint-md: 48rem;
   --breakpoint-lg: 64rem;
   --radius-card: 0.75rem;
+  --radius-control: 0.5rem;
 }
 
 /*
@@ -92,7 +100,7 @@
     position: absolute;
     inset-inline: 0;
     top: 50%;
-    height: 2.75rem;
+    height: var(--control-h);
     transform: translateY(-50%);
   }
 }

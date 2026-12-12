@@ -75,7 +75,7 @@ export function BusinessHoursEditor({
                     aria-label={t('hours.open')}
                     value={d.open ?? ''}
                     onChange={(e) => update(d.dayOfWeek, { open: e.target.value || null })}
-                    className="min-h-11 rounded-lg border border-border bg-surface px-3 text-base"
+                    className="min-h-11 rounded-control border border-field bg-surface px-3 text-base"
                   />
                   <span aria-hidden className="text-muted-foreground">
                     –
@@ -88,7 +88,7 @@ export function BusinessHoursEditor({
                     aria-invalid={issue ? true : undefined}
                     value={d.close ?? ''}
                     onChange={(e) => update(d.dayOfWeek, { close: e.target.value || null })}
-                    className="min-h-11 rounded-lg border border-border bg-surface px-3 text-base aria-invalid:border-danger"
+                    className="min-h-11 rounded-control border border-field bg-surface px-3 text-base aria-invalid:border-danger"
                   />
                   {isOvernight(d) ? <Badge tone="info">{t('hours.overnight')}</Badge> : null}
                   {issue ? (

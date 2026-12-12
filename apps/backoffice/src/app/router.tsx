@@ -40,7 +40,38 @@ function Home() {
   return role === 'SUPER_ADMIN' ? <Navigate to="/console" replace /> : <DashboardPlaceholder />;
 }
 
+// Every component in one place, with sample data, for reviewing the look. Not part of the real build.
+const uiKit: RouteObject[] = import.meta.env.DEV
+  ? [
+      {
+        path: '/ui-kit',
+        HydrateFallback: Loading,
+        lazy: async () => ({ Component: (await import('../features/ui-kit/UiKit')).UiKit }),
+        children: [
+          {
+            index: true,
+            lazy: async () => ({ Component: (await import('../features/ui-kit/UiKit')).Overview }),
+          },
+          {
+            path: 'foundation',
+            lazy: async () => ({ Component: (await import('../features/ui-kit/UiKit')).Foundation }),
+          },
+          {
+            path: 'controls',
+            lazy: async () => ({ Component: (await import('../features/ui-kit/UiKit')).Controls }),
+          },
+          { path: 'states', element: <Navigate to="/ui-kit/states/loading" replace /> },
+          {
+            path: 'states/:state',
+            lazy: async () => ({ Component: (await import('../features/ui-kit/UiKit')).States }),
+          },
+        ],
+      },
+    ]
+  : [];
+
 export const routes: RouteObject[] = [
+  ...uiKit,
   // Outside AppShell; paths match the links in backend emails (EmailLinks)
   { path: '/login', element: <LoginPage /> },
   { path: '/forgot-password', element: <ForgotPasswordPage /> },

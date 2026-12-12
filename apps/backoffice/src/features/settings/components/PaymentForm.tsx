@@ -128,7 +128,7 @@ export function PaymentForm({
                     setValue('bankName', found ? found[locale] : '', { shouldValidate: false });
                   },
                 })}
-                className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 text-base text-foreground aria-invalid:border-danger"
+                className="min-h-11 w-full rounded-control border border-field bg-surface px-3 text-base text-foreground aria-invalid:border-danger"
               >
                 <option value="">{t('payment.chooseBank')}</option>
                 {THAI_BANKS.map((b) => (
@@ -194,7 +194,7 @@ function MethodCard({
   children?: ReactNode;
 }) {
   return (
-    <Card className="flex flex-col gap-4 p-4">
+    <Card className="h-auto gap-4 p-4 md:p-5">
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="font-medium">{title}</p>

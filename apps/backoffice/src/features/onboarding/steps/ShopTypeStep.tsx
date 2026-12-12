@@ -11,8 +11,8 @@ export function ShopTypeStep({ onNext, actions }: StepProps) {
   const Icon = type === 'DINE_IN_TABLE' ? LayoutGrid : ListOrdered;
   return (
     <div className="flex flex-col gap-4">
-      <Card className="flex items-start gap-4 border-primary p-4">
-        <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary-100 text-primary-700">
+      <Card className="h-auto flex-row items-start gap-4 border-primary">
+        <span className="grid size-12 shrink-0 place-items-center rounded-control bg-primary-soft text-primary-readable">
           <Icon aria-hidden className="size-6" />
         </span>
         <div>

@@ -19,19 +19,14 @@
     "close": "Close menu",
     "collapse": "Collapse sidebar",
     "expand": "Expand sidebar",
-    "title": "Main menu"
+    "title": "Main menu",
+    "quick": "Quick menu"
   },
   "account": {
     "menu": "My account",
     "logout": "Log out",
     "logoutTitle": "Log out?",
     "logoutBody": "Anything you have not saved will be lost."
-  },
-  "shop": {
-    "label": "Shop"
-  },
-  "console": {
-    "label": "System admin"
   },
   "forbidden": {
     "title": "No access",
@@ -53,5 +48,26 @@
     "cancel": "Cancel",
     "error": "That did not work",
     "warning": "Please check"
-  }
+  },
+  "breadcrumb": "Breadcrumb",
+  "search": {
+    "label": "Search menu",
+    "shortcut": "⌘K",
+    "placeholder": "Type a menu name…",
+    "empty": "No menu matches"
+  },
+  "notifications": {
+    "label": "Notifications",
+    "unread": "Notifications, new items",
+    "emptyTitle": "No notifications yet",
+    "emptyBody": "New orders and slips to confirm will appear here"
+  },
+  "role": {
+    "SUPER_ADMIN": "System admin",
+    "ADMIN_COMPANY": "Shop admin",
+    "EMPLOYEE": "Employee"
+  },
+  "online": "Online",
+  "offline": "Offline",
+  "footer": "© {{year}} Vendora"
 }

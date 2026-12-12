@@ -2,22 +2,24 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createColumnHelper, FlexRender, tableFeatures, useTable } from '@tanstack/react-table';
 import { formatDate } from '@vendora/i18n';
 import {
-  Badge,
+  Avatar,
   Button,
   Card,
+  StatusPill,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
+  useMediaQuery,
 } from '@vendora/ui';
 import { UserPlus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../lib/auth-store';
 import { currentLocale } from '../../lib/i18n';
-import { useMediaQuery } from '../../lib/useMediaQuery';
+import { PageHeader } from '../../layouts/PageHeader';
 import { Pending } from '../settings/SettingsLayout';
 import { listStaff, type Staff } from './api';
 import { InviteStaffDialog } from './InviteStaffDialog';
@@ -32,7 +34,7 @@ const STATUS_TONE = { ACTIVE: 'success', INVITED: 'warning', DISABLED: 'neutral'
 function StatusBadge({ status }: { status?: string }) {
   const { t } = useTranslation('staff');
   const tone = STATUS_TONE[(status ?? 'ACTIVE') as keyof typeof STATUS_TONE] ?? 'neutral';
-  return <Badge tone={tone}>{t(`status.${status ?? 'ACTIVE'}`)}</Badge>;
+  return <StatusPill tone={tone}>{t(`status.${status ?? 'ACTIVE'}`)}</StatusPill>;
 }
 
 export function StaffPage() {
@@ -51,7 +53,12 @@ export function StaffPage() {
       column.columns([
         column.accessor('fullName', {
           header: () => t('fields.fullName'),
-          cell: (c) => <span className="font-medium">{c.getValue()}</span>,
+          cell: (c) => (
+            <span className="flex items-center gap-3 font-semibold text-foreground">
+              <Avatar name={c.getValue() ?? ''} />
+              {c.getValue()}
+            </span>
+          ),
         }),
         column.accessor('email', { header: () => t('fields.email') }),
         column.accessor('role', {
@@ -78,19 +85,21 @@ export function StaffPage() {
   const table = useTable({ features, columns, data: data ?? [] });
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground">{t('description')}</p>
-        <Button onClick={() => setInviting(true)}>
-          <UserPlus aria-hidden className="size-4" />
-          {t('invite.open')}
-        </Button>
-      </div>
+    <>
+      <PageHeader
+        subtitle={t('description')}
+        actions={
+          <Button onClick={() => setInviting(true)}>
+            <UserPlus aria-hidden className="size-4" />
+            {t('invite.open')}
+          </Button>
+        }
+      />
 
       {!data ? (
         <Pending query={staff} />
       ) : wide ? (
-        <Card className="overflow-hidden p-0">
+        <Card className="h-auto overflow-hidden p-0 md:p-0">
           <Table>
             <TableHeader>
               {table.getHeaderGroups().map((group) => (
@@ -120,7 +129,7 @@ export function StaffPage() {
         <ul aria-label={t('listLabel')} className="flex flex-col gap-3">
           {data.map((s) => (
             <li key={s.id}>
-              <Card className="flex flex-col gap-2 p-4">
+              <Card className="gap-2">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="truncate font-medium">{s.fullName}</p>
@@ -143,6 +152,6 @@ export function StaffPage() {
         onOpenChange={setInviting}
         onInvited={() => void queryClient.invalidateQueries({ queryKey: staffKey })}
       />
-    </div>
+    </>
   );
 }

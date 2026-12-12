@@ -15,6 +15,7 @@ import {
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
+import { PageHeader } from '../../layouts/PageHeader';
 import { currentLocale } from '../../lib/i18n';
 import { errorText } from '../../lib/messages';
 import { Loading } from '../settings/SettingsLayout';
@@ -61,7 +62,8 @@ function AuditLog({
   }
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-4">
+    <div className="flex flex-col gap-6">
+      <PageHeader />
       <form role="search" onSubmit={onFilter} className="flex flex-wrap items-end gap-2">
         <label className="flex flex-col gap-1 text-sm">
           {t('audit.companyId')}
@@ -98,7 +100,7 @@ function AuditLog({
         </p>
       ) : null}
       {rows ? (
-        <Card className="overflow-hidden p-0">
+        <Card className="h-auto overflow-hidden p-0 md:p-0">
           <Table aria-label={t('audit.listLabel')} className="min-w-[720px]">
             <TableHeader>
               <TableRow>

@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import { authStore, useAuth } from '../../lib/auth-store';
-import { applyTheme } from '../../lib/theme';
 import { putTheme } from './api';
 import { ThemeForm } from './components/ThemeForm';
 import { settingsKeys, useTheme } from './queries';
@@ -8,11 +7,10 @@ import { Pending, SettingsSection } from './SettingsLayout';
 import type { Theme } from './schema';
 import { useSave } from './useSave';
 
-/** After saving, the backoffice itself switches to the new shop colours. */
+/** Keeps the signed-in shop in step with what was saved. The back office itself keeps the Vendora colours. */
 export function adoptTheme(theme: Theme) {
   const me = authStore.getState().me;
   if (me?.company) authStore.setState({ me: { ...me, company: { ...me.company, theme } } });
-  applyTheme(theme);
 }
 
 export function ThemeSettings() {

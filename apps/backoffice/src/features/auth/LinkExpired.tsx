@@ -9,7 +9,7 @@ export function LinkExpired({ action }: { action?: ReactNode }) {
   const { t } = useTranslation('auth');
   return (
     <div data-testid="link-expired" className="flex flex-col items-center gap-4 text-center">
-      <span className="grid size-12 place-items-center rounded-full bg-warning/15 text-warning">
+      <span className="grid size-12 place-items-center rounded-full bg-warning-soft text-warning">
         <LinkIcon aria-hidden className="size-6" />
       </span>
       <div>

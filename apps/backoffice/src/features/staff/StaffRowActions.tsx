@@ -45,7 +45,7 @@ export function StaffRowActions({ staff }: { staff: Staff }) {
         value={staff.role}
         disabled={patch.isPending}
         onChange={(e) => patch.mutate({ role: e.target.value })}
-        className="min-h-11 rounded-lg border border-border bg-surface px-2 text-sm"
+        className="min-h-11 rounded-control border border-field bg-surface px-2 text-sm"
       >
         <option value="EMPLOYEE">{t('role.EMPLOYEE')}</option>
         <option value="ADMIN_COMPANY">{t('role.ADMIN_COMPANY')}</option>

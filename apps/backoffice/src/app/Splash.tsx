@@ -6,9 +6,7 @@ export function Splash() {
   return (
     <div role="status" aria-live="polite" className="grid min-h-dvh place-items-center bg-background">
       <div className="flex flex-col items-center gap-3">
-        <span className="grid size-12 place-items-center rounded-xl bg-brand-navy text-xl font-bold text-white">
-          V
-        </span>
+        <img src="/admin/icon.svg" alt="" width={48} height={48} className="size-12" />
         <span className="size-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
         <span className="sr-only">{t('loading')}</span>
       </div>
