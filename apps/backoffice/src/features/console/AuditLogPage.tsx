@@ -129,7 +129,10 @@ function AuditLog({
                   </TableCell>
                   <TableCell>
                     {a.companyId ? (
-                      <Link to={`/console/shops/${a.companyId}`} className="text-primary hover:underline">
+                      <Link
+                        to={`/console/shops/${a.companyId}`}
+                        className="tap-target inline-block min-w-11 text-primary hover:underline"
+                      >
                         {`#${a.companyId}`}
                       </Link>
                     ) : null}

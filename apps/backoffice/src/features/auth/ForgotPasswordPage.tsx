@@ -72,7 +72,10 @@ export function ForgotPasswordPage() {
         <Button type="submit" disabled={isSubmitting} className="w-full">
           {t('forgot.submit')}
         </Button>
-        <Link to="/login" className="text-center text-sm font-medium text-primary hover:underline">
+        <Link
+          to="/login"
+          className="flex min-h-11 items-center justify-center text-sm font-medium text-primary hover:underline"
+        >
           {t('backToLogin')}
         </Link>
       </form>

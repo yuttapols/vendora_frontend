@@ -1,0 +1,6 @@
+[
+  { "name": "Shop page", "route": "/s/[slug]/page", "limitKb": 175 },
+  { "name": "Shop login/register", "route": "/s/[slug]/register/page", "limitKb": 225 },
+  { "name": "Landing", "route": "/(marketing)/page", "limitKb": 170 },
+  { "name": "Signup", "route": "/(marketing)/signup/page", "limitKb": 225 }
+]

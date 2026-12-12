@@ -15,7 +15,7 @@ export const buttonVariants = cva(
         danger: 'bg-danger text-white hover:opacity-90',
         navy: 'bg-brand-navy text-white hover:opacity-90',
       },
-      size: { md: '', sm: 'min-h-9 px-3', icon: 'min-w-11 px-0' },
+      size: { md: '', sm: 'px-3', icon: 'min-w-11 px-0' },
     },
     defaultVariants: { variant: 'primary', size: 'md' },
   },

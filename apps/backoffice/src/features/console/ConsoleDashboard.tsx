@@ -36,7 +36,10 @@ export function ConsoleDashboard() {
           label={t('dashboard.outboxDead')}
           value={data.outboxDead ?? 0}
           note={
-            <Link to="/console/system" className="text-primary hover:underline">
+            <Link
+              to="/console/system"
+              className="inline-flex min-h-11 items-center text-primary hover:underline"
+            >
               {t('dashboard.viewSystem')}
             </Link>
           }
@@ -64,7 +67,10 @@ export function ConsoleDashboard() {
           ))}
         </div>
       </section>
-      <Link to="/console/shops" className="text-sm font-semibold text-primary hover:underline">
+      <Link
+        to="/console/shops"
+        className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-primary hover:underline"
+      >
         {t('dashboard.viewShops')}
       </Link>
     </div>

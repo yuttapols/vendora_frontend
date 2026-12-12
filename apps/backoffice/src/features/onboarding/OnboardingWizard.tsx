@@ -89,7 +89,10 @@ export function OnboardingWizard() {
           <span className="grid size-9 place-items-center rounded-xl bg-brand-navy text-white">V</span>
           {t('title')}
         </span>
-        <Link to="/" className="text-sm font-medium text-primary hover:underline">
+        <Link
+          to="/"
+          className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline"
+        >
           {t('later')}
         </Link>
       </header>

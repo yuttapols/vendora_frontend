@@ -17,6 +17,7 @@ Frontend ของ Vendora (pnpm workspace + Turborepo). สเปกอยู�
 
 - ทำเฉพาะ Iteration 1 (VDR-131 ถึง VDR-142) ให้เดินไปพร้อมกับ backend ห้ามทำของ Iteration 2 ขึ้นไป
 - ห้าม push จนกว่าผู้ใช้สั่ง
+- `pnpm check:locales` ตรวจว่า th/en ครบและ placeholder ตรงกัน, `pnpm check:size` ตรวจ JS ของหน้าแรกตาม `apps/*/.size-limit.json` (ทั้งคู่อยู่ใน CI) ถ้าเกินเพดานให้ลดโค้ดก่อน ไม่ใช่ขยับเพดาน
 - Commit: `type(scope): VDR-{nnn} subject` และรัน `scripts/ci-local.sh` ให้ผ่านก่อน commit ทุกครั้ง
 - เครื่องนี้ไม่มี pnpm ติดตั้งทั้งเครื่อง ให้เรียกผ่าน `npx --yes pnpm@10.34.10`
 

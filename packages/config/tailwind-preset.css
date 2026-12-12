@@ -65,3 +65,19 @@
   --breakpoint-lg: 64rem;
   --radius-card: 0.75rem;
 }
+
+/*
+ * For controls that must look small (switches, links in table rows): they can be pressed in a 44px high
+ * area around them (doc 04 §5). Other links and buttons are simply min-h-11.
+ */
+@utility tap-target {
+  position: relative;
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: 2.75rem;
+    transform: translateY(-50%);
+  }
+}

@@ -80,7 +80,10 @@ export function LoginPage() {
           <PasswordInput autoComplete="current-password" {...register('password')} />
         </FormField>
         <div className="-mt-1 text-right">
-          <Link to="/forgot-password" className="text-sm font-medium text-primary hover:underline">
+          <Link
+            to="/forgot-password"
+            className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline"
+          >
             {t('login.forgot')}
           </Link>
         </div>
@@ -89,7 +92,10 @@ export function LoginPage() {
         </Button>
         <p className="text-center text-sm text-muted-foreground">
           {t('login.noShop')} {/* storefront app, same origin */}
-          <a href="/signup" className="font-medium text-primary hover:underline">
+          <a
+            href="/signup"
+            className="inline-flex min-h-11 items-center font-medium text-primary hover:underline"
+          >
             {t('login.signup')}
           </a>
         </p>

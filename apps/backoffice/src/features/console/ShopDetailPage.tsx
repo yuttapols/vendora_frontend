@@ -122,7 +122,7 @@ function ShopDetail({ id }: { id: number }) {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-4">
       <nav className="text-sm text-muted-foreground" aria-label={t('detail.back')}>
-        <Link to="/console/shops" className="hover:underline">
+        <Link to="/console/shops" className="inline-flex min-h-11 items-center hover:underline">
           {t('detail.back')}
         </Link>{' '}
         / {c.name}
@@ -228,7 +228,7 @@ function ShopDetail({ id }: { id: number }) {
               <h3 className="flex-1 text-base font-bold">{t('detail.audit')}</h3>
               <Link
                 to={`/console/audit?companyId=${id}`}
-                className="text-sm font-semibold text-primary hover:underline"
+                className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline"
               >
                 {t('detail.viewAllAudit')}
               </Link>

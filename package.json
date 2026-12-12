@@ -1,13 +1,17 @@
 {
   "name": "vendora-frontend",
   "private": true,
+  "type": "module",
   "packageManager": "pnpm@10.34.10",
   "engines": {
     "node": ">=24",
     "pnpm": ">=10"
   },
   "scripts": {
-    "ci": "turbo run lint typecheck test build",
+    "ci": "pnpm check:scripts && pnpm check:locales && turbo run lint typecheck test build && pnpm check:size",
+    "check:scripts": "tsc -p scripts && node --test \"scripts/*.test.ts\"",
+    "check:locales": "node scripts/check-locales.ts",
+    "check:size": "node scripts/check-size.ts",
     "dev": "turbo run dev",
     "build": "turbo run build",
     "test": "turbo run test",
@@ -17,6 +21,7 @@
     "gen:api": "pnpm --filter @vendora/api-client gen:api"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "prettier": "^3.10.2",
     "turbo": "^2.11.14",
     "typescript": "~6.0.3"

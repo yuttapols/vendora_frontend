@@ -130,7 +130,7 @@ export function ShopsPage() {
                     <div className="flex flex-col">
                       <Link
                         to={`/console/shops/${row.id}`}
-                        className="font-semibold text-foreground hover:underline"
+                        className="tap-target font-semibold text-foreground hover:underline"
                       >
                         {row.name}
                       </Link>
