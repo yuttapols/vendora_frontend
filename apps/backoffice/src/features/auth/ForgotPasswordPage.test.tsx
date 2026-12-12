@@ -10,25 +10,36 @@ vi.mock('./api', () => ({ forgotPassword: vi.fn() }));
 
 async function submit(email: string) {
   const user = userEvent.setup();
-  const view = render(
+  render(
     <MemoryRouter>
       <ForgotPasswordPage />
     </MemoryRouter>,
   );
   await user.type(screen.getByLabelText(/อีเมล/), email);
   await user.click(screen.getByRole('button', { name: 'ส่งลิงก์ตั้งรหัสผ่านใหม่' }));
-  const text = (await screen.findByTestId('forgot-confirmation')).textContent;
-  view.unmount();
-  return text;
 }
 
 describe('ForgotPasswordPage', () => {
-  it('forgot_alwaysShowsSameConfirmation', async () => {
+  it('forgot_accepted_confirmsWithoutSayingWhetherTheAccountExists', async () => {
     vi.mocked(authApi.forgotPassword).mockResolvedValueOnce(undefined);
-    const known = await submit('owner@shop.test');
-    vi.mocked(authApi.forgotPassword).mockRejectedValueOnce(new ApiError(429, 'ER-000-007', 'ช้าลง', null));
-    const limited = await submit('nobody@shop.test');
-    expect(known).toBeTruthy();
-    expect(limited).toBe(known);
+    await submit('owner@shop.test');
+    expect(await screen.findByTestId('forgot-confirmation')).toBeTruthy();
+  });
+
+  it('forgot_refused_looksTheSameAsAccepted', async () => {
+    vi.mocked(authApi.forgotPassword).mockRejectedValueOnce(new ApiError(404, '404', 'ไม่พบบัญชี', null));
+    await submit('nobody@shop.test');
+    expect(await screen.findByTestId('forgot-confirmation')).toBeTruthy();
+    expect(screen.queryByText('ไม่พบบัญชี')).toBeNull();
+  });
+
+  it.each([
+    ['rateLimited', new ApiError(429, 'ER-000-007', 'ช้าลงหน่อย', null), 'ช้าลงหน่อย'],
+    ['offline', new TypeError('offline'), /เชื่อมต่อระบบไม่ได้/],
+  ])('forgot_%s_saysNothingWasSent', async (_name, error, text) => {
+    vi.mocked(authApi.forgotPassword).mockRejectedValueOnce(error);
+    await submit('owner@shop.test');
+    expect(await screen.findByText(text)).toBeTruthy();
+    expect(screen.queryByTestId('forgot-confirmation')).toBeNull();
   });
 });

@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import type { z } from 'zod';
 import { Splash } from '../../app/Splash';
+import { isRefused } from '../../lib/api';
 import { authStore } from '../../lib/auth-store';
 import { errorText, fieldText, useMsg } from '../../lib/messages';
 import { resendVerification, verifyEmail } from './api';
@@ -71,6 +72,7 @@ function ResendVerification() {
   const { t } = useTranslation('auth');
   const msg = useMsg();
   const [sent, setSent] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -81,10 +83,12 @@ function ResendVerification() {
   });
 
   async function onSubmit(values: ResendForm) {
+    setFailure(null);
     try {
       await resendVerification(values.email);
-    } catch {
-      // same answer either way: the page must not reveal which emails signed up
+    } catch (error) {
+      // a refusal looks like success: the page must not reveal which emails signed up
+      if (!isRefused(error)) return setFailure(errorText(error, t('networkError')));
     }
     setSent(true);
   }
@@ -99,6 +103,7 @@ function ResendVerification() {
 
   return (
     <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex w-full flex-col gap-3 text-left">
+      {failure ? <FormAlert>{failure}</FormAlert> : null}
       <FormField label={t('fields.email')} error={fieldText(msg, errors.email?.message)}>
         <Input
           type="email"

@@ -5,6 +5,7 @@ import { authStore } from '../../lib/auth-store';
 import { meFixture } from '../../test/fixtures';
 import { renderRoute } from '../../test/render';
 import * as onboardingApi from './api';
+import * as settingsApi from '../settings/api';
 import { OnboardingWizard } from './OnboardingWizard';
 
 vi.mock('./api', () => ({ getOnboarding: vi.fn(), publish: vi.fn() }));
@@ -59,5 +60,33 @@ describe('OnboardingWizard', () => {
     fireEvent.click(button);
     expect(await screen.findByText('ต้องเปิดช่องทางชำระเงินอย่างน้อย 1 ช่องทาง')).toBeTruthy();
     expect(await screen.findByRole('heading', { name: 'ช่องทางชำระเงิน' })).toBeTruthy();
+  });
+
+  it('wizard_profileStep_asksForThePhoneThatCompletesIt', async () => {
+    vi.mocked(onboardingApi.getOnboarding).mockResolvedValue({ ...status(false), profileDone: false });
+    renderRoute(<OnboardingWizard />, { path: '/onboarding', at: '/onboarding?step=profile' });
+    expect(await screen.findByLabelText('เบอร์โทรร้าน')).toBeTruthy();
+  });
+
+  it.each([
+    ['profile', 'getProfile'],
+    ['hours', 'getHours'],
+    ['payment', 'getPayment'],
+    ['theme', 'getTheme'],
+    ['language', 'getProfile'],
+  ] as const)('wizard_%sStepCannotLoad_offersRetry', async (step, call) => {
+    vi.mocked(onboardingApi.getOnboarding).mockResolvedValue(status(true));
+    vi.mocked(settingsApi[call]).mockRejectedValueOnce(new ApiError(503, '503', 'ระบบไม่ว่าง', null));
+    renderRoute(<OnboardingWizard />, { path: '/onboarding', at: `/onboarding?step=${step}` });
+    expect(await screen.findByText('ระบบไม่ว่าง')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'ลองอีกครั้ง' }));
+    expect(await screen.findByRole('button', { name: 'บันทึกและไปต่อ' })).toBeTruthy();
+    expect(screen.queryByText('ระบบไม่ว่าง')).toBeNull();
+  });
+
+  it('wizard_publishStepCannotLoad_offersRetry', async () => {
+    vi.mocked(onboardingApi.getOnboarding).mockRejectedValueOnce(new TypeError('offline'));
+    renderRoute(<OnboardingWizard />, { path: '/onboarding', at: '/onboarding?step=publish' });
+    expect(await screen.findByRole('button', { name: 'ลองอีกครั้ง' })).toBeTruthy();
   });
 });

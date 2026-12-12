@@ -28,12 +28,12 @@ export default async function LandingPage() {
         <h2 className="text-2xl font-bold">{t('typesTitle')}</h2>
         <div className="grid gap-4 md:grid-cols-2">
           <article className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-6">
-            <Ticket aria-hidden className="size-8 text-primary" />
+            <Ticket aria-hidden className="size-8 text-primary-readable" />
             <h3 className="text-xl font-semibold">{t('typeA.title')}</h3>
             <p className="leading-relaxed text-muted-foreground">{t('typeA.body')}</p>
           </article>
           <article className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-6">
-            <QrCode aria-hidden className="size-8 text-primary" />
+            <QrCode aria-hidden className="size-8 text-primary-readable" />
             <h3 className="text-xl font-semibold">{t('typeB.title')}</h3>
             <p className="leading-relaxed text-muted-foreground">{t('typeB.body')}</p>
           </article>

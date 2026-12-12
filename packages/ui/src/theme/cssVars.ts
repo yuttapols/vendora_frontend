@@ -6,6 +6,9 @@ export function toCssVars(p: ThemePalette): Record<string, string> {
     vars[`--primary-${step}`] = p.scale[step];
   }
   vars['--on-primary'] = p.onPrimary;
+  vars['--primary-text'] = p.primaryText;
+  vars['--primary-text-dark'] = p.primaryTextDark;
+  vars['--primary-hover'] = p.primaryHover;
   vars['--accent'] = p.accent;
   vars['--ring'] = p.ring;
   return vars;

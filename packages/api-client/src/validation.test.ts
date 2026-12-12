@@ -14,6 +14,7 @@ import {
   hexColor,
   loginSchema,
   paymentSettingsSchema,
+  profileSchema,
   phone,
   promptpayId,
   shopName,
@@ -233,5 +234,55 @@ describe('form schemas', () => {
     expect(customerLoginSchema.parse({ identifier: '081-234-5678', password: 'x' }).identifier).toBe(
       '0812345678',
     );
+  });
+});
+
+describe('final review: input rules', () => {
+  const profile = {
+    name: 'ร้าน',
+    nameEn: '',
+    phone: '',
+    address: '',
+    taxId: '',
+    defaultLocale: 'th',
+    slug: 'my-shop',
+  };
+  const payment = {
+    cashEnabled: true,
+    promptpayEnabled: false,
+    promptpayId: '',
+    promptpayAccountName: '',
+    bankTransferEnabled: false,
+    bankCode: '',
+    bankName: '',
+    bankAccountName: '',
+    bankAccountNo: '',
+    slipUploadEnabled: true,
+  };
+
+  it('address_mayHaveLineBreaks_otherFieldsMayNot', () => {
+    const address = '1 ถนนสุขุมวิท\r\nแขวงคลองเตย\nกรุงเทพ';
+    expect(profileSchema.parse({ ...profile, address }).address).toBe('1 ถนนสุขุมวิท\nแขวงคลองเตย\nกรุงเทพ');
+    expect(profileSchema.safeParse({ ...profile, address: 'a\u0000b' }).success).toBe(false);
+    expect(profileSchema.safeParse({ ...profile, name: 'a\nb' }).success).toBe(false);
+  });
+
+  it('controlCharacter_error_isAKeyTheBackendHasTextFor', () => {
+    const issues = profileSchema.safeParse({ ...profile, name: 'a\nb', address: 'a\u0000b' }).error?.issues;
+    expect(issues?.map((i) => i.message)).toEqual(['error.VALIDATION', 'error.VALIDATION']);
+  });
+
+  it('payment_methodTurnedOff_dropsWhatCannotBeSaved_keepsWhatCan', () => {
+    const parsed = paymentSettingsSchema.parse({
+      ...payment,
+      promptpayId: '12345',
+      promptpayAccountName: 'สมชาย',
+      bankAccountNo: '1234567890',
+    });
+    expect(parsed).toMatchObject({
+      promptpayId: null,
+      promptpayAccountName: 'สมชาย',
+      bankAccountNo: '1234567890',
+    });
   });
 });

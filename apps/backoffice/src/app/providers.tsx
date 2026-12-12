@@ -6,16 +6,18 @@ import i18n, { applyAccountLocale, currentLocale } from '../lib/i18n';
 import { loadMessages } from '../lib/messages';
 import { applyColorScheme, applyTheme, storedColorScheme } from '../lib/theme';
 
-/** Keeps <html> in step with the session: shop theme, account locale, OS colour scheme. */
-function useSessionEffects() {
+/** Keeps the page in step with the session: cached data, shop theme, account locale, OS colour scheme. */
+function useSessionEffects(queryClient: QueryClient) {
   useEffect(() => {
     applyTheme(authStore.getState().me?.company?.theme);
     return authStore.subscribe((state, prev) => {
       if (state.me === prev.me) return;
+      // Query keys do not name the user, so the next one must start with an empty cache.
+      if (state.me?.user?.id !== prev.me?.user?.id) queryClient.clear();
       applyTheme(state.me?.company?.theme);
       if (state.me) applyAccountLocale(state.me.user?.locale);
     });
-  }, []);
+  }, [queryClient]);
 
   useEffect(() => {
     void loadMessages(currentLocale());
@@ -40,7 +42,7 @@ export function Providers({ children }: { children: ReactNode }) {
         defaultOptions: { queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false } },
       }),
   );
-  useSessionEffects();
+  useSessionEffects(queryClient);
   return (
     <QueryClientProvider client={queryClient}>
       {children}

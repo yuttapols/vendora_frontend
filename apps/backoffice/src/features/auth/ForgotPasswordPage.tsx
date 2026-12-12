@@ -6,19 +6,24 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { z } from 'zod';
-import { fieldText, useMsg } from '../../lib/messages';
+import { isRefused } from '../../lib/api';
+import { errorText, fieldText, useMsg } from '../../lib/messages';
 import { forgotPassword } from './api';
-import { AuthLayout } from './AuthLayout';
+import { AuthLayout, FormAlert } from './AuthLayout';
 import { forgotFormSchema } from './schema';
 
 type ForgotInput = z.input<typeof forgotFormSchema>;
 type ForgotForm = z.output<typeof forgotFormSchema>;
 
-/** Same confirmation whatever happens, so the page never reveals whether an email has an account. */
+/**
+ * Any answer from the server gets the same confirmation, so the page never reveals whether an email has an
+ * account. Offline, rate limited or server down is shown: nothing was sent, whoever asked.
+ */
 export function ForgotPasswordPage() {
   const { t } = useTranslation('auth');
   const msg = useMsg();
   const [sent, setSent] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -29,10 +34,11 @@ export function ForgotPasswordPage() {
   });
 
   async function onSubmit(values: ForgotForm) {
+    setFailure(null);
     try {
       await forgotPassword(values.email);
-    } catch {
-      // deliberately ignored: see component comment
+    } catch (error) {
+      if (!isRefused(error)) return setFailure(errorText(error, t('networkError')));
     }
     setSent(true);
   }
@@ -58,6 +64,7 @@ export function ForgotPasswordPage() {
   return (
     <AuthLayout title={t('forgot.title')} subtitle={t('forgot.subtitle')}>
       <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+        {failure ? <FormAlert>{failure}</FormAlert> : null}
         <FormField label={t('fields.email')} error={fieldText(msg, errors.email?.message)}>
           <Input
             type="email"
@@ -74,7 +81,7 @@ export function ForgotPasswordPage() {
         </Button>
         <Link
           to="/login"
-          className="flex min-h-11 items-center justify-center text-sm font-medium text-primary hover:underline"
+          className="flex min-h-11 items-center justify-center text-sm font-medium text-primary-readable hover:underline"
         >
           {t('backToLogin')}
         </Link>

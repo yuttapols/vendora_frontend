@@ -66,13 +66,55 @@ describe('buildPalette', () => {
   });
 });
 
+describe('shop colour as text and on hover', () => {
+  const PALE = ['#FDE047', '#FFFF00', '#A7F3D0', '#FBCFE8', '#FFFFFF', '#F8FAFC', '#7DD3FC'];
+  const palettes = [
+    ...names.map((preset) => ({ name: preset as string, p: buildPalette({ preset }) })),
+    ...[...PALE, '#808080', '#000000', '#0B1E3F', '#FF0000', '#00FF00', '#0000FF'].map((hex) => ({
+      name: hex,
+      p: buildPalette({ preset: 'vendora', primaryHex: hex }),
+    })),
+  ];
+  // the backgrounds in tailwind-preset.css: surface, background, muted
+  const LIGHT = ['#FFFFFF', '#F8FAFC', '#F1F5F9'];
+  const DARK = ['#111A2E', '#0B1220', '#1E293B'];
+
+  it('primaryText_isReadableOnEveryBackground', () => {
+    for (const { name, p } of palettes) {
+      for (const bg of LIGHT) expect(contrastRatio(p.primaryText, bg), name).toBeGreaterThanOrEqual(4.5);
+      for (const bg of DARK) expect(contrastRatio(p.primaryTextDark, bg), name).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('primaryText_isTheShopColourItselfWhenReadable', () => {
+    expect(buildPalette({ preset: 'vendora' }).primaryText).toBe('#2563EB');
+  });
+
+  it('primaryHover_keepsTheButtonLabelReadable', () => {
+    for (const { name, p } of palettes) {
+      expect(contrastRatio(p.primaryHover, p.onPrimary), name).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(buildPalette({ preset: 'vendora' }).primaryHover).not.toBe('#2563EB');
+  });
+
+  it('darkShades_areReadableOnTheLightOnes', () => {
+    for (const { name, p } of palettes) {
+      expect(contrastRatio(p.scale[700], p.scale[100]), name).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(p.scale[700], '#FFFFFF'), name).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
 describe('css variables', () => {
   it('toCssVars_coversPrimaryScaleOnPrimaryAccentRing', () => {
     const vars = toCssVars(buildPalette({ preset: 'vendora' }));
     expect(vars['--primary']).toBe('#2563EB');
     expect(vars['--on-primary']).toBe('#FFFFFF');
     expect(vars['--accent']).toBe('#14B8A6');
-    expect(Object.keys(vars).filter((k) => k.startsWith('--primary-'))).toHaveLength(11);
+    expect(Object.keys(vars).filter((k) => /^--primary-\d+$/.test(k))).toHaveLength(11);
+    expect(vars['--primary-text']).toBe('#2563EB');
+    expect(vars['--primary-text-dark']).toBeDefined();
+    expect(vars['--primary-hover']).toBeDefined();
     expect(vars['--ring']).toBeDefined();
   });
 

@@ -117,4 +117,13 @@ describe('StaffPage', () => {
     const own = (await screen.findByText('เจ้าของร้าน')).closest('tr') as HTMLElement;
     await waitFor(() => expect(within(own).queryByRole('button')).toBeNull());
   });
+
+  it('staff_cannotLoad_offersRetry', async () => {
+    vi.mocked(staffApi.listStaff).mockRejectedValueOnce(new ApiError(503, '503', 'ระบบไม่ว่าง', null));
+    renderPage();
+    expect(await screen.findByText('ระบบไม่ว่าง')).toBeTruthy();
+    vi.mocked(staffApi.listStaff).mockResolvedValue(STAFF as never);
+    fireEvent.click(screen.getByRole('button', { name: 'ลองอีกครั้ง' }));
+    expect(await screen.findByText('พนักงานใหม่')).toBeTruthy();
+  });
 });

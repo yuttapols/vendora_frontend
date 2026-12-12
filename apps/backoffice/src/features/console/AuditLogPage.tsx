@@ -131,7 +131,7 @@ function AuditLog({
                     {a.companyId ? (
                       <Link
                         to={`/console/shops/${a.companyId}`}
-                        className="tap-target inline-block min-w-11 text-primary hover:underline"
+                        className="tap-target inline-block min-w-11 text-primary-readable hover:underline"
                       >
                         {`#${a.companyId}`}
                       </Link>

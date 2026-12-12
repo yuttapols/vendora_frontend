@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { putPayment } from './api';
 import { PaymentForm } from './components/PaymentForm';
 import { settingsKeys, usePayment } from './queries';
-import { Loading, SettingsSection } from './SettingsLayout';
+import { Pending, SettingsSection } from './SettingsLayout';
 import type { PaymentFormOutput, PaymentSettings as PaymentDto } from './schema';
 import { useSave } from './useSave';
 
@@ -13,14 +13,15 @@ export function toPaymentBody(v: PaymentFormOutput): PaymentDto {
 
 export function PaymentSettings() {
   const { t } = useTranslation('settings');
-  const { data } = usePayment();
+  const query = usePayment();
+  const { data } = query;
   const save = useSave((v: PaymentFormOutput) => putPayment(toPaymentBody(v)), settingsKeys.payment);
   return (
     <SettingsSection title={t('tabs.payment')} description={t('payment.description')}>
       {data ? (
         <PaymentForm initial={data} onSave={async (v) => void (await save.mutateAsync(v))} />
       ) : (
-        <Loading />
+        <Pending query={query} />
       )}
     </SettingsSection>
   );

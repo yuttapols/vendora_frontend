@@ -38,7 +38,7 @@ export function ConsoleDashboard() {
           note={
             <Link
               to="/console/system"
-              className="inline-flex min-h-11 items-center text-primary hover:underline"
+              className="inline-flex min-h-11 items-center text-primary-readable hover:underline"
             >
               {t('dashboard.viewSystem')}
             </Link>
@@ -69,7 +69,7 @@ export function ConsoleDashboard() {
       </section>
       <Link
         to="/console/shops"
-        className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-primary hover:underline"
+        className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-primary-readable hover:underline"
       >
         {t('dashboard.viewShops')}
       </Link>

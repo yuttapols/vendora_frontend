@@ -32,7 +32,7 @@ export function StorefrontPreview({
     >
       <div className="bg-primary px-4 pb-4 pt-5 text-on-primary">
         <div className="flex items-center gap-2">
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/90 font-bold text-primary">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/90 font-bold text-[var(--primary-text)]">
             {initialOf(shopName)}
           </span>
           <span className="min-w-0 flex-1 truncate font-semibold">{shopName}</span>

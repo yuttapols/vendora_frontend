@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { errorText, msg } from '../../lib/messages';
 import { settingsKeys } from '../settings/queries';
-import { Loading } from '../settings/SettingsLayout';
+import { Pending } from '../settings/SettingsLayout';
 import { getOnboarding, publish, type OnboardingStatus } from './api';
 import { HoursStep } from './steps/HoursStep';
 import { LanguageStep } from './steps/LanguageStep';
@@ -91,7 +91,7 @@ export function OnboardingWizard() {
         </span>
         <Link
           to="/"
-          className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline"
+          className="inline-flex min-h-11 items-center text-sm font-medium text-primary-readable hover:underline"
         >
           {t('later')}
         </Link>
@@ -161,7 +161,7 @@ export function OnboardingWizard() {
                   actions={actions}
                 />
               ) : (
-                <Loading />
+                <Pending query={status} />
               ))}
           </div>
         </Card>

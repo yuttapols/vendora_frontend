@@ -34,8 +34,13 @@ const CHROMA_FACTOR: Record<ScaleStep, number> = {
 };
 
 const WHITE = '#FFFFFF';
+const BLACK = '#000000';
 const MIN_CONTRAST = 4.5;
 const STEP = 0.02;
+const HOVER_SHIFT = 0.06;
+// The hardest background of each scheme for text on it: --muted in tailwind-preset.css.
+const MUTED = '#F1F5F9';
+const MUTED_DARK = '#1E293B';
 const HEX = /^#[0-9A-Fa-f]{6}$/;
 
 export interface ThemePalette {
@@ -44,6 +49,11 @@ export interface ThemePalette {
   onPrimary: typeof WHITE | typeof BRAND.navy;
   accent: string;
   ring: string;
+  /** The shop colour as text: shifted until it reads on white/grey (light) or on the dark surfaces. */
+  primaryText: string;
+  primaryTextDark: string;
+  /** Button hover, moved away from the label colour so the label stays readable. */
+  primaryHover: string;
   /** True when the chosen colour was darkened to keep text on it readable. */
   adjusted: boolean;
 }
@@ -55,6 +65,21 @@ function bestText(primary: string) {
   const white = contrastRatio(primary, WHITE);
   const navy = contrastRatio(primary, BRAND.navy);
   return white >= navy ? { text: WHITE, ratio: white } : { text: BRAND.navy, ratio: navy };
+}
+
+const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
+
+/** Moves the lightness of `color` (down or up) until it has text contrast on `background`. */
+function readableOn(color: string, background: string, step: number): string {
+  const base = toOklch(color) as Oklch;
+  let result = color;
+  let l = base.l;
+  while (contrastRatio(result, background) < MIN_CONTRAST) {
+    l += step;
+    if (l <= 0 || l >= 1) return step < 0 ? BLACK : WHITE;
+    result = hex({ ...base, l });
+  }
+  return result;
 }
 
 /** doc 04 §2.3: scale in OKLCH (same hue), readable text colour, darken in 2% L steps when neither text colour passes. */
@@ -80,5 +105,16 @@ export function buildPalette(input: { preset: ThemePresetName; primaryHex?: stri
     ]),
   ) as Record<ScaleStep, string>;
 
-  return { primary, scale, onPrimary: text, accent: preset.accent, ring: scale[400], adjusted };
+  const shown = toOklch(primary) as Oklch;
+  return {
+    primary,
+    scale,
+    onPrimary: text,
+    accent: preset.accent,
+    ring: scale[400],
+    primaryText: readableOn(primary, MUTED, -STEP),
+    primaryTextDark: readableOn(primary, MUTED_DARK, STEP),
+    primaryHover: hex({ ...shown, l: clamp01(shown.l + (text === WHITE ? -HOVER_SHIFT : HOVER_SHIFT)) }),
+    adjusted,
+  };
 }

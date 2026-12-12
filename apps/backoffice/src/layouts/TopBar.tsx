@@ -1,4 +1,4 @@
-import { Button, cn } from '@vendora/ui';
+import { Button, cn, toast } from '@vendora/ui';
 import type { Locale } from '@vendora/i18n';
 import { LogOut, Menu, Monitor, Moon, Sun } from 'lucide-react';
 import { useState } from 'react';
@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useAuth } from '../lib/auth-store';
 import { chooseLocale, currentLocale } from '../lib/i18n';
+import { errorText } from '../lib/messages';
 import { initialOf } from '../lib/text';
 import { saveColorScheme, storedColorScheme, type ColorScheme } from '../lib/theme';
 
@@ -13,7 +14,7 @@ const NEXT_SCHEME: Record<ColorScheme, ColorScheme> = { system: 'light', light: 
 const SCHEME_ICON = { system: Monitor, light: Sun, dark: Moon };
 
 export function TopBar({ title, onOpenMenu }: { title: string; onOpenMenu: () => void }) {
-  const { t } = useTranslation();
+  const { t } = useTranslation(['common', 'auth']);
   const navigate = useNavigate();
   const me = useAuth((s) => s.me);
   const logout = useAuth((s) => s.logout);
@@ -30,7 +31,12 @@ export function TopBar({ title, onOpenMenu }: { title: string; onOpenMenu: () =>
   }
 
   async function onLogout() {
-    await logout();
+    try {
+      await logout();
+    } catch (error) {
+      toast.error(errorText(error, t('auth:networkError')));
+      return;
+    }
     navigate('/login', { replace: true });
   }
 

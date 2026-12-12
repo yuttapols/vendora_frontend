@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { authStore } from '../lib/auth-store';
 import { meFixture } from '../test/fixtures';
 import { RequireAuth } from './RequireAuth';
@@ -40,6 +41,17 @@ describe('RequireAuth', () => {
     const next = new URLSearchParams(screen.getByTestId('where').textContent.split('?')[1]).get('next');
     expect(screen.getByTestId('where').textContent.startsWith('/login?')).toBe(true);
     expect(next).toBe('/settings/theme?tab=colors');
+  });
+
+  it('RequireAuth_serverUnreachable_offersRetryNotLogin', async () => {
+    const bootstrap = vi.fn(async () => {});
+    const original = authStore.getState().bootstrap;
+    authStore.setState({ status: 'unreachable', bootstrap });
+    renderAt('/settings/theme');
+    expect(screen.queryByTestId('where')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'ลองอีกครั้ง' }));
+    expect(bootstrap).toHaveBeenCalledTimes(1);
+    authStore.setState({ bootstrap: original });
   });
 
   it('RequireAuth_wrongRole_goesTo403', () => {

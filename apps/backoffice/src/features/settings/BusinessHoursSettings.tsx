@@ -6,13 +6,14 @@ import { useAuth } from '../../lib/auth-store';
 import { getPublicShop, putHours, putOpenState } from './api';
 import { BusinessHoursEditor } from './components/BusinessHoursEditor';
 import { settingsKeys, useHours } from './queries';
-import { Loading, SettingsSection } from './SettingsLayout';
+import { Pending, SettingsSection } from './SettingsLayout';
 import { businessHoursSchema, type BusinessHour } from './schema';
 import { useSave } from './useSave';
 
 export function BusinessHoursSettings() {
   const { t } = useTranslation('settings');
-  const { data } = useHours();
+  const query = useHours();
+  const { data } = query;
   const [week, setWeek] = useState<BusinessHour[] | null>(null);
   useEffect(() => {
     if (data) setWeek(data);
@@ -34,7 +35,7 @@ export function BusinessHoursSettings() {
             </div>
           </div>
         ) : (
-          <Loading />
+          <Pending query={query} />
         )}
       </SettingsSection>
     </div>
@@ -54,15 +55,19 @@ function OpenStateCard() {
   const save = useSave(putOpenState, ['public-shop', slug]);
   return (
     <SettingsSection title={t('openState.title')} description={t('openState.description')}>
-      <div className="flex items-center justify-between gap-4">
-        <p className="text-sm">{closed ? t('openState.closedNow') : t('openState.followHours')}</p>
-        <Switch
-          aria-label={t('openState.toggle')}
-          checked={closed}
-          disabled={!shop.data || save.isPending}
-          onCheckedChange={(v) => save.mutate(v)}
-        />
-      </div>
+      {shop.data ? (
+        <div className="flex items-center justify-between gap-4">
+          <p className="text-sm">{closed ? t('openState.closedNow') : t('openState.followHours')}</p>
+          <Switch
+            aria-label={t('openState.toggle')}
+            checked={closed}
+            disabled={save.isPending}
+            onCheckedChange={(v) => save.mutate(v)}
+          />
+        </div>
+      ) : (
+        <Pending query={shop} />
+      )}
     </SettingsSection>
   );
 }

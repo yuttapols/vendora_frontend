@@ -228,7 +228,7 @@ function ShopDetail({ id }: { id: number }) {
               <h3 className="flex-1 text-base font-bold">{t('detail.audit')}</h3>
               <Link
                 to={`/console/audit?companyId=${id}`}
-                className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline"
+                className="inline-flex min-h-11 items-center text-sm font-semibold text-primary-readable hover:underline"
               >
                 {t('detail.viewAllAudit')}
               </Link>

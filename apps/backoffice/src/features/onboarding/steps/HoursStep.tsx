@@ -4,20 +4,21 @@ import { useTranslation } from 'react-i18next';
 import { putHours } from '../../settings/api';
 import { BusinessHoursEditor } from '../../settings/components/BusinessHoursEditor';
 import { settingsKeys, useHours } from '../../settings/queries';
-import { Loading } from '../../settings/SettingsLayout';
+import { Pending } from '../../settings/SettingsLayout';
 import { businessHoursSchema, type BusinessHour } from '../../settings/schema';
 import { useSave } from '../../settings/useSave';
 import type { StepProps } from './types';
 
 export function HoursStep({ onNext, actions }: StepProps) {
   const { t } = useTranslation('onboarding');
-  const { data } = useHours();
+  const query = useHours();
+  const { data } = query;
   const [week, setWeek] = useState<BusinessHour[] | null>(null);
   useEffect(() => {
     if (data) setWeek(data);
   }, [data]);
   const save = useSave(putHours, settingsKeys.hours);
-  if (!week) return <Loading />;
+  if (!week) return <Pending query={query} />;
   return (
     <div className="flex flex-col gap-4">
       <BusinessHoursEditor value={week} onChange={setWeek} />

@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../lib/auth-store';
 import { currentLocale } from '../../lib/i18n';
 import { useMediaQuery } from '../../lib/useMediaQuery';
-import { Loading } from '../settings/SettingsLayout';
+import { Pending } from '../settings/SettingsLayout';
 import { listStaff, type Staff } from './api';
 import { InviteStaffDialog } from './InviteStaffDialog';
 import { staffKey, StaffRowActions } from './StaffRowActions';
@@ -41,7 +41,8 @@ export function StaffPage() {
   const myId = useAuth((s) => s.me?.user?.id);
   const wide = useMediaQuery('(min-width: 640px)');
   const [inviting, setInviting] = useState(false);
-  const { data } = useQuery({ queryKey: staffKey, queryFn: listStaff });
+  const staff = useQuery({ queryKey: staffKey, queryFn: listStaff });
+  const { data } = staff;
   const locale = currentLocale();
   const lastLogin = (s: Staff) => (s.lastLoginAt ? formatDate(s.lastLoginAt, locale, SHOP_TZ) : t('never'));
 
@@ -87,7 +88,7 @@ export function StaffPage() {
       </div>
 
       {!data ? (
-        <Loading />
+        <Pending query={staff} />
       ) : wide ? (
         <Card className="overflow-hidden p-0">
           <Table>

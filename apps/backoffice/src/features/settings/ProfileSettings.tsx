@@ -4,7 +4,7 @@ import { putProfile } from './api';
 import { LogoUploader } from './components/LogoUploader';
 import { ProfileForm, toProfileBody } from './components/ProfileForm';
 import { settingsKeys, useProfile } from './queries';
-import { Loading, SettingsSection } from './SettingsLayout';
+import { Pending, SettingsSection } from './SettingsLayout';
 import type { ProfileFormOutput } from './schema';
 import { useSave } from './useSave';
 
@@ -16,7 +16,8 @@ export function syncCompany(patch: { name?: string; slug?: string }) {
 
 export function ProfileSettings() {
   const { t } = useTranslation('settings');
-  const { data } = useProfile();
+  const query = useProfile();
+  const { data } = query;
   const save = useSave(
     (v: ProfileFormOutput) => putProfile(toProfileBody(v)),
     settingsKeys.profile,
@@ -30,7 +31,7 @@ export function ProfileSettings() {
           <ProfileForm initial={data} onSave={async (v) => void (await save.mutateAsync(v))} />
         </div>
       ) : (
-        <Loading />
+        <Pending query={query} />
       )}
     </SettingsSection>
   );

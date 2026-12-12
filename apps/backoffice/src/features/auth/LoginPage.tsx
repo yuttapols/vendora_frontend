@@ -82,7 +82,7 @@ export function LoginPage() {
         <div className="-mt-1 text-right">
           <Link
             to="/forgot-password"
-            className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline"
+            className="inline-flex min-h-11 items-center text-sm font-medium text-primary-readable hover:underline"
           >
             {t('login.forgot')}
           </Link>
@@ -94,7 +94,7 @@ export function LoginPage() {
           {t('login.noShop')} {/* storefront app, same origin */}
           <a
             href="/signup"
-            className="inline-flex min-h-11 items-center font-medium text-primary hover:underline"
+            className="inline-flex min-h-11 items-center font-medium text-primary-readable hover:underline"
           >
             {t('login.signup')}
           </a>

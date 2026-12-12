@@ -6,9 +6,14 @@ import { z } from 'zod';
 const REQUIRED = 'validation.required';
 const MAX = 'validation.maxLength';
 const ONE_OF = 'validation.oneOf';
+/** For input that only a tampered or pasted value can produce; the backend has no finer text for it. */
+const INVALID = 'error.VALIDATION';
 // Control characters (CR, LF, NUL…) never belong in a form field: they enable header and log injection.
 // eslint-disable-next-line no-control-regex
 const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
+// The same list without tab and line feed, for a textarea.
+// eslint-disable-next-line no-control-regex
+const CONTROL_CHARS_IN_TEXTAREA = /[\u0000-\u0008\u000b-\u001f\u007f]/;
 const RESERVED_SLUGS = new Set([
   'admin',
   'api',
@@ -36,7 +41,7 @@ export const requiredText = (max: number) =>
     .trim()
     .min(1, { error: REQUIRED })
     .max(max, { error: MAX })
-    .refine((v) => !CONTROL_CHARS.test(v), { error: 'validation.invalid' });
+    .refine((v) => !CONTROL_CHARS.test(v), { error: INVALID });
 
 /** Optional text: empty input is sent as null, so the backend never sees "" for an unset field. */
 export const optionalText = (max: number) =>
@@ -44,7 +49,20 @@ export const optionalText = (max: number) =>
     .string()
     .trim()
     .max(max, { error: MAX })
-    .refine((v) => !CONTROL_CHARS.test(v), { error: 'validation.invalid' })
+    .refine((v) => !CONTROL_CHARS.test(v), { error: INVALID })
+    .transform((v) => (v === '' ? null : v));
+
+/** Optional text from a textarea: may have line breaks, sent as \n. */
+export const optionalMultilineText = (max: number) =>
+  z
+    .string()
+    .transform((v) => v.replace(/\r\n?/g, '\n').trim())
+    .pipe(
+      z
+        .string()
+        .max(max, { error: MAX })
+        .refine((v) => !CONTROL_CHARS_IN_TEXTAREA.test(v), { error: INVALID }),
+    )
     .transform((v) => (v === '' ? null : v));
 
 const optionalPattern = (regex: RegExp, key: string) =>
@@ -149,7 +167,7 @@ export const profileSchema = z.object({
   name: shopName,
   nameEn: optionalText(120),
   phone: optionalPattern(/^0[0-9]{8,9}$/, 'validation.pattern.phone'),
-  address: optionalText(500),
+  address: optionalMultilineText(500),
   taxId: optionalPattern(/^[0-9]{13}$/, 'validation.pattern.taxId'),
   defaultLocale: locale,
   slug,
@@ -160,37 +178,56 @@ export const themeSchema = z.object({
   primaryHex: optionalPattern(/^#[0-9A-Fa-f]{6}$/, 'validation.pattern.hex'),
 });
 
-/** BR-C7: an enabled method must carry its details. */
+const PAYMENT_DETAILS = {
+  promptpayId: optionalPattern(/^(0[0-9]{9}|[0-9]{13})$/, 'validation.pattern.promptpay'),
+  promptpayAccountName: optionalText(120),
+  bankCode: optionalText(10),
+  bankName: optionalText(100),
+  bankAccountName: optionalText(120),
+  bankAccountNo: optionalPattern(/^[0-9]{10,15}$/, 'validation.pattern.bankAccount'),
+};
+
+/**
+ * BR-C7: an enabled method must carry its details. The fields of a method that is off are hidden, so a
+ * half-typed value there is dropped instead of blocking the save with an error nobody can see.
+ */
 export const paymentSettingsSchema = z
   .object({
     cashEnabled: z.boolean(),
     promptpayEnabled: z.boolean(),
-    promptpayId: optionalPattern(/^(0[0-9]{9}|[0-9]{13})$/, 'validation.pattern.promptpay'),
-    promptpayAccountName: optionalText(120),
+    promptpayId: z.string(),
+    promptpayAccountName: z.string(),
     bankTransferEnabled: z.boolean(),
-    bankCode: optionalText(10),
-    bankName: optionalText(100),
-    bankAccountName: optionalText(120),
-    bankAccountNo: optionalPattern(/^[0-9]{10,15}$/, 'validation.pattern.bankAccount'),
+    bankCode: z.string(),
+    bankName: z.string(),
+    bankAccountName: z.string(),
+    bankAccountNo: z.string(),
     slipUploadEnabled: z.boolean(),
   })
-  .superRefine((v, ctx) => {
-    const need = (field: keyof typeof v) => {
-      if (v[field] === null) {
-        ctx.addIssue({ code: 'custom', path: [field], message: REQUIRED });
-      }
+  .transform((v, ctx) => {
+    const detail = (field: keyof typeof PAYMENT_DETAILS, enabled: boolean, required = false) => {
+      const parsed = PAYMENT_DETAILS[field].safeParse(v[field]);
+      const message = !parsed.success
+        ? (parsed.error.issues[0]?.message ?? INVALID)
+        : required && parsed.data === null
+          ? REQUIRED
+          : null;
+      if (enabled && message) ctx.addIssue({ code: 'custom', path: [field], message });
+      return parsed.data ?? null;
     };
-    if (v.promptpayEnabled) {
-      need('promptpayId');
-    }
-    if (v.bankTransferEnabled) {
-      need('bankName');
-      need('bankAccountName');
-      need('bankAccountNo');
-    }
+    const { promptpayEnabled, bankTransferEnabled } = v;
+    return {
+      ...v,
+      promptpayId: detail('promptpayId', promptpayEnabled, true),
+      promptpayAccountName: detail('promptpayAccountName', promptpayEnabled),
+      bankCode: detail('bankCode', bankTransferEnabled),
+      bankName: detail('bankName', bankTransferEnabled, true),
+      bankAccountName: detail('bankAccountName', bankTransferEnabled, true),
+      bankAccountNo: detail('bankAccountNo', bankTransferEnabled, true),
+    };
   });
 
-const time = z.string().regex(TIME, { error: 'validation.invalid' }).nullable();
+const time = z.string().regex(TIME, { error: INVALID }).nullable();
 
 export const businessHourSchema = z
   .object({ dayOfWeek: z.number().int().min(1).max(7), closed: z.boolean(), open: time, close: time })
@@ -238,7 +275,7 @@ const phoneOrEmail = requiredText(254).transform((value, ctx): { phone: string }
   const isEmail = value.includes('@');
   const parsed = (isEmail ? email : phone).safeParse(digitsOnly(value));
   if (!parsed.success) {
-    ctx.addIssue({ code: 'custom', message: parsed.error.issues[0]?.message ?? 'validation.invalid' });
+    ctx.addIssue({ code: 'custom', message: parsed.error.issues[0]?.message ?? INVALID });
     return z.NEVER;
   }
   return isEmail ? { email: parsed.data } : { phone: parsed.data };

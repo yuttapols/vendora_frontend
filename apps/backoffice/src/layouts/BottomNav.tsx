@@ -20,7 +20,9 @@ export function BottomNav({ items, onMore }: { items: MenuItem[]; onMore: () => 
             key={item.key}
             to={item.to}
             end
-            className={({ isActive }) => cn(cell, isActive ? 'text-primary' : 'text-muted-foreground')}
+            className={({ isActive }) =>
+              cn(cell, isActive ? 'text-primary-readable' : 'text-muted-foreground')
+            }
           >
             <MenuIcon name={item.icon} />
             <span className="max-w-full truncate px-1">{t(`nav:${item.labelKey}`)}</span>

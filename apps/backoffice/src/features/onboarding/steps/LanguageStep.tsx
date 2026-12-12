@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { putProfile } from '../../settings/api';
 import { settingsKeys, useProfile } from '../../settings/queries';
-import { Loading } from '../../settings/SettingsLayout';
+import { Pending } from '../../settings/SettingsLayout';
 import { useSave } from '../../settings/useSave';
 import type { Profile } from '../../settings/schema';
 import type { StepProps } from './types';
@@ -11,13 +11,14 @@ import type { StepProps } from './types';
 /** The storefront's first language for new visitors (companies.default_locale). */
 export function LanguageStep({ onNext, actions }: StepProps) {
   const { t } = useTranslation('onboarding');
-  const { data } = useProfile();
+  const query = useProfile();
+  const { data } = query;
   const [locale, setLocale] = useState<'th' | 'en'>('th');
   useEffect(() => {
     if (data) setLocale(data.defaultLocale === 'en' ? 'en' : 'th');
   }, [data]);
   const save = useSave((p: Profile) => putProfile(p), settingsKeys.profile);
-  if (!data) return <Loading />;
+  if (!data) return <Pending query={query} />;
   return (
     <div className="flex flex-col gap-4">
       <div role="radiogroup" aria-label={t('steps.language')} className="grid gap-3 sm:grid-cols-2">

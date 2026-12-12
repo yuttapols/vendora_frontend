@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { Button } from './button';
+import { Dialog, DialogContent, DialogTitle } from './dialog';
 import { ColorPicker } from './color-picker';
 import { FormField } from './form-field';
 import { Input } from './input';
@@ -28,6 +29,20 @@ describe('base components', () => {
       </FormField>,
     );
     expect(screen.getByLabelText('Name').getAttribute('aria-invalid')).toBeNull();
+  });
+
+  it('dialog_tallerThanTheScreen_scrollsInside', () => {
+    const view = render(
+      <Dialog open>
+        <DialogContent aria-describedby={undefined}>
+          <DialogTitle>Long</DialogTitle>
+        </DialogContent>
+      </Dialog>,
+    );
+    const cls = screen.getByRole('dialog').className;
+    expect(cls).toContain('overflow-y-auto');
+    expect(cls).toContain('max-h-[calc(100dvh-2rem)]');
+    view.unmount(); // an open dialog keeps the focus
   });
 
   it('button_usesThemeTokensNotBrandColours', () => {

@@ -210,7 +210,7 @@ export function SignupForm({ baseDomain }: { baseDomain: string }) {
         {t('haveAccount')}{' '}
         <a
           href="/admin/login"
-          className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline"
+          className="inline-flex min-h-11 items-center font-semibold text-primary-readable hover:underline"
         >
           {tc('login')}
         </a>

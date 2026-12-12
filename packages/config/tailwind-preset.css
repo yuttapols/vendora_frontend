@@ -5,6 +5,9 @@
 :root {
   --primary: #2563eb;
   --on-primary: #ffffff;
+  --primary-text: #2563eb;
+  --primary-text-dark: #60a5fa;
+  --primary-hover: #1d4ed8;
   --accent: #14b8a6;
   --ring: #60a5fa;
   --background: #f8fafc;
@@ -39,6 +42,7 @@
   --color-primary-900: var(--primary-900);
   --color-primary-950: var(--primary-950);
   --color-on-primary: var(--on-primary);
+  --color-primary-hover: var(--primary-hover);
   --color-accent: var(--accent);
   --color-ring: var(--ring);
   --color-background: var(--background);
@@ -64,6 +68,17 @@
   --breakpoint-md: 48rem;
   --breakpoint-lg: 64rem;
   --radius-card: 0.75rem;
+}
+
+/*
+ * The shop colour as text (links, icons, active tab). `text-primary` can be unreadable: a shop may pick pale
+ * yellow. --primary itself is only for filled areas with --on-primary on top.
+ */
+@utility text-primary-readable {
+  color: var(--primary-text);
+  .dark & {
+    color: var(--primary-text-dark);
+  }
 }
 
 /*

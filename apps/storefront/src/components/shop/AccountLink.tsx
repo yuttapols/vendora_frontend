@@ -16,7 +16,7 @@ export function AccountLink({ slug }: { slug: string }) {
   useEffect(() => void session.restore(), [session]);
 
   const action =
-    'inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm font-semibold text-primary hover:bg-muted';
+    'inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm font-semibold text-primary-readable hover:bg-muted';
   if (status === 'unknown') return null;
   if (status === 'guest') {
     return (

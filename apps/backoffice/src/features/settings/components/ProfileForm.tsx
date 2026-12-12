@@ -17,7 +17,7 @@ const SLUG_REASON: Record<string, string> = {
 
 type SlugState = { kind: 'idle' } | { kind: 'checking' } | { kind: 'ok' } | { kind: 'bad'; key: string };
 
-/** Shop profile; `compact` (wizard) shows name, English name and slug only. */
+/** Shop profile; `compact` (wizard) shows only what the first step needs. */
 export function ProfileForm({
   initial,
   onSave,
@@ -141,16 +141,18 @@ export function ProfileForm({
         </p>
       ) : null}
 
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField label={t('profile.phone')} error={fieldText(msg, errors.phone?.message)}>
+          <Input type="tel" inputMode="tel" autoComplete="tel" maxLength={10} {...register('phone')} />
+        </FormField>
+        {compact ? null : (
+          <FormField label={t('profile.taxId')} error={fieldText(msg, errors.taxId?.message)}>
+            <Input inputMode="numeric" maxLength={13} {...register('taxId')} />
+          </FormField>
+        )}
+      </div>
       {compact ? null : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <FormField label={t('profile.phone')} error={fieldText(msg, errors.phone?.message)}>
-              <Input type="tel" inputMode="tel" autoComplete="tel" maxLength={10} {...register('phone')} />
-            </FormField>
-            <FormField label={t('profile.taxId')} error={fieldText(msg, errors.taxId?.message)}>
-              <Input inputMode="numeric" maxLength={13} {...register('taxId')} />
-            </FormField>
-          </div>
           <FormField label={t('profile.address')} error={fieldText(msg, errors.address?.message)}>
             <Textarea rows={3} maxLength={500} autoComplete="street-address" {...register('address')} />
           </FormField>

@@ -48,4 +48,16 @@ describe('PaymentForm', () => {
       bankAccountNo: null,
     });
   });
+
+  it('payment_halfTypedNumberInAMethodTurnedOff_doesNotBlockSaving', async () => {
+    const onSave = vi.fn(async (_value: unknown) => {});
+    const user = userEvent.setup();
+    renderRoute(<PaymentForm initial={initial} onSave={onSave} />);
+    fireEvent.click(screen.getByRole('switch', { name: 'พร้อมเพย์' }));
+    await user.type(await screen.findByLabelText('หมายเลขพร้อมเพย์'), '12345');
+    fireEvent.click(screen.getByRole('switch', { name: 'พร้อมเพย์' }));
+    await user.click(screen.getByRole('button', { name: 'บันทึก' }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0]?.[0]).toMatchObject({ promptpayEnabled: false, promptpayId: null });
+  });
 });

@@ -1,6 +1,7 @@
 import { cn } from '@vendora/ui';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet } from 'react-router';
+import { LoadFailed } from '../../app/LoadFailed';
 
 const TABS = ['profile', 'hours', 'payment', 'theme'] as const;
 
@@ -59,4 +60,9 @@ export function Loading() {
       {t('loading')}
     </p>
   );
+}
+
+/** What a page shows while its query has no data yet: loading, or the error with a retry button. */
+export function Pending({ query }: { query: { error: unknown; refetch: () => unknown } }) {
+  return query.error ? <LoadFailed error={query.error} onRetry={() => void query.refetch()} /> : <Loading />;
 }

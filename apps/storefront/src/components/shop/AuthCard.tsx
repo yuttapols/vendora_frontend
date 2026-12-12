@@ -12,7 +12,7 @@ export function AuthCard({ slug, children }: { slug: string; children: ReactNode
       <Link
         href={`/s/${slug}`}
         prefetch={false}
-        className="inline-flex min-h-11 items-center self-center px-2 text-sm font-semibold text-primary hover:underline"
+        className="inline-flex min-h-11 items-center self-center px-2 text-sm font-semibold text-primary-readable hover:underline"
       >
         {t('auth.backToShop')}
       </Link>

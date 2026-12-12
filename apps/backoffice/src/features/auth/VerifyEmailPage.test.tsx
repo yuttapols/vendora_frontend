@@ -1,5 +1,6 @@
 import { ApiError } from '@vendora/api-client';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as authApi from './api';
@@ -35,5 +36,20 @@ describe('VerifyEmailPage', () => {
     );
     expect(await screen.findByTestId('link-expired')).toBeTruthy();
     expect(authApi.verifyEmail).not.toHaveBeenCalled();
+  });
+
+  it('resend_notReached_saysSoInsteadOfConfirming', async () => {
+    history.replaceState(null, '', '/admin/verify-email');
+    vi.mocked(authApi.resendVerification).mockRejectedValueOnce(
+      new ApiError(429, 'ER-000-007', 'ช้าลงหน่อย', null),
+    );
+    render(
+      <MemoryRouter>
+        <VerifyEmailPage />
+      </MemoryRouter>,
+    );
+    await userEvent.type(await screen.findByLabelText(/อีเมล/), 'owner@shop.test');
+    await userEvent.click(screen.getByRole('button', { name: 'ส่งลิงก์ยืนยันใหม่' }));
+    expect(await screen.findByText('ช้าลงหน่อย')).toBeTruthy();
   });
 });

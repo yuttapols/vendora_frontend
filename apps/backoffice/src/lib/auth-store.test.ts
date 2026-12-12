@@ -1,3 +1,4 @@
+import { ApiError } from '@vendora/api-client';
 import { describe, expect, it, vi } from 'vitest';
 import { meFixture } from '../test/fixtures';
 import { createAuthStore, type AuthApi } from './auth-store';
@@ -36,10 +37,26 @@ describe('auth store', () => {
     expect(api.me).not.toHaveBeenCalled();
   });
 
-  it('bootstrap_meFails_becomesAnonymous', async () => {
-    const store = createAuthStore(fakeApi({ me: vi.fn(async () => Promise.reject(new Error('x'))) }));
+  it('bootstrap_meRefused_becomesAnonymous', async () => {
+    const refused = new ApiError(401, '401', 'login', null);
+    const store = createAuthStore(fakeApi({ me: vi.fn(async () => Promise.reject(refused)) }));
     await store.getState().bootstrap();
     expect(store.getState()).toMatchObject({ status: 'anonymous', accessToken: null });
+  });
+
+  it('bootstrap_serverUnreachable_canBeRetriedWithoutLoggingOut', async () => {
+    const refresh = vi
+      .fn<AuthApi['refresh']>()
+      .mockRejectedValueOnce(new TypeError('offline'))
+      .mockRejectedValueOnce(new ApiError(429, 'ER-000-007', 'slow down', null))
+      .mockResolvedValue('access-1');
+    const store = createAuthStore(fakeApi({ refresh }));
+    await store.getState().bootstrap();
+    expect(store.getState().status).toBe('unreachable');
+    await store.getState().bootstrap();
+    expect(store.getState().status).toBe('unreachable');
+    await store.getState().bootstrap();
+    expect(store.getState().status).toBe('authenticated');
   });
 
   it('login_setsSessionAndLoadsMe', async () => {
@@ -67,11 +84,29 @@ describe('auth store', () => {
     expect(store.getState()).toMatchObject({ status: 'anonymous', accessToken: null, me: null });
   });
 
-  it('logout_clearsTokenEvenWhenServerFails', async () => {
+  it('logout_serverNotReached_failsAndKeepsSession', async () => {
+    // the refresh cookie is still valid, so the next person at this computer would be logged in
     const store = createAuthStore(fakeApi({ logout: vi.fn(async () => Promise.reject(new Error('down'))) }));
     await store.getState().bootstrap();
+    await expect(store.getState().logout()).rejects.toThrow('down');
+    expect(store.getState()).toMatchObject({ status: 'authenticated', accessToken: 'access-1' });
+  });
+
+  it('logout_sessionAlreadyGone_countsAsLoggedOut', async () => {
+    const gone = new ApiError(401, '401', 'login', null);
+    const store = createAuthStore(fakeApi({ logout: vi.fn(async () => Promise.reject(gone)) }));
+    await store.getState().bootstrap();
     await store.getState().logout();
-    expect(store.getState().accessToken).toBeNull();
+    expect(store.getState()).toMatchObject({ status: 'anonymous', accessToken: null, me: null });
+  });
+
+  it('adoptSession_meFails_neverMixesOldUserWithNewToken', async () => {
+    const me = vi.fn(async () => meFixture('ADMIN_COMPANY'));
+    const store = createAuthStore(fakeApi({ me }));
+    await store.getState().bootstrap();
+    me.mockRejectedValueOnce(new TypeError('offline'));
+    await expect(store.getState().adoptSession({ accessToken: 'other-user' })).rejects.toThrow('offline');
+    expect(store.getState()).toMatchObject({ status: 'anonymous', me: null });
   });
 
   it('neverPersistsTokenToWebStorage', async () => {

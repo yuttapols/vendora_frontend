@@ -71,7 +71,7 @@ export function CustomerLoginForm({
       <button
         type="button"
         onClick={onForgot}
-        className="min-h-11 self-center px-2 text-sm font-semibold text-primary hover:underline"
+        className="min-h-11 self-center px-2 text-sm font-semibold text-primary-readable hover:underline"
       >
         {t('forgot')}
       </button>
