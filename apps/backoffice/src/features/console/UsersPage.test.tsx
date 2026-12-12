@@ -1,7 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApiError } from '@vendora/api-client';
-import { Toaster } from '@vendora/ui';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { authStore } from '../../lib/auth-store';
 import { meFixture } from '../../test/fixtures';
@@ -27,7 +26,6 @@ describe('UsersPage', () => {
     renderRoute(
       <>
         <UsersPage />
-        <Toaster />
       </>,
     );
   });

@@ -1,6 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Toaster } from '@vendora/ui';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { authStore } from '../../lib/auth-store';
 import { meFixture } from '../../test/fixtures';
@@ -43,7 +42,6 @@ function renderPage() {
   return renderRoute(
     <>
       <ShopDetailPage />
-      <Toaster />
     </>,
     { path: '/console/shops/:id', at: '/console/shops/7' },
   );

@@ -1,5 +1,5 @@
 import { ApiError } from '@vendora/api-client';
-import { Button, Form, FormField, only, useZodForm, Input } from '@vendora/ui';
+import { Button, Form, FormField, only, useZodForm, Input, toast, Notice } from '@vendora/ui';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -9,7 +9,7 @@ import { isRefused } from '../../lib/api';
 import { authStore } from '../../lib/auth-store';
 import { errorText, fieldText, useMsg } from '../../lib/messages';
 import { resendVerification, verifyEmail } from './api';
-import { AuthLayout, FormAlert } from './AuthLayout';
+import { AuthLayout } from './AuthLayout';
 import { landingPath } from './landing';
 import { LinkExpired } from './LinkExpired';
 import { forgotFormSchema } from './schema';
@@ -51,7 +51,9 @@ export function VerifyEmailPage() {
         <LinkExpired action={<ResendVerification />} />
       ) : (
         <div className="flex flex-col gap-4">
-          <FormAlert>{state.message}</FormAlert>
+          <Notice tone="danger" role="alert">
+            {state.message}
+          </Notice>
           {token ? (
             <Button className="w-full" onClick={() => void run(token)}>
               {t('retry')}
@@ -69,7 +71,6 @@ function ResendVerification() {
   const { t } = useTranslation('auth');
   const msg = useMsg();
   const [sent, setSent] = useState(false);
-  const [failure, setFailure] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -79,12 +80,12 @@ function ResendVerification() {
   });
 
   async function onSubmit(values: ResendForm) {
-    setFailure(null);
+    toast.clear();
     try {
       await resendVerification(values.email);
     } catch (error) {
       // a refusal looks like success: the page must not reveal which emails signed up
-      if (!isRefused(error)) return setFailure(errorText(error, t('networkError')));
+      if (!isRefused(error)) return toast.error(errorText(error, t('networkError')));
     }
     setSent(true);
   }
@@ -103,7 +104,6 @@ function ResendVerification() {
       onSubmit={handleSubmit(onSubmit)}
       className="flex w-full flex-col gap-3 text-left"
     >
-      {failure ? <FormAlert>{failure}</FormAlert> : null}
       <FormField required label={t('fields.email')} error={fieldText(msg, errors.email?.message)}>
         <Input
           type="email"

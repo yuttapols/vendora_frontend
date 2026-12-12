@@ -1,5 +1,5 @@
 import { ApiError } from '@vendora/api-client';
-import { Button, Form, FormField, useZodForm } from '@vendora/ui';
+import { Button, Form, FormField, useZodForm, toast } from '@vendora/ui';
 import { CircleCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,7 +7,7 @@ import { Link } from 'react-router';
 import type { z } from 'zod';
 import { errorText, fieldText, useMsg } from '../../lib/messages';
 import { resetPassword } from './api';
-import { AuthLayout, FormAlert } from './AuthLayout';
+import { AuthLayout } from './AuthLayout';
 import { LinkExpired } from './LinkExpired';
 import { PasswordInput } from './PasswordInput';
 import { PasswordRules } from './PasswordRules';
@@ -22,7 +22,6 @@ export function ResetPasswordPage() {
   const msg = useMsg();
   const token = useUrlToken();
   const [state, setState] = useState<'form' | 'done' | 'expired'>(token ? 'form' : 'expired');
-  const [formError, setFormError] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -35,7 +34,7 @@ export function ResetPasswordPage() {
 
   async function onSubmit(values: ResetForm) {
     if (!token) return;
-    setFormError(null);
+    toast.clear();
     try {
       await resetPassword(token, values.newPassword);
       setState('done');
@@ -44,7 +43,7 @@ export function ResetPasswordPage() {
       if (error instanceof ApiError && error.errorCode === 'ER-001-008') {
         return void showErrors({ newPassword: error.displayMessage });
       }
-      setFormError(errorText(error, t('networkError')));
+      toast.error(errorText(error, t('networkError')));
     }
   }
 
@@ -76,7 +75,6 @@ export function ResetPasswordPage() {
           onSubmit={handleSubmit(onSubmit)}
           className="flex flex-col gap-4"
         >
-          {formError ? <FormAlert>{formError}</FormAlert> : null}
           <FormField
             required
             label={t('fields.newPassword')}

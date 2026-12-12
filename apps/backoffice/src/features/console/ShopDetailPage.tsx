@@ -79,7 +79,7 @@ function ShopDetail({ id }: { id: number }) {
       toast.success(msg('success.company.suspended'));
       await refresh();
     },
-    onError: (e) => void popup.error(errorText(e, t('failed'))),
+    onError: (e) => toast.error(errorText(e, t('failed'))),
   });
   const activate = useMutation({
     mutationFn: () => activateCompany(id),
@@ -87,7 +87,7 @@ function ShopDetail({ id }: { id: number }) {
       toast.success(msg('success.company.activated'));
       await refresh();
     },
-    onError: (e) => void popup.error(errorText(e, t('failed'))),
+    onError: (e) => toast.error(errorText(e, t('failed'))),
   });
   const reset = useMutation({
     mutationFn: () => resetOwnerPassword(id),
@@ -95,7 +95,7 @@ function ShopDetail({ id }: { id: number }) {
       toast.success(msg('success.email.sent'));
       await queryClient.invalidateQueries({ queryKey: consoleKeys.companyAudit(id) });
     },
-    onError: (e) => void popup.error(errorText(e, t('failed'))),
+    onError: (e) => toast.error(errorText(e, t('failed'))),
   });
 
   if (error) {

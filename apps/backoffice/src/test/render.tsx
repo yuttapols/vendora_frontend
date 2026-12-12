@@ -3,6 +3,7 @@ import { render } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { Popups } from '../app/Popups';
+import { Toasts } from '../app/Toasts';
 
 export function LocationProbe() {
   const loc = useLocation();
@@ -26,6 +27,7 @@ export function renderRoute(
         </Routes>
       </MemoryRouter>
       <Popups />
+      <Toasts />
     </QueryClientProvider>,
   );
 }

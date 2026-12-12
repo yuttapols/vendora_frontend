@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Toasts } from '../app/Toasts';
 import { Popups } from '../app/Popups';
 import { authStore } from '../lib/auth-store';
 import { meFixture } from '../test/fixtures';
@@ -24,6 +25,7 @@ function renderBar() {
         <Route path="*" element={<LocationProbe />} />
       </Routes>
       <Popups />
+      <Toasts />
     </MemoryRouter>,
   );
 }

@@ -1,4 +1,5 @@
 import createClient, { type Client } from 'openapi-fetch';
+import { tracked } from './activity';
 import { readJson, toApiError } from './errors';
 import type { paths } from './schema';
 
@@ -66,7 +67,10 @@ export function createApiClient(opts: ApiClientOptions): ApiClient {
     return response;
   }
 
-  return createClient<paths>({ baseUrl: opts.baseUrl, fetch: apiFetch });
+  return createClient<paths>({
+    baseUrl: opts.baseUrl,
+    fetch: (request) => tracked(request, () => apiFetch(request)),
+  });
 }
 
 type DataOf<R> = R extends { data?: infer Body } ? (Body extends { data?: infer D } ? D : undefined) : never;

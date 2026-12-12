@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient, type QueryKey } from '@tanstack/react-query';
-import { popup, toast } from '@vendora/ui';
+import { toast } from '@vendora/ui';
 import { useTranslation } from 'react-i18next';
 import { errorText, msg } from '../../lib/messages';
 import { settingsKeys } from './queries';
@@ -25,7 +25,7 @@ export function useSave<T>(
       ]);
     },
     onError: (error) => {
-      if (!inlineError) void popup.error(errorText(error, t('networkError')));
+      if (!inlineError) toast.error(errorText(error, t('networkError')));
     },
   });
 }

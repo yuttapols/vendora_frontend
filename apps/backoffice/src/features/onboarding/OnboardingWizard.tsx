@@ -2,7 +2,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '@vendora/api-client';
 import { Button, Card, cn, toast } from '@vendora/ui';
 import { Check } from 'lucide-react';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Brand } from '../../app/Brand';
@@ -40,7 +39,6 @@ export function OnboardingWizard() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [params, setParams] = useSearchParams();
-  const [notice, setNotice] = useState<string | null>(null);
   const status = useQuery({ queryKey: settingsKeys.onboarding, queryFn: getOnboarding });
   const raw = params.get('step');
   const step: Step = isStep(raw) ? raw : 'profile';
@@ -51,7 +49,6 @@ export function OnboardingWizard() {
     window.scrollTo?.({ top: 0 });
   };
   const onNext = () => {
-    setNotice(null);
     const next = STEPS[index + 1];
     if (next) go(next);
   };
@@ -64,7 +61,7 @@ export function OnboardingWizard() {
       navigate('/', { replace: true });
     },
     onError: (error) => {
-      setNotice(errorText(error, t('publish.failed')));
+      toast.error(errorText(error, t('publish.failed')));
       if (error instanceof ApiError && error.errorCode === 'ER-002-007') go('payment');
     },
   });
@@ -145,14 +142,6 @@ export function OnboardingWizard() {
             {t(`steps.${step}`)}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">{t(`intro.${step}`)}</p>
-          {notice ? (
-            <p
-              role="alert"
-              className="mt-4 rounded-control border border-danger/20 bg-danger-soft px-3 py-2 text-sm text-danger"
-            >
-              {notice}
-            </p>
-          ) : null}
           <div className="mt-6">
             {step === 'profile' && <ProfileStep onNext={onNext} actions={actions} />}
             {step === 'logo' && <LogoStep onNext={onNext} actions={actions} />}

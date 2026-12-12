@@ -19,12 +19,12 @@ export function StaffRowActions({ staff }: { staff: Staff }) {
       toast.success(msg('success.staff.updated'));
       await queryClient.invalidateQueries({ queryKey: staffKey });
     },
-    onError: (error) => void popup.error(errorText(error, t('failed'))),
+    onError: (error) => toast.error(errorText(error, t('failed'))),
   });
   const resend = useMutation({
     mutationFn: () => resendInvite(id),
     onSuccess: () => toast.success(msg('success.email.sent')),
-    onError: (error) => void popup.error(errorText(error, t('failed'))),
+    onError: (error) => toast.error(errorText(error, t('failed'))),
   });
 
   async function disable() {

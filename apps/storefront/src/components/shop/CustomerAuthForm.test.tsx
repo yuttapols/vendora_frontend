@@ -53,7 +53,7 @@ describe('CustomerAuthForm', () => {
     type('เบอร์โทรหรืออีเมล', 'a@b.co');
     type('รหัสผ่าน', 'nope');
     fireEvent.click(screen.getByRole('button', { name: 'เข้าสู่ระบบ' }));
-    expect((await screen.findByRole('alert')).textContent).toBe('ข้อมูลเข้าสู่ระบบไม่ถูกต้อง');
+    expect(await screen.findByText('ข้อมูลเข้าสู่ระบบไม่ถูกต้อง')).toBeTruthy();
   });
 
   async function registerAgain(identifier: string) {

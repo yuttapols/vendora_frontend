@@ -4,6 +4,7 @@ import { ApiError, takeUrlToken, validation } from '@vendora/api-client';
 import { Button, buttonVariants } from '@vendora/ui/button';
 import { Form, useZodForm } from '@vendora/ui/form';
 import { FormField } from '@vendora/ui/form-field';
+import { toast } from '@vendora/ui/toast';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -12,7 +13,7 @@ import { customerSession } from '../../lib/customer-session';
 import { errorText, fieldText, useMsg } from '../../lib/messages';
 import { PasswordInput } from '../PasswordInput';
 import { PasswordRules } from '../PasswordRules';
-import { AuthCard, FormAlert } from './AuthCard';
+import { AuthCard } from './AuthCard';
 
 type FormInput = z.input<typeof validation.resetPasswordFormSchema>;
 
@@ -32,7 +33,6 @@ export function CustomerResetForm({ slug }: { slug: string }) {
   // null until the browser has read the link: the server must not render the token or call it invalid.
   const [token, setToken] = useState<string | null>(null);
   const [result, setResult] = useState<'done' | 'expired' | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -50,7 +50,7 @@ export function CustomerResetForm({ slug }: { slug: string }) {
 
   async function onSubmit({ newPassword }: FormInput) {
     if (!token) return;
-    setFailure(null);
+    toast.clear();
     try {
       await customerSession(slug).resetPassword(token, newPassword);
       setResult('done');
@@ -59,7 +59,7 @@ export function CustomerResetForm({ slug }: { slug: string }) {
       if (error instanceof ApiError && error.errorCode === 'ER-001-008') {
         return void showErrors({ newPassword: error.displayMessage });
       }
-      setFailure(errorText(error, tc('failed')));
+      toast.error(errorText(error, tc('failed')));
     }
   }
 
@@ -82,7 +82,6 @@ export function CustomerResetForm({ slug }: { slug: string }) {
           onSubmit={handleSubmit(onSubmit)}
           className="flex flex-col gap-4"
         >
-          {failure ? <FormAlert>{failure}</FormAlert> : null}
           <FormField
             required
             label={t('reset.newPassword')}

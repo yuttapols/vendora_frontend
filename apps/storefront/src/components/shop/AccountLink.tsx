@@ -1,6 +1,7 @@
 'use client';
 
 import { popup } from '@vendora/ui/popup';
+import { toast } from '@vendora/ui/toast';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useEffect, useSyncExternalStore } from 'react';
@@ -21,7 +22,7 @@ export function AccountLink({ slug }: { slug: string }) {
     try {
       await session.logout();
     } catch (error) {
-      void popup.error(errorText(error, tc('failed')));
+      toast.error(errorText(error, tc('failed')));
     }
   }
 

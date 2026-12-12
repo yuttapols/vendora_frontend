@@ -1,4 +1,4 @@
-import { Card, CardHeader, segmentedItem, segmentedList } from '@vendora/ui';
+import { Card, CardHeader, segmentedItem, segmentedList, LoadingDots } from '@vendora/ui';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet } from 'react-router';
 import { LoadFailed } from '../../app/LoadFailed';
@@ -52,9 +52,9 @@ export function SettingsSection({
 export function Loading() {
   const { t } = useTranslation();
   return (
-    <p role="status" className="p-6 text-center text-sm text-muted-foreground">
-      {t('loading')}
-    </p>
+    <div className="p-10">
+      <LoadingDots label={t('loading')} />
+    </div>
   );
 }
 

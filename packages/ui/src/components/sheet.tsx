@@ -1,6 +1,7 @@
 import { Dialog as SheetPrimitive } from 'radix-ui';
 import type { ComponentProps } from 'react';
 import { cn } from '../cn';
+import { ignoreToasts } from './toast';
 
 export const Sheet = SheetPrimitive.Root;
 export const SheetTrigger = SheetPrimitive.Trigger;
@@ -25,6 +26,7 @@ export function SheetContent({
     <SheetPrimitive.Portal>
       <SheetPrimitive.Overlay className="fixed inset-0 z-40 bg-black/50" />
       <SheetPrimitive.Content
+        onInteractOutside={ignoreToasts}
         className={cn(
           'fixed z-50 overflow-y-auto bg-surface p-4 shadow-xl focus:outline-none',
           sides[side],

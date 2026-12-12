@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Toaster } from '@vendora/ui';
 import { useEffect, useState, type ReactNode } from 'react';
+import { Busy } from './Busy';
 import { Popups } from './Popups';
+import { Toasts } from './Toasts';
 import { authStore } from '../lib/auth-store';
 import i18n, { applyAccountLocale, currentLocale } from '../lib/i18n';
 import { loadMessages } from '../lib/messages';
@@ -46,7 +47,8 @@ export function Providers({ children }: { children: ReactNode }) {
     <QueryClientProvider client={queryClient}>
       {children}
       <Popups />
-      <Toaster position="top-center" richColors />
+      <Toasts />
+      <Busy />
     </QueryClientProvider>
   );
 }

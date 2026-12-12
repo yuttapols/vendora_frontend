@@ -19,9 +19,11 @@
   },
   "notify": {
     "order": "New order A042",
-    "orderNote": "2 items · just now",
+    "orderNote": "2 items · Table 04",
     "slip": "1 slip to confirm",
-    "slipNote": "Table 07 · ฿240.00"
+    "slipNote": "Table 07 · ฿240.00",
+    "orderTime": "2 mins ago",
+    "slipTime": "15 mins ago"
   },
   "range": {
     "today": "Today",
@@ -200,13 +202,20 @@
     "phone": "Phone",
     "phoneError": "This phone number is not valid",
     "open": "Accept orders",
-    "popups": "Popups",
+    "popups": "Popup and toast",
     "confirm": "Ask first",
     "confirmTitle": "Delete this product?",
     "confirmBody": "This cannot be undone",
-    "error": "Error",
-    "errorText": "Could not save. Please try again",
+    "loading": "Loader"
+  },
+  "toast": {
+    "success": "Success",
+    "successText": "Saved",
+    "info": "Information",
+    "infoText": "You have a new message from a customer.",
     "warning": "Warning",
-    "warningText": "Bean sprouts are running low"
+    "warningText": "Bean sprouts are running low.",
+    "error": "Error",
+    "errorText": "Could not save. Please try again."
   }
 }

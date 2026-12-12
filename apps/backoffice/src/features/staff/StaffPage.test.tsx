@@ -1,7 +1,6 @@
 import { ApiError } from '@vendora/api-client';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Toaster } from '@vendora/ui';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { authStore } from '../../lib/auth-store';
 import { meFixture } from '../../test/fixtures';
@@ -46,7 +45,6 @@ function renderPage() {
   return renderRoute(
     <>
       <StaffPage />
-      <Toaster />
     </>,
   );
 }

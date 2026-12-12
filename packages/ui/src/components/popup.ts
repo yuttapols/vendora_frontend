@@ -1,6 +1,6 @@
 /**
- * The one way to show a popup, from anywhere: `popup.error(text)`, `popup.warning(text)` and
- * `if (await popup.confirm({ title }))`. A single PopupHost per app draws them. This file holds no UI, so a
+ * The one way to ask something, from anywhere: `if (await popup.confirm({ title }))`. Telling is toast's job.
+ * A single PopupHost per app draws it. This file holds no UI, so a
  * page that rarely needs a popup can load the host later.
  */
 export interface ConfirmOptions {
@@ -12,9 +12,8 @@ export interface ConfirmOptions {
   danger?: boolean;
 }
 
-export interface Popup extends Partial<ConfirmOptions> {
+export interface Popup extends ConfirmOptions {
   id: number;
-  kind: 'confirm' | 'warning' | 'error';
   close: (confirmed: boolean) => void;
 }
 
@@ -27,28 +26,20 @@ function set(next: readonly Popup[]) {
   listeners.forEach((l) => l());
 }
 
-function show(kind: Popup['kind'], options: Partial<ConfirmOptions>): Promise<boolean> {
+function confirm(options: ConfirmOptions): Promise<boolean> {
   return new Promise((resolve) => {
     const id = ++lastId;
     const close = (confirmed: boolean) => {
       set(queue.filter((p) => p.id !== id));
       resolve(confirmed);
     };
-    set([...queue, { ...options, id, kind, close }]);
+    set([...queue, { ...options, id, close }]);
   });
-}
-
-async function tell(kind: 'warning' | 'error', body: string, title?: string): Promise<void> {
-  // Two failed requests with one cause should not need two clicks.
-  if (queue.some((p) => p.kind === kind && p.body === body)) return;
-  await show(kind, { body, title });
 }
 
 export const popup = {
   /** True only when the person pressed the confirm button. */
-  confirm: (options: ConfirmOptions) => show('confirm', options),
-  warning: (body: string, title?: string) => tell('warning', body, title),
-  error: (body: string, title?: string) => tell('error', body, title),
+  confirm,
   /** Answers every open popup with "no". */
   closeAll: () => queue.forEach((p) => p.close(false)),
 };

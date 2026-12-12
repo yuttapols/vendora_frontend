@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { popup } from './popup';
 import { PopupHost } from './popup-host';
 
-const labels = { ok: 'OK', confirm: 'Yes', cancel: 'No', error: 'Failed', warning: 'Careful' };
+const labels = { confirm: 'Yes', cancel: 'No' };
 const ask = (open: () => Promise<unknown>) => {
   const answered = vi.fn();
   act(() => void open().then(answered));
@@ -35,27 +35,12 @@ describe('popup', () => {
     expect(answered).toHaveBeenCalledWith(false);
   });
 
-  it('errorAndWarning_haveATitleAndOneButton', async () => {
+  it('severalQuestions_areAskedOneAfterTheOther', async () => {
     render(<PopupHost labels={labels} />);
-    const answered = ask(() => popup.error('Server is busy'));
-    expect(screen.getByRole('alertdialog', { name: 'Failed' }).textContent).toContain('Server is busy');
-    expect(screen.queryByRole('button', { name: 'No' })).toBeNull();
-    await userEvent.click(screen.getByRole('button', { name: 'OK' }));
-    expect(answered).toHaveBeenCalledTimes(1);
-
-    ask(() => popup.warning('Stock is low'));
-    expect(screen.getByRole('alertdialog', { name: 'Careful' }).textContent).toContain('Stock is low');
-  });
-
-  it('severalPopups_areShownOneAfterTheOther_theSameErrorOnce', async () => {
-    render(<PopupHost labels={labels} />);
-    ask(() => popup.error('first'));
-    ask(() => popup.error('first'));
-    ask(() => popup.error('second'));
+    ask(() => popup.confirm({ title: 'First?' }));
+    ask(() => popup.confirm({ title: 'Second?' }));
     expect(screen.getAllByRole('alertdialog')).toHaveLength(1);
-    await userEvent.click(screen.getByRole('button', { name: 'OK' }));
-    expect(screen.getByRole('alertdialog').textContent).toContain('second');
-    await userEvent.click(screen.getByRole('button', { name: 'OK' }));
-    expect(screen.queryByRole('alertdialog')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'No' }));
+    expect(screen.getByRole('alertdialog', { name: 'Second?' })).toBeTruthy();
   });
 });

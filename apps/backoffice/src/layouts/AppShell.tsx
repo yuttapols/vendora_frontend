@@ -1,4 +1,4 @@
-import { popup } from '@vendora/ui';
+import { popup, toast } from '@vendora/ui';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet } from 'react-router';
@@ -26,7 +26,7 @@ export function AppShell() {
     try {
       await logout();
     } catch (error) {
-      void popup.error(errorText(error, t('auth:networkError')));
+      toast.error(errorText(error, t('auth:networkError')));
       return;
     }
     // Out of this app: the landing page belongs to the storefront.

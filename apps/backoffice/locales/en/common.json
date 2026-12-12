@@ -43,11 +43,8 @@
     "placeholderBody": "Today's sales, orders and payments will appear here in the next release. Meanwhile, set up your shop and invite your staff."
   },
   "popup": {
-    "ok": "OK",
     "confirm": "Confirm",
-    "cancel": "Cancel",
-    "error": "That did not work",
-    "warning": "Please check"
+    "cancel": "Cancel"
   },
   "breadcrumb": "Breadcrumb",
   "search": {
@@ -72,5 +69,13 @@
   "version": "Version {{version}}",
   "footer": "© {{year}} Vendora",
   "requiredNote": "Required",
-  "optional": "(optional)"
+  "optional": "(optional)",
+  "toast": {
+    "success": "Done",
+    "info": "Good to know",
+    "warning": "Please check",
+    "danger": "That did not work",
+    "now": "Just now",
+    "close": "Close notification"
+  }
 }

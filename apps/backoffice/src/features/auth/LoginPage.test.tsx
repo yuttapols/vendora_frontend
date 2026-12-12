@@ -3,6 +3,7 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Toasts } from '../../app/Toasts';
 import { authStore } from '../../lib/auth-store';
 import { meFixture } from '../../test/fixtures';
 import * as authApi from './api';
@@ -21,6 +22,7 @@ function renderLogin(path = '/login') {
         <Route path="/login" element={<LoginPage />} />
         <Route path="*" element={<Where />} />
       </Routes>
+      <Toasts />
     </MemoryRouter>,
   );
 }

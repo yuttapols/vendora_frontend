@@ -6,6 +6,7 @@ import { Form, only, useZodForm } from '@vendora/ui/form';
 import { FormField, RequiredMark } from '@vendora/ui/form-field';
 import { Input } from '@vendora/ui/input';
 import { CircleCheck } from 'lucide-react';
+import { toast } from '@vendora/ui/toast';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { z } from 'zod';
@@ -37,7 +38,6 @@ export function SignupForm({ baseDomain }: { baseDomain: string }) {
   const locale = useLocale();
   const msg = useMsg();
   const [sentTo, setSentTo] = useState<string | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
   const [slugEdited, setSlugEdited] = useState(false);
   const {
     register,
@@ -63,18 +63,18 @@ export function SignupForm({ baseDomain }: { baseDomain: string }) {
   const check = useSlugCheck(slug);
 
   async function onSubmit(values: FormOutput) {
-    setFailure(null);
+    toast.clear();
     try {
       await signup(values);
       setSentTo(values.email);
     } catch (error) {
-      if (!(error instanceof ApiError)) return setFailure(tc('failed'));
+      if (!(error instanceof ApiError)) return toast.error(tc('failed'));
       if (error.errorCode === 'ER-001-010') {
         return setError('email', { type: TAKEN, message: error.displayMessage }, { shouldFocus: true });
       }
       const field = FIELD_ERRORS[error.errorCode];
       const messages = field ? { [field]: error.displayMessage } : error.fieldErrors();
-      if (!showErrors(messages)) setFailure(errorText(error, tc('failed')));
+      if (!showErrors(messages)) toast.error(errorText(error, tc('failed')));
     }
   }
 
@@ -215,12 +215,6 @@ export function SignupForm({ baseDomain }: { baseDomain: string }) {
             </select>
           </FormField>
         </fieldset>
-
-        {failure ? (
-          <p role="alert" className="rounded-control bg-danger/10 p-3 text-sm text-danger">
-            {failure}
-          </p>
-        ) : null}
         <Button
           type="submit"
           className="min-h-12 text-base"

@@ -1,5 +1,5 @@
 import { takeLogin } from '@vendora/api-client';
-import { Button, Form, FormField, only, useZodForm, Input } from '@vendora/ui';
+import { Button, Form, FormField, only, useZodForm, Input, toast } from '@vendora/ui';
 import { MailCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +8,7 @@ import type { z } from 'zod';
 import { isRefused } from '../../lib/api';
 import { errorText, fieldText, useMsg } from '../../lib/messages';
 import { forgotPassword } from './api';
-import { AuthLayout, FormAlert } from './AuthLayout';
+import { AuthLayout } from './AuthLayout';
 import { forgotFormSchema } from './schema';
 
 type ForgotForm = z.output<typeof forgotFormSchema>;
@@ -21,7 +21,6 @@ export function ForgotPasswordPage() {
   const { t } = useTranslation('auth');
   const msg = useMsg();
   const [sent, setSent] = useState(false);
-  const [failure, setFailure] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -38,11 +37,11 @@ export function ForgotPasswordPage() {
   }, [setValue]);
 
   async function onSubmit(values: ForgotForm) {
-    setFailure(null);
+    toast.clear();
     try {
       await forgotPassword(values.email);
     } catch (error) {
-      if (!isRefused(error)) return setFailure(errorText(error, t('networkError')));
+      if (!isRefused(error)) return toast.error(errorText(error, t('networkError')));
     }
     setSent(true);
   }
@@ -72,7 +71,6 @@ export function ForgotPasswordPage() {
         onSubmit={handleSubmit(onSubmit)}
         className="flex flex-col gap-4"
       >
-        {failure ? <FormAlert>{failure}</FormAlert> : null}
         <FormField required label={t('fields.email')} error={fieldText(msg, errors.email?.message)}>
           <Input
             type="email"

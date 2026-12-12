@@ -49,7 +49,7 @@ export function UsersPage() {
       toast.success(msg('success.staff.updated'));
       await reload();
     },
-    onError: (e) => void popup.error(errorText(e, t('failed'))),
+    onError: (e) => toast.error(errorText(e, t('failed'))),
   });
 
   async function disable(user: AdminUser) {
@@ -175,7 +175,7 @@ function InviteAdminDialog({
         return void showErrors({ email: error.displayMessage });
       }
       if (!showErrors(error instanceof ApiError ? error.fieldErrors() : {}))
-        void popup.error(errorText(error, t('failed')));
+        toast.error(errorText(error, t('failed')));
     }
   }
 

@@ -16,11 +16,8 @@
   "retry": "Try again",
   "loadFailed": "This page could not be opened",
   "popup": {
-    "ok": "OK",
     "confirm": "Confirm",
-    "cancel": "Cancel",
-    "error": "That did not work",
-    "warning": "Please check"
+    "cancel": "Cancel"
   },
   "requiredNote": "Required",
   "passwordRules": {
@@ -30,5 +27,14 @@
     "met": "met",
     "missing": "not met yet"
   },
-  "forgotPassword": "Forgot password"
+  "forgotPassword": "Forgot password",
+  "toast": {
+    "success": "Done",
+    "info": "Good to know",
+    "warning": "Please check",
+    "danger": "That did not work",
+    "now": "Just now",
+    "close": "Close notification"
+  },
+  "loading": "Loading…"
 }

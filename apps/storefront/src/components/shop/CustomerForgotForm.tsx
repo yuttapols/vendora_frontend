@@ -5,12 +5,14 @@ import { Button } from '@vendora/ui/button';
 import { Form, only, useZodForm } from '@vendora/ui/form';
 import { FormField } from '@vendora/ui/form-field';
 import { Input } from '@vendora/ui/input';
+import { Notice } from '@vendora/ui/notice';
+import { toast } from '@vendora/ui/toast';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { z } from 'zod';
 import { customerSession } from '../../lib/customer-session';
 import { errorText, fieldText, useMsg } from '../../lib/messages';
-import { AuthCard, FormAlert } from './AuthCard';
+import { AuthCard } from './AuthCard';
 
 type FormInput = z.input<typeof validation.forgotPasswordSchema>;
 
@@ -29,7 +31,6 @@ export function CustomerForgotForm({
   const tc = useTranslations('common');
   const msg = useMsg();
   const [sent, setSent] = useState(false);
-  const [failure, setFailure] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -39,12 +40,12 @@ export function CustomerForgotForm({
   });
 
   async function onSubmit({ email }: FormInput) {
-    setFailure(null);
+    toast.clear();
     try {
       await customerSession(slug).forgotPassword(email);
       setSent(true);
     } catch (error) {
-      setFailure(errorText(error, tc('failed')));
+      toast.error(errorText(error, tc('failed')));
     }
   }
 
@@ -56,16 +57,15 @@ export function CustomerForgotForm({
         <p className="text-sm text-muted-foreground">{t('phoneOnly')}</p>
       </div>
       {sent ? (
-        <p role="status" className="rounded-lg bg-success/10 p-3 text-sm">
+        <Notice tone="success" role="status">
           {msg('success.email.sent')}
-        </p>
+        </Notice>
       ) : (
         <Form
           requiredNote={tc('requiredNote')}
           onSubmit={handleSubmit(onSubmit)}
           className="flex flex-col gap-4"
         >
-          {failure ? <FormAlert>{failure}</FormAlert> : null}
           <FormField required label={t('email')} error={fieldText(msg, errors.email?.message)}>
             <Input
               type="email"

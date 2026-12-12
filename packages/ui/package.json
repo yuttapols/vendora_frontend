@@ -15,8 +15,12 @@
     "./checklist": "./src/components/checklist.tsx",
     "./form": "./src/form.tsx",
     "./form-field": "./src/components/form-field.tsx",
+    "./loading": "./src/components/loading.tsx",
+    "./notice": "./src/components/notice.tsx",
     "./popup": "./src/components/popup.ts",
     "./popup-host": "./src/components/popup-host.tsx",
+    "./toast": "./src/components/toast.ts",
+    "./toaster": "./src/components/toaster.tsx",
     "./input": "./src/components/input.tsx",
     "./fonts.css": "./src/fonts.css"
   },

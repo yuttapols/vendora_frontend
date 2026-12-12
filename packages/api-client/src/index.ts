@@ -1,3 +1,4 @@
+export { activity } from './activity';
 export {
   createApiClient,
   unwrap,

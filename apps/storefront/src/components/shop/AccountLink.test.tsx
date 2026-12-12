@@ -51,6 +51,6 @@ describe('AccountLink', () => {
   it('logout_failed_isShown', async () => {
     session.logout.mockRejectedValueOnce(new TypeError('offline'));
     await askToLogout('ออกจากระบบ');
-    expect((await screen.findByRole('alertdialog')).textContent).toContain('ทำรายการไม่สำเร็จ');
+    expect(await screen.findByText('ทำรายการไม่สำเร็จ กรุณาลองใหม่')).toBeTruthy();
   });
 });

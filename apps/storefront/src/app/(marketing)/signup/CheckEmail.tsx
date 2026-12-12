@@ -2,6 +2,7 @@
 
 import { ApiError } from '@vendora/api-client';
 import { Button } from '@vendora/ui/button';
+import { toast } from '@vendora/ui/toast';
 import { MailCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
@@ -12,7 +13,6 @@ export function CheckEmail({ email, msg }: { email: string; msg: (key: string) =
   const t = useTranslations('signup.checkEmail');
   const tc = useTranslations('common');
   const heading = useRef<HTMLHeadingElement>(null);
-  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const [sending, setSending] = useState(false);
   const [wait, setWait] = useState(0);
 
@@ -28,10 +28,10 @@ export function CheckEmail({ email, msg }: { email: string; msg: (key: string) =
     setSending(true);
     try {
       await resendVerification(email);
-      setNotice({ ok: true, text: msg('success.email.sent') });
+      toast.success(msg('success.email.sent'));
     } catch (error) {
       if (error instanceof ApiError && error.retryAfter) setWait(error.retryAfter);
-      setNotice({ ok: false, text: errorText(error, tc('failed')) });
+      toast.error(errorText(error, tc('failed')));
     } finally {
       setSending(false);
     }
@@ -48,11 +48,6 @@ export function CheckEmail({ email, msg }: { email: string; msg: (key: string) =
       <Button variant="secondary" disabled={sending || wait > 0} onClick={() => void resend()}>
         {wait > 0 ? t('resendIn', { seconds: wait }) : t('resend')}
       </Button>
-      {notice ? (
-        <p role={notice.ok ? 'status' : 'alert'} className={notice.ok ? 'text-sm' : 'text-sm text-danger'}>
-          {notice.text}
-        </p>
-      ) : null}
     </section>
   );
 }

@@ -10,7 +10,6 @@ import {
   only,
   useZodForm,
   Input,
-  popup,
   toast,
 } from '@vendora/ui';
 import { useTranslation } from 'react-i18next';
@@ -54,7 +53,7 @@ export function InviteStaffDialog({
       const field = error instanceof ApiError ? FIELD_ERRORS[error.errorCode] : undefined;
       if (field && error instanceof ApiError) return void showErrors({ [field]: error.displayMessage });
       if (!showErrors(error instanceof ApiError ? error.fieldErrors() : {}))
-        void popup.error(errorText(error, t('failed')));
+        toast.error(errorText(error, t('failed')));
     }
   }
 

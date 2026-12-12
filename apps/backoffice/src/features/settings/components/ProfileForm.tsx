@@ -1,6 +1,6 @@
 import { ApiError } from '@vendora/api-client';
-import { Button, Form, FormField, only, useZodForm, Input, Textarea } from '@vendora/ui';
-import { CircleAlert, CircleCheck } from 'lucide-react';
+import { Button, Form, FormField, only, useZodForm, Input, Textarea, Notice } from '@vendora/ui';
+import { CircleCheck } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fieldText, useMsg } from '../../../lib/messages';
@@ -134,13 +134,9 @@ export function ProfileForm({
         </p>
       ) : null}
       {slugChanged && initial.slug ? (
-        <p
-          role="note"
-          className="flex items-start gap-2 rounded-control bg-warning-soft p-3 text-sm text-foreground"
-        >
-          <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" />
+        <Notice tone="warning" role="note">
           {t('profile.slugWarning')}
-        </p>
+        </Notice>
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2">

@@ -5,14 +5,13 @@ import { Button } from '@vendora/ui/button';
 import { Form, only, useZodForm } from '@vendora/ui/form';
 import { FormField } from '@vendora/ui/form-field';
 import { Input } from '@vendora/ui/input';
+import { toast } from '@vendora/ui/toast';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
 import type { z } from 'zod';
 import { customerSession } from '../../lib/customer-session';
 import { errorText, fieldText, useMsg } from '../../lib/messages';
 import { PasswordInput } from '../PasswordInput';
 import { PasswordRules } from '../PasswordRules';
-import { FormAlert } from './AuthCard';
 
 type FormInput = z.input<typeof validation.customerRegisterFormSchema>;
 type FormOutput = z.output<typeof validation.customerRegisterFormSchema>;
@@ -37,7 +36,6 @@ export function CustomerRegisterForm({
   const t = useTranslations('shop.auth');
   const tc = useTranslations('common');
   const msg = useMsg();
-  const [failure, setFailure] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -51,12 +49,12 @@ export function CustomerRegisterForm({
   });
 
   async function onSubmit(values: FormOutput) {
-    setFailure(null);
+    toast.clear();
     try {
       await customerSession(slug).register(values);
       onDone();
     } catch (error) {
-      if (!(error instanceof ApiError)) return setFailure(tc('failed'));
+      if (!(error instanceof ApiError)) return toast.error(tc('failed'));
       if (error.errorCode === 'ER-001-011') {
         return setError('identifier', { type: TAKEN, message: error.displayMessage }, { shouldFocus: true });
       }
@@ -66,13 +64,12 @@ export function CustomerRegisterForm({
       const messages = field
         ? { [field]: error.displayMessage }
         : { ...rest, identifier: phone ?? email ?? '' };
-      if (!showErrors(messages)) setFailure(errorText(error, tc('failed')));
+      if (!showErrors(messages)) toast.error(errorText(error, tc('failed')));
     }
   }
 
   return (
     <Form requiredNote={tc('requiredNote')} onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-      {failure ? <FormAlert>{failure}</FormAlert> : null}
       <FormField required label={t('displayName')} error={fieldText(msg, errors.displayName?.message)}>
         <Input autoComplete="nickname" maxLength={60} {...register('displayName')} />
       </FormField>

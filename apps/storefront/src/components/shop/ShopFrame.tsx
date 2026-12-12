@@ -2,6 +2,7 @@ import { buildPalette, isPresetName, toCssVars } from '@vendora/ui/theme';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import type { PublicShop } from '../../lib/shop';
+import { Feedback } from '../Feedback';
 import { Popups } from '../Popups';
 import { ShopHeader } from './ShopHeader';
 
@@ -34,6 +35,7 @@ export function ShopFrame({
         {children}
       </main>
       <Popups />
+      <Feedback />
     </div>
   );
 }

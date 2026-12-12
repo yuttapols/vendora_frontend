@@ -19,11 +19,3 @@ export function AuthCard({ slug, children }: { slug: string; children: ReactNode
     </div>
   );
 }
-
-export function FormAlert({ children }: { children: ReactNode }) {
-  return (
-    <p role="alert" className="rounded-lg bg-danger/10 p-3 text-sm text-danger">
-      {children}
-    </p>
-  );
-}

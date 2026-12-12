@@ -10,7 +10,6 @@ import {
   only,
   useZodForm,
   Input,
-  popup,
   toast,
 } from '@vendora/ui';
 import { useTranslation } from 'react-i18next';
@@ -64,10 +63,10 @@ export function CreateShopDialog({
       onOpenChange(false);
       if (created?.id) onCreated(created.id);
     } catch (error) {
-      if (!(error instanceof ApiError)) return void popup.error(t('failed'));
+      if (!(error instanceof ApiError)) return toast.error(t('failed'));
       const field = FIELD_ERRORS[error.errorCode];
       if (!showErrors(field ? { [field]: error.displayMessage } : error.fieldErrors()))
-        void popup.error(errorText(error, t('failed')));
+        toast.error(errorText(error, t('failed')));
     }
   }
 

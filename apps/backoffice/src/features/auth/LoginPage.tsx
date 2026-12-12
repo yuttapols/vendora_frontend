@@ -1,5 +1,5 @@
 import { ApiError, takeLogin } from '@vendora/api-client';
-import { Button, Form, FormField, only, useZodForm, Input } from '@vendora/ui';
+import { Button, Form, FormField, only, useZodForm, Input, toast } from '@vendora/ui';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
@@ -7,7 +7,7 @@ import type { z } from 'zod';
 import { Splash } from '../../app/Splash';
 import { authStore, useAuth } from '../../lib/auth-store';
 import { errorText, fieldText, useMsg } from '../../lib/messages';
-import { AuthLayout, FormAlert } from './AuthLayout';
+import { AuthLayout } from './AuthLayout';
 import { landingPath } from './landing';
 import { PasswordInput } from './PasswordInput';
 import { loginFormSchema } from './schema';
@@ -22,7 +22,6 @@ export function LoginPage() {
   const [params] = useSearchParams();
   const status = useAuth((s) => s.status);
   const login = useAuth((s) => s.login);
-  const [formError, setFormError] = useState<string | null>(null);
   const [waitSeconds, startWait] = useRetryAfter();
   const [leaving, setLeaving] = useState(false);
   const {
@@ -45,7 +44,7 @@ export function LoginPage() {
   if (status === 'authenticated' && !isSubmitting && !leaving) return <Navigate to="/" replace />;
 
   async function onSubmit(values: LoginForm) {
-    setFormError(null);
+    toast.clear();
     try {
       await login(values.email, values.password);
       setLeaving(true);
@@ -55,7 +54,7 @@ export function LoginPage() {
         startWait(error.retryAfter ?? 60);
       }
       const fields = error instanceof ApiError ? error.fieldErrors() : {};
-      if (!showErrors(fields)) setFormError(errorText(error, t('networkError')));
+      if (!showErrors(fields)) toast.error(errorText(error, t('networkError')));
     }
   }
 
@@ -68,7 +67,6 @@ export function LoginPage() {
         onSubmit={handleSubmit(onSubmit)}
         className="flex flex-col gap-4"
       >
-        {formError ? <FormAlert>{formError}</FormAlert> : null}
         <FormField required label={t('fields.email')} error={fieldError(errors.email?.message)}>
           <Input
             type="email"

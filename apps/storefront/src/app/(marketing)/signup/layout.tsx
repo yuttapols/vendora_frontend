@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Feedback } from '../../../components/Feedback';
 import { SiteHeader } from '../../../components/SiteHeader';
 
 export default function SignupLayout({ children }: { children: ReactNode }) {
@@ -8,6 +9,7 @@ export default function SignupLayout({ children }: { children: ReactNode }) {
       <main id="content" className="flex-1">
         {children}
       </main>
+      <Feedback />
     </div>
   );
 }

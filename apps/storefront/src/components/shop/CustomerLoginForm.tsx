@@ -5,13 +5,13 @@ import { Button } from '@vendora/ui/button';
 import { Form, only, useZodForm } from '@vendora/ui/form';
 import { FormField } from '@vendora/ui/form-field';
 import { Input } from '@vendora/ui/input';
+import { toast } from '@vendora/ui/toast';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import type { z } from 'zod';
 import { customerSession } from '../../lib/customer-session';
 import { errorText, fieldText, useMsg } from '../../lib/messages';
 import { PasswordInput } from '../PasswordInput';
-import { FormAlert } from './AuthCard';
 
 type FormOutput = z.output<typeof validation.customerLoginSchema>;
 
@@ -27,7 +27,6 @@ export function CustomerLoginForm({
   const t = useTranslations('shop.auth');
   const tc = useTranslations('common');
   const msg = useMsg();
-  const [failure, setFailure] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -45,19 +44,18 @@ export function CustomerLoginForm({
   }, [slug, setValue]);
 
   async function onSubmit(values: FormOutput) {
-    setFailure(null);
+    toast.clear();
     try {
       await customerSession(slug).login(values);
       onDone();
     } catch (error) {
-      setFailure(errorText(error, tc('failed')));
+      toast.error(errorText(error, tc('failed')));
     }
   }
 
   return (
     // method=post: without JavaScript a GET would put the password in the URL.
     <Form requiredNote={tc('requiredNote')} onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-      {failure ? <FormAlert>{failure}</FormAlert> : null}
       <FormField required label={t('identifier')} error={fieldText(msg, errors.identifier?.message)}>
         <Input
           autoComplete="username"

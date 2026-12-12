@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { Toasts } from '../../app/Toasts';
 import * as authApi from './api';
 import { VerifyEmailPage } from './VerifyEmailPage';
 
@@ -16,6 +17,7 @@ describe('VerifyEmailPage', () => {
     render(
       <MemoryRouter>
         <VerifyEmailPage />
+        <Toasts />
       </MemoryRouter>,
     );
     expect(await screen.findByTestId('link-expired')).toBeTruthy();
@@ -32,6 +34,7 @@ describe('VerifyEmailPage', () => {
     render(
       <MemoryRouter>
         <VerifyEmailPage />
+        <Toasts />
       </MemoryRouter>,
     );
     expect(await screen.findByTestId('link-expired')).toBeTruthy();
@@ -46,6 +49,7 @@ describe('VerifyEmailPage', () => {
     render(
       <MemoryRouter>
         <VerifyEmailPage />
+        <Toasts />
       </MemoryRouter>,
     );
     await userEvent.type(await screen.findByLabelText(/อีเมล/), 'owner@shop.test');

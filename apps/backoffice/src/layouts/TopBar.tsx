@@ -8,9 +8,11 @@ import {
   MenuLabel,
   MenuSeparator,
   MenuTrigger,
+  Notice,
   PopoverContent,
   PopoverRoot,
   PopoverTrigger,
+  type NoticeTone,
 } from '@vendora/ui';
 import type { Locale } from '@vendora/i18n';
 import { Bell, ChevronDown, LogOut, Menu as MenuIcon, Search } from 'lucide-react';
@@ -23,6 +25,9 @@ export interface Notification {
   id: number | string;
   title: string;
   note: string;
+  /** Already formatted, e.g. "2 นาทีที่แล้ว". */
+  time?: string;
+  tone?: NoticeTone;
 }
 
 export function TopBar({
@@ -102,11 +107,12 @@ export function TopBar({
           </PopoverTrigger>
           <PopoverContent aria-label={t('notifications.label')}>
             {notifications.length ? (
-              <ul className="divide-y divide-border">
+              <ul className="flex flex-col gap-2">
                 {notifications.map((n) => (
-                  <li key={n.id} className="px-3 py-2.5">
-                    <p className="text-sm font-semibold text-foreground">{n.title}</p>
-                    <p className="text-xs text-muted-foreground">{n.note}</p>
+                  <li key={n.id}>
+                    <Notice tone={n.tone ?? 'info'} title={n.title} time={n.time}>
+                      {n.note}
+                    </Notice>
                   </li>
                 ))}
               </ul>

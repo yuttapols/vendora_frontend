@@ -51,14 +51,3 @@ export function AuthLayout({
     </div>
   );
 }
-
-export function FormAlert({ children }: { children: ReactNode }) {
-  return (
-    <div
-      role="alert"
-      className="rounded-control border border-danger/20 bg-danger-soft px-3 py-2 text-sm text-danger"
-    >
-      {children}
-    </div>
-  );
-}

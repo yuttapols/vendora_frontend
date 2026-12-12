@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
+import { Toasts } from '../../app/Toasts';
 import * as authApi from './api';
 import { ForgotPasswordPage } from './ForgotPasswordPage';
 
@@ -13,6 +14,7 @@ async function submit(email: string) {
   render(
     <MemoryRouter>
       <ForgotPasswordPage />
+      <Toasts />
     </MemoryRouter>,
   );
   await user.type(screen.getByLabelText(/อีเมล/), email);
@@ -48,6 +50,7 @@ describe('ForgotPasswordPage', () => {
     render(
       <MemoryRouter>
         <ForgotPasswordPage />
+        <Toasts />
       </MemoryRouter>,
     );
     expect((screen.getByLabelText(/อีเมล/) as HTMLInputElement).value).toBe('owner@shop.test');

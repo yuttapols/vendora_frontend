@@ -76,6 +76,27 @@
   --font-print: 'Sarabun', sans-serif;
   --breakpoint-md: 48rem;
   --breakpoint-lg: 64rem;
+  /* The loading dots: each swells and lifts in turn. */
+  --animate-dot: dot 1.2s ease-in-out infinite;
+  @keyframes dot {
+    0%,
+    60%,
+    100% {
+      transform: none;
+      opacity: 0.45;
+    }
+    30% {
+      transform: translateY(-35%) scale(1.15);
+      opacity: 1;
+    }
+  }
+  /* Waits before it shows, so something quick never flashes. */
+  --animate-appear-late: appear 0.2s ease-out 0.25s both;
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
   --radius-card: 0.75rem;
   --radius-control: 0.5rem;
 }

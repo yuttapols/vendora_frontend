@@ -22,6 +22,8 @@ import {
   Switch,
   TrendBadge,
   type Tone,
+  toast,
+  LoadingDots,
 } from '@vendora/ui';
 import {
   ChartCard,
@@ -127,8 +129,20 @@ export function UiKit() {
       root={{ label: t('root'), to: '/ui-kit' }}
       user={{ name: t('user.name'), role: t('user.role') }}
       notifications={[
-        { id: 1, title: t('notify.order'), note: t('notify.orderNote') },
-        { id: 2, title: t('notify.slip'), note: t('notify.slipNote') },
+        {
+          id: 1,
+          tone: 'success',
+          title: t('notify.order'),
+          note: t('notify.orderNote'),
+          time: t('notify.orderTime'),
+        },
+        {
+          id: 2,
+          tone: 'warning',
+          title: t('notify.slip'),
+          note: t('notify.slipNote'),
+          time: t('notify.slipTime'),
+        },
       ]}
       onLogout={() =>
         void popup.confirm({ title: i18n.t('account.logoutTitle'), body: i18n.t('account.logoutBody') })
@@ -740,12 +754,14 @@ export function Controls() {
           >
             {t('controls.confirm')}
           </Button>
-          <Button variant="secondary" onClick={() => void popup.error(t('controls.errorText'))}>
-            {t('controls.error')}
-          </Button>
-          <Button variant="secondary" onClick={() => void popup.warning(t('controls.warningText'))}>
-            {t('controls.warning')}
-          </Button>
+          {(['success', 'info', 'warning', 'error'] as const).map((kind) => (
+            <Button key={kind} variant="secondary" onClick={() => toast[kind](t(`toast.${kind}Text`))}>
+              {t(`toast.${kind}`)}
+            </Button>
+          ))}
+        </Block>
+        <Block title={t('controls.loading')}>
+          <LoadingDots label={i18n.t('loading')} />
         </Block>
         <Card className="lg:col-span-2">
           <CardHeader title={t('controls.forms')} />
