@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  customerRegisterFormSchema,
+  customerLoginSchema,
   auditLogQuery,
   bankAccountNo,
   consoleCreateCompanySchema,
@@ -207,5 +209,29 @@ describe('form schemas', () => {
       action: 'COMPANY_SUSPENDED',
     });
     expect(auditLogQuery.parse({ companyId: '1e3', action: '<script>' })).toEqual({});
+  });
+
+  it('customer_oneBoxTakesPhoneOrEmail', () => {
+    const base = { password: 'pass1234', displayName: 'มายด์' };
+    expect(customerRegisterFormSchema.parse({ ...base, identifier: ' 081-234 5678 ' })).toEqual({
+      ...base,
+      phone: '0812345678',
+    });
+    expect(customerRegisterFormSchema.parse({ ...base, identifier: 'a@b.co' })).toEqual({
+      ...base,
+      email: 'a@b.co',
+    });
+    const err = (identifier: string) =>
+      errorsOf(customerRegisterFormSchema.safeParse({ ...base, identifier }));
+    expect(err('')).toEqual(['identifier:validation.required']);
+    expect(err('12345')).toEqual(['identifier:validation.pattern.phone']);
+    expect(err('a@b')).toEqual(['identifier:validation.email']);
+    const emailAsPassword = { identifier: 'a1@b.co.th', password: 'A1@b.co.th', displayName: 'x' };
+    expect(errorsOf(customerRegisterFormSchema.safeParse(emailAsPassword))).toEqual([
+      'password:error.PASSWORD_POLICY',
+    ]);
+    expect(customerLoginSchema.parse({ identifier: '081-234-5678', password: 'x' }).identifier).toBe(
+      '0812345678',
+    );
   });
 });

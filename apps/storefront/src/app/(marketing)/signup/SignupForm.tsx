@@ -5,11 +5,12 @@ import { ApiError, validation } from '@vendora/api-client';
 import { Button } from '@vendora/ui/button';
 import { FormField } from '@vendora/ui/form-field';
 import { Input } from '@vendora/ui/input';
-import { CircleCheck, Eye, EyeOff } from 'lucide-react';
+import { CircleCheck } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useState, type ComponentProps } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
+import { PasswordInput } from '../../../components/PasswordInput';
 import { errorText, fieldText, useMsg } from '../../../lib/messages';
 import { slugify } from '../../../lib/slugify';
 import { signup } from './api';
@@ -113,10 +114,10 @@ export function SignupForm({ baseDomain }: { baseDomain: string }) {
           </FormField>
           <FormField
             label={t('password')}
-            hint={t('passwordHint')}
+            hint={tc('passwordHint')}
             error={fieldText(msg, errors.password?.message)}
           >
-            <PasswordInput {...register('password')} />
+            <PasswordInput autoComplete="new-password" {...register('password')} />
           </FormField>
         </fieldset>
 
@@ -214,34 +215,6 @@ export function SignupForm({ baseDomain }: { baseDomain: string }) {
           {tc('login')}
         </a>
       </p>
-    </div>
-  );
-}
-
-/** A show/hide toggle instead of a second password field. */
-function PasswordInput(props: ComponentProps<'input'>) {
-  const t = useTranslations('signup');
-  const [visible, setVisible] = useState(false);
-  const Icon = visible ? EyeOff : Eye;
-  return (
-    <div className="relative">
-      <Input
-        {...props}
-        type={visible ? 'text' : 'password'}
-        autoComplete="new-password"
-        autoCapitalize="none"
-        spellCheck={false}
-        maxLength={200}
-        className="pr-12"
-      />
-      <button
-        type="button"
-        onClick={() => setVisible((v) => !v)}
-        aria-label={visible ? t('hidePassword') : t('showPassword')}
-        className="absolute inset-y-0 right-0 grid w-11 place-items-center text-muted-foreground hover:text-foreground"
-      >
-        <Icon aria-hidden className="size-5" />
-      </button>
     </div>
   );
 }

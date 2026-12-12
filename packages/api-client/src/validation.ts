@@ -230,7 +230,34 @@ export const customerRegisterSchema = z
     }
   });
 
-export const customerLoginSchema = z.object({ identifier: requiredText(254), password });
+const PHONE_LIKE = /^[\d\s-]+$/;
+const digitsOnly = (v: string) => (PHONE_LIKE.test(v) ? v.replace(/[\s-]/g, '') : v);
+
+/** The single "phone or email" box: "081-234 5678" is sent as plain digits. */
+const phoneOrEmail = requiredText(254).transform((value, ctx): { phone: string } | { email: string } => {
+  const isEmail = value.includes('@');
+  const parsed = (isEmail ? email : phone).safeParse(digitsOnly(value));
+  if (!parsed.success) {
+    ctx.addIssue({ code: 'custom', message: parsed.error.issues[0]?.message ?? 'validation.invalid' });
+    return z.NEVER;
+  }
+  return isEmail ? { email: parsed.data } : { phone: parsed.data };
+});
+
+/** Register form with one identifier box; the output is the CustomerRegisterRequest body. */
+export const customerRegisterFormSchema = z
+  .object({ identifier: phoneOrEmail, password: newPassword, displayName: requiredText(60) })
+  .transform(({ identifier, ...rest }, ctx) => {
+    if ('email' in identifier && !meetsPasswordPolicy(rest.password, identifier.email)) {
+      ctx.addIssue({ code: 'custom', path: ['password'], message: 'error.PASSWORD_POLICY' });
+    }
+    return { ...rest, ...identifier };
+  });
+
+export const customerLoginSchema = z.object({
+  identifier: requiredText(254).transform(digitsOnly),
+  password,
+});
 
 /** Console (SUPER_ADMIN), matching ConsoleCreateCompanyRequest / SuspendRequest / CreateSuperAdminRequest. */
 export const suspendCompanySchema = z.object({ reason: requiredText(300) });

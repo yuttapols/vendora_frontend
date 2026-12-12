@@ -5,5 +5,10 @@
   "switchLanguage": "Change language",
   "otherLanguage": "ไทย",
   "skipToContent": "Skip to content",
-  "failed": "Something went wrong. Please try again."
+  "failed": "Something went wrong. Please try again.",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "passwordHint": "At least 8 characters, with letters and numbers",
+  "retry": "Try again",
+  "loadFailed": "This page could not be opened"
 }

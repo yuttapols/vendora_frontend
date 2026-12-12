@@ -1,0 +1,69 @@
+{
+  "hoursTitle": "Opening hours",
+  "paymentsTitle": "Payment methods",
+  "menuComingSoon": "Menu coming soon",
+  "menuComingSoonBody": "The shop is preparing its online menu. Please check back soon.",
+  "closedTemporarily": "Temporarily unavailable",
+  "today": "Today",
+  "closedDay": "Closed",
+  "range": "{open} – {close}",
+  "rangeNextDay": "{open} – {close} (next day)",
+  "days": {
+    "1": "Monday",
+    "2": "Tuesday",
+    "3": "Wednesday",
+    "4": "Thursday",
+    "5": "Friday",
+    "6": "Saturday",
+    "7": "Sunday"
+  },
+  "payments": {
+    "CASH": "Cash",
+    "PROMPTPAY": "PromptPay",
+    "BANK_TRANSFER": "Bank transfer"
+  },
+  "status": {
+    "open": "Open",
+    "openUntil": "Open · closes {time}",
+    "closed": "Closed",
+    "closedUntil": "Closed · {when}",
+    "temporary": "Temporarily closed",
+    "temporaryUsually": "Temporarily closed · usually {when}"
+  },
+  "opens": {
+    "today": "opens today {time}",
+    "tomorrow": "opens tomorrow {time}",
+    "day": "opens {day} {time}"
+  },
+  "notFound": {
+    "title": "Shop not found",
+    "body": "Check the link again, or ask the shop for a new one."
+  },
+  "account": {
+    "logout": "Log out",
+    "hello": "Hi {name}"
+  },
+  "auth": {
+    "tabs": "Member account",
+    "login": "Log in",
+    "register": "Sign up",
+    "displayName": "Display name",
+    "identifier": "Phone or email",
+    "password": "Password",
+    "forgot": "Forgot password?",
+    "backToShop": "Back to the shop"
+  },
+  "forgot": {
+    "title": "Forgot password",
+    "body": "Enter the email you signed up with and we will send a link to set a new password.",
+    "email": "Email",
+    "submit": "Send link",
+    "back": "Back to log in"
+  },
+  "reset": {
+    "title": "Set a new password",
+    "newPassword": "New password",
+    "submit": "Save password",
+    "requestNew": "Request a new link"
+  }
+}
