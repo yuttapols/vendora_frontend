@@ -18,6 +18,19 @@ npx pnpm@10 install          # หรือ pnpm install ถ้าติดต�
 npx pnpm@10 dev              # ต้องรัน backend ที่ http://localhost:8080 ด้วย
 ```
 
+## รันทั้งระบบบนเครื่อง (local stack)
+
+stack เต็ม (API, หน้าร้าน, หลังร้าน, Caddy, Mailpit) อยู่ที่ `../vendora_backend/deploy` และ build image ของ repo นี้ให้เอง:
+
+```bash
+../vendora_backend/deploy/scripts/up.sh      # เปิด stack และรอจนพร้อม
+../vendora_backend/deploy/scripts/smoke.sh   # ตรวจระบบ
+```
+
+- Landing/สมัครร้าน https://vendora.localhost · หลังร้าน https://vendora.localhost/admin · หน้าร้าน https://vendora.localhost/s/vendora-coffee · Mailpit http://127.0.0.1:8027
+- บัญชี seed ดูใน README ของ `vendora_backend` รหัสผ่านอยู่ที่ `SEED_DEFAULT_PASSWORD` ใน `vendora_backend/deploy/.env.api` (ไม่ถูก commit)
+- **E2E (Playwright) ยังไม่มี** ผู้ใช้ทดสอบมือบน stack นี้เอง ด่านอัตโนมัติตอนนี้คือ `scripts/ci-local.sh`
+
 ## ตรวจก่อน commit
 
 ```bash
