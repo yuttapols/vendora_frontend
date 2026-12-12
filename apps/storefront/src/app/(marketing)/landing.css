@@ -1,0 +1,161 @@
+/* The landing page only. Dark on purpose; the shop pages stay light (doc 04 §2.4). */
+.landing {
+  --l-bg: #0c0b13;
+  --l-ink: #14121f;
+  --l-strong: #f5f3fb;
+  --l-text: #bcb8cc;
+  --l-muted: #9590a8;
+  --l-line: rgb(255 255 255 / 0.08);
+  --l-line-strong: rgb(255 255 255 / 0.2);
+  --l-violet: #5b4df8;
+  --l-violet-2: #a9a1ff;
+  --l-lime: #c4f14e;
+  --l-lime-hover: #d3f877;
+  background: var(--l-bg);
+  color: var(--l-text);
+  color-scheme: dark;
+  overflow-x: clip;
+  /* For the shared buttons. */
+  --foreground: #f5f3fb;
+  --muted: rgb(255 255 255 / 0.08);
+}
+body:has(.landing) {
+  background: #0c0b13;
+}
+/* Violet light behind the cards. */
+.landing::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(60vw 80vh at 72% 48%, rgb(76 58 200 / 0.42), transparent 70%);
+}
+.landing .wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 80rem;
+  padding-inline: 1.25rem;
+  position: relative;
+}
+@media (min-width: 48rem) {
+  .landing .wrap {
+    padding-inline: 2rem;
+  }
+}
+.landing .eyebrow {
+  margin-bottom: 1.25rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--l-violet-2);
+}
+.landing .display {
+  font-family: var(--font-display, var(--font-sans));
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  color: var(--l-strong);
+  text-wrap: balance;
+}
+/* Thai vowels and tone marks need the height, and tight tracking makes them collide. */
+:lang(th) .landing .display {
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+}
+.landing .accent {
+  background: linear-gradient(95deg, #7466ff, #c9c3ff);
+  /* Room for the tails of g, y and ู, which the clip would cut off. */
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.landing .glass {
+  border: 1px solid var(--l-line);
+  border-radius: 1.25rem;
+  background: rgb(20 18 31 / 0.72);
+  backdrop-filter: blur(18px);
+}
+.landing .slot {
+  touch-action: pan-y;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @media (pointer: fine) {
+    .landing .slot {
+      cursor: grab;
+    }
+    .landing .slot:active {
+      cursor: grabbing;
+    }
+  }
+  /* Words go from grey to full colour with the scroll; browsers without it show them in full colour. */
+  @supports (animation-timeline: view()) {
+    .landing .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: cover calc(18% + var(--i) * 2.5%) cover calc(28% + var(--i) * 2.5%);
+    }
+    @keyframes reveal {
+      from {
+        opacity: 0.35;
+      }
+    }
+  }
+}
+/* No WebGL: five flat cards in the hero. */
+.landing .cards-fallback {
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: 45%;
+  height: 100svh;
+  display: none;
+}
+@media (min-width: 64rem) {
+  .landing .cards-fallback {
+    display: block;
+  }
+}
+/* On a phone the drawing has no room beside the text, so the empty places close up. */
+@media (max-width: 63.99rem) {
+  .landing:has(.cards-fallback) :is(.slot, .slot-room) {
+    height: 2rem;
+  }
+}
+.landing .cards-fallback span {
+  position: absolute;
+  top: calc(26% + var(--k) * 4.5rem);
+  left: 18%;
+  width: 20rem;
+  aspect-ratio: 1.586;
+  border-radius: 1.1rem;
+  background: var(--fill);
+  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.45);
+  transform: perspective(60rem) rotateX(52deg) rotateZ(-28deg);
+}
+.landing .cards-fallback span:nth-child(1) {
+  --k: 4;
+  --fill: #e9e3d6;
+}
+.landing .cards-fallback span:nth-child(2) {
+  --k: 3;
+  --fill: #3b2473;
+}
+.landing .cards-fallback span:nth-child(3) {
+  --k: 2;
+  --fill: #c5c9d6;
+}
+.landing .cards-fallback span:nth-child(4) {
+  --k: 1;
+  --fill: #17181f;
+}
+.landing .cards-fallback span:nth-child(5) {
+  --k: 0;
+  --fill: #5b4df8;
+}
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}

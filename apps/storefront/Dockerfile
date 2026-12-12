@@ -23,6 +23,7 @@ ENV NODE_ENV=production \
     PORT=3000
 COPY --from=build /repo/apps/storefront/.next/standalone ./
 COPY --from=build /repo/apps/storefront/.next/static ./apps/storefront/.next/static
+COPY --from=build /repo/apps/storefront/public ./apps/storefront/public
 USER node
 EXPOSE 3000
 # Run time: API_INTERNAL_URL (default http://localhost:8080/api/v1), see .env.example
