@@ -1,0 +1,22 @@
+{
+  "dashboard": "แดชบอร์ด",
+  "queueBoard": "บอร์ดคิว",
+  "tableBoard": "บอร์ดโต๊ะ",
+  "tables": "จัดการโต๊ะ",
+  "orders": "ออเดอร์",
+  "payments": "การชำระเงิน",
+  "catalog": "สินค้า",
+  "stock": "สต็อก",
+  "reports": "รายงาน",
+  "customers": "ลูกค้า",
+  "staff": "พนักงาน",
+  "settings": "ตั้งค่า",
+  "more": "เพิ่มเติม",
+  "console": {
+    "dashboard": "ภาพรวมระบบ",
+    "shops": "ร้านค้า",
+    "users": "ผู้ใช้",
+    "audit": "บันทึกการใช้งาน",
+    "system": "ระบบ"
+  }
+}

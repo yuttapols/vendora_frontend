@@ -1,0 +1,54 @@
+import { resolveLocale, type Locale } from '@vendora/i18n';
+import i18n from 'i18next';
+import { initReactI18next } from 'react-i18next';
+import enCommon from '../../locales/en/common.json';
+import enNav from '../../locales/en/nav.json';
+import thCommon from '../../locales/th/common.json';
+import thNav from '../../locales/th/nav.json';
+
+export const LOCALE_KEY = 'vendora.locale';
+
+function storedLocale(): string | undefined {
+  try {
+    return localStorage.getItem(LOCALE_KEY) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+void i18n.use(initReactI18next).init({
+  resources: {
+    th: { common: thCommon, nav: thNav },
+    en: { common: enCommon, nav: enNav },
+  },
+  lng: resolveLocale([storedLocale()], 'th'),
+  fallbackLng: 'th',
+  defaultNS: 'common',
+  ns: ['common', 'nav'],
+  interpolation: { escapeValue: false }, // React escapes output
+  returnNull: false,
+});
+
+export function currentLocale(): Locale {
+  return resolveLocale([i18n.language], 'th');
+}
+
+/** User's explicit choice: stored locally only (no server endpoint for users.locale in Iteration 1). */
+export function chooseLocale(locale: Locale): void {
+  try {
+    localStorage.setItem(LOCALE_KEY, locale);
+  } catch {
+    // storage unavailable (private mode): the choice lasts for this tab only
+  }
+  void i18n.changeLanguage(locale);
+  document.documentElement.lang = locale;
+}
+
+/** After login: the account's locale applies unless the user picked one on this device. */
+export function applyAccountLocale(accountLocale: string | undefined): void {
+  const locale = resolveLocale([storedLocale(), accountLocale], 'th');
+  void i18n.changeLanguage(locale);
+  document.documentElement.lang = locale;
+}
+
+export default i18n;

@@ -1,1 +1,5 @@
-{ "extends": "@vendora/config/tsconfig.base.json", "include": ["src", "*.ts"] }
+{
+  "extends": "@vendora/config/tsconfig.base.json",
+  "compilerOptions": { "types": ["node", "vite/client"] },
+  "include": ["src", "*.ts"]
+}

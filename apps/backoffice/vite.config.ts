@@ -1,0 +1,37 @@
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import { readFileSync } from 'node:fs';
+import { defineConfig } from 'vite';
+import { VitePWA } from 'vite-plugin-pwa';
+
+const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
+  version: string;
+};
+
+export default defineConfig({
+  base: '/admin/',
+  define: { 'import.meta.env.VITE_APP_VERSION': JSON.stringify(version) },
+  plugins: [
+    react(),
+    tailwindcss(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      injectRegister: 'script',
+      manifest: false, // public/manifest.webmanifest is the source of truth
+      workbox: {
+        // App shell only (doc 04 §5): no API responses are cached.
+        globPatterns: ['**/*.{js,css,html,svg,woff2,webmanifest}'],
+        navigateFallback: '/admin/index.html',
+        navigateFallbackDenylist: [/^\/api\//],
+        runtimeCaching: [],
+      },
+    }),
+  ],
+  server: {
+    port: 5173,
+    strictPort: true,
+    // Same-origin API in dev; keep Origin = http://localhost:5173 so backend CORS/CSRF checks see the real origin.
+    proxy: { '/api': { target: 'http://localhost:8080', changeOrigin: false } },
+  },
+  preview: { port: 4173 },
+});

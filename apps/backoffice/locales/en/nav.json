@@ -1,0 +1,22 @@
+{
+  "dashboard": "Dashboard",
+  "queueBoard": "Queue Board",
+  "tableBoard": "Table Board",
+  "tables": "Tables",
+  "orders": "Orders",
+  "payments": "Payments",
+  "catalog": "Catalog",
+  "stock": "Stock",
+  "reports": "Reports",
+  "customers": "Customers",
+  "staff": "Staff",
+  "settings": "Settings",
+  "more": "More",
+  "console": {
+    "dashboard": "Overview",
+    "shops": "Shops",
+    "users": "Users",
+    "audit": "Audit log",
+    "system": "System"
+  }
+}
