@@ -91,4 +91,21 @@ describe('createMessages', () => {
     await messages.loadMessages('en');
     expect(messages.msg('validation.maxLength', { max: 120 })).toBe('At most 120 characters.');
   });
+
+  it('msg_rulesOnlyTheFormsHave_comeFromHere_unlessTheServerHasAText', async () => {
+    const answer = (messages: Record<string, string>) =>
+      server.use(
+        http.get(`${BASE}/api/v1/public/messages`, () =>
+          HttpResponse.json({ status: 'C', data: { version: 4, locale: 'en', messages } }),
+        ),
+      );
+    const messages = createMessages(api, memoryStorage());
+    expect(messages.msg('validation.pattern.personName')).toContain('ตัวอักษร');
+    answer({});
+    await messages.loadMessages('en');
+    expect(messages.msg('validation.pattern.personName')).toContain('letters');
+    answer({ 'validation.pattern.personName': 'From the server' });
+    await messages.loadMessages('en');
+    expect(messages.msg('validation.pattern.personName')).toBe('From the server');
+  });
 });

@@ -13,7 +13,9 @@ import {
   email,
   hexColor,
   loginSchema,
+  passwordRules,
   paymentSettingsSchema,
+  personName,
   profileSchema,
   phone,
   promptpayId,
@@ -58,6 +60,24 @@ describe('field types match the backend', () => {
     expect(hexColor.safeParse('red').success).toBe(false);
   });
 
+  it('personName_isLettersOnly', () => {
+    for (const ok of ['ณัฐวุฒิ ใจดี', "Anne-Marie O'Neil Jr.", 'José']) {
+      expect(personName.safeParse(ok).success, ok).toBe(true);
+    }
+    for (const bad of ['สมชาย99', 'a@b.co', '<b>', '---']) {
+      expect(errorsOf(personName.safeParse(bad)), bad).toEqual([':validation.pattern.personName']);
+    }
+    expect(errorsOf(personName.safeParse(' '))).toEqual([':validation.required']);
+  });
+
+  it('passwordRules_tellWhichPartIsMissing', () => {
+    expect(passwordRules('')).toEqual({ length: false, letter: false, digit: false });
+    expect(passwordRules('ร้านกาแฟ')).toEqual({ length: true, letter: true, digit: false });
+    expect(passwordRules('1234')).toEqual({ length: false, letter: false, digit: true });
+    // 72 bytes is bcrypt's limit: 30 Thai letters are already 90
+    expect(passwordRules(`${'ก'.repeat(30)}1`).length).toBe(false);
+  });
+
   it('textLength_matchesDtoSize', () => {
     expect(shopName.safeParse('x'.repeat(120)).success).toBe(true);
     expect(errorsOf(shopName.safeParse('x'.repeat(121)))).toEqual([':validation.maxLength']);
@@ -91,6 +111,13 @@ describe('form schemas', () => {
         signupSchema.safeParse({ ...signup, email: 'owner1@vendora.app', password: 'OWNER1@vendora.app' }),
       ),
     ).toEqual(['password:error.PASSWORD_POLICY']);
+  });
+
+  it('signup_weakPassword_isReportedEvenBeforeTheEmailIsFilledIn', () => {
+    expect(errorsOf(signupSchema.safeParse({ ...signup, email: '', password: 'abc' }))).toEqual([
+      'email:validation.required',
+      'password:error.PASSWORD_POLICY',
+    ]);
   });
 
   it('enumFields_onlyAllowKnownValues', () => {
@@ -139,7 +166,7 @@ describe('form schemas', () => {
     };
     expect(errorsOf(paymentSettingsSchema.safeParse(base))).toEqual([
       'promptpayId:validation.required',
-      'bankName:validation.required',
+      'bankCode:validation.required',
       'bankAccountName:validation.required',
       'bankAccountNo:validation.required',
     ]);
@@ -169,6 +196,13 @@ describe('form schemas', () => {
     expect(errorsOf(customerRegisterSchema.safeParse({ ...base, phone: '', email: '' }))).toEqual([
       'phone:validation.required',
     ]);
+  });
+
+  it('customer_wordsWithoutAnAt_areTreatedAsAMistypedEmail', () => {
+    const at = (identifier: string) =>
+      errorsOf(customerRegisterFormSchema.safeParse({ identifier, password: 'pass1234', displayName: 'A' }));
+    expect(at('somchai.shop')).toEqual(['identifier:validation.email']);
+    expect(at('0812')).toEqual(['identifier:validation.pattern.phone']);
   });
 
   it('console_suspendReasonRequiredAndCapped', () => {

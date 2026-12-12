@@ -1,4 +1,3 @@
-import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, validation } from '@vendora/api-client';
 import { formatDate } from '@vendora/i18n';
@@ -10,7 +9,10 @@ import {
   DialogContent,
   DialogDescription,
   DialogTitle,
+  Form,
   FormField,
+  only,
+  useZodForm,
   Input,
   popup,
   Table,
@@ -23,7 +25,6 @@ import {
 } from '@vendora/ui';
 import { UserPlus } from 'lucide-react';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import type { z } from 'zod';
 import { PageHeader } from '../../layouts/PageHeader';
@@ -155,11 +156,11 @@ function InviteAdminDialog({
     register,
     handleSubmit,
     reset,
-    setError,
+    showErrors,
     formState: { errors, isSubmitting },
-  } = useForm<z.input<typeof validation.createSuperAdminSchema>, unknown, InviteForm>({
-    resolver: zodResolver(validation.createSuperAdminSchema),
-    defaultValues: { email: '', fullName: '' },
+  } = useZodForm(validation.createSuperAdminSchema, {
+    open,
+    defaultValues: { fullName: '', email: '' },
   });
 
   async function onSubmit(values: InviteForm) {
@@ -171,12 +172,10 @@ function InviteAdminDialog({
       onOpenChange(false);
     } catch (error) {
       if (error instanceof ApiError && error.errorCode === 'ER-001-010') {
-        return setError('email', { message: error.displayMessage });
+        return void showErrors({ email: error.displayMessage });
       }
-      const { email, fullName } = error instanceof ApiError ? error.fieldErrors() : {};
-      if (email) setError('email', { message: email });
-      if (fullName) setError('fullName', { message: fullName });
-      if (!email && !fullName) void popup.error(errorText(error, t('failed')));
+      if (!showErrors(error instanceof ApiError ? error.fieldErrors() : {}))
+        void popup.error(errorText(error, t('failed')));
     }
   }
 
@@ -185,18 +184,21 @@ function InviteAdminDialog({
       <DialogContent>
         <DialogTitle>{t('users.inviteTitle')}</DialogTitle>
         <DialogDescription>{t('users.inviteDescription')}</DialogDescription>
-        <form noValidate onSubmit={handleSubmit(onSubmit)} className="mt-4 flex flex-col gap-4">
-          <FormField label={t('users.fullName')} error={fieldText(m, errors.fullName?.message)}>
-            <Input maxLength={120} autoComplete="off" {...register('fullName')} />
+        <Form
+          requiredNote={t('common:requiredNote')}
+          onSubmit={handleSubmit(onSubmit)}
+          className="mt-4 flex flex-col gap-4"
+        >
+          <FormField required label={t('users.fullName')} error={fieldText(m, errors.fullName?.message)}>
+            <Input autoComplete="off" {...only.letters(register('fullName'), 120)} />
           </FormField>
-          <FormField label={t('users.email')} error={fieldText(m, errors.email?.message)}>
+          <FormField required label={t('users.email')} error={fieldText(m, errors.email?.message)}>
             <Input
               type="email"
               inputMode="email"
               autoCapitalize="none"
               spellCheck={false}
-              maxLength={254}
-              {...register('email')}
+              {...only.email(register('email'), 254)}
             />
           </FormField>
           <div className="flex justify-end gap-2">
@@ -207,7 +209,7 @@ function InviteAdminDialog({
               {t('users.submit')}
             </Button>
           </div>
-        </form>
+        </Form>
       </DialogContent>
     </Dialog>
   );

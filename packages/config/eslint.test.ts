@@ -24,6 +24,16 @@ describe('shared eslint config', () => {
     expect(await lint('export const f = (x: any) => x;\n')).toContain('@typescript-eslint/no-explicit-any');
   });
 
+  it('sends every form through the shared useZodForm and Form', async () => {
+    expect(await lint("import { useForm } from 'react-hook-form';\nuseForm();\n")).toContain(
+      'no-restricted-imports',
+    );
+    expect(await lint('export const F = () => <form />;\n')).toContain('no-restricted-syntax');
+    expect(await lint('export const F = () => <form role="search" />;\n')).not.toContain(
+      'no-restricted-syntax',
+    );
+  });
+
   it('checks hook rules', async () => {
     const code =
       "import { useState } from 'react';\nexport function Counter({ on }: { on: boolean }) {\n  if (on) { useState(0); }\n  return null;\n}\n";

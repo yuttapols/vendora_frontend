@@ -1,4 +1,3 @@
-import { zodResolver } from '@hookform/resolvers/zod';
 import { ApiError, validation } from '@vendora/api-client';
 import {
   Button,
@@ -6,18 +5,19 @@ import {
   DialogContent,
   DialogDescription,
   DialogTitle,
+  Form,
   FormField,
+  only,
+  useZodForm,
   Input,
   popup,
   toast,
 } from '@vendora/ui';
-import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import type { z } from 'zod';
 import { errorText, fieldText, msg, useMsg } from '../../lib/messages';
 import { inviteStaff } from './api';
 
-type InviteInput = z.input<typeof validation.inviteStaffSchema>;
 type InviteForm = z.output<typeof validation.inviteStaffSchema>;
 const FIELD_ERRORS: Record<string, keyof InviteForm> = { 'ER-001-010': 'email', 'ER-001-011': 'email' };
 
@@ -36,11 +36,11 @@ export function InviteStaffDialog({
     register,
     handleSubmit,
     reset,
-    setError,
+    showErrors,
     formState: { errors, isSubmitting },
-  } = useForm<InviteInput, unknown, InviteForm>({
-    resolver: zodResolver(validation.inviteStaffSchema),
-    defaultValues: { email: '', fullName: '', role: 'EMPLOYEE' },
+  } = useZodForm(validation.inviteStaffSchema, {
+    open,
+    defaultValues: { fullName: '', email: '', role: 'EMPLOYEE' },
   });
 
   async function onSubmit(values: InviteForm) {
@@ -52,12 +52,9 @@ export function InviteStaffDialog({
       onOpenChange(false);
     } catch (error) {
       const field = error instanceof ApiError ? FIELD_ERRORS[error.errorCode] : undefined;
-      if (field && error instanceof ApiError) return setError(field, { message: error.displayMessage });
-      const fields = error instanceof ApiError ? error.fieldErrors() : {};
-      for (const [name, message] of Object.entries(fields)) {
-        if (name === 'email' || name === 'fullName' || name === 'role') setError(name, { message });
-      }
-      if (Object.keys(fields).length === 0) void popup.error(errorText(error, t('failed')));
+      if (field && error instanceof ApiError) return void showErrors({ [field]: error.displayMessage });
+      if (!showErrors(error instanceof ApiError ? error.fieldErrors() : {}))
+        void popup.error(errorText(error, t('failed')));
     }
   }
 
@@ -66,21 +63,25 @@ export function InviteStaffDialog({
       <DialogContent>
         <DialogTitle>{t('invite.title')}</DialogTitle>
         <DialogDescription>{t('invite.description')}</DialogDescription>
-        <form noValidate onSubmit={handleSubmit(onSubmit)} className="mt-4 flex flex-col gap-4">
-          <FormField label={t('fields.fullName')} error={fieldText(m, errors.fullName?.message)}>
-            <Input maxLength={120} autoComplete="off" {...register('fullName')} />
+        <Form
+          requiredNote={t('common:requiredNote')}
+          onSubmit={handleSubmit(onSubmit)}
+          className="mt-4 flex flex-col gap-4"
+        >
+          <FormField required label={t('fields.fullName')} error={fieldText(m, errors.fullName?.message)}>
+            <Input autoComplete="off" {...only.letters(register('fullName'), 120)} />
           </FormField>
-          <FormField label={t('fields.email')} error={fieldText(m, errors.email?.message)}>
+          <FormField required label={t('fields.email')} error={fieldText(m, errors.email?.message)}>
             <Input
               type="email"
               inputMode="email"
               autoCapitalize="none"
               spellCheck={false}
-              maxLength={254}
-              {...register('email')}
+              {...only.email(register('email'), 254)}
             />
           </FormField>
           <FormField
+            required
             label={t('fields.role')}
             hint={t('invite.roleHint')}
             error={fieldText(m, errors.role?.message)}
@@ -101,7 +102,7 @@ export function InviteStaffDialog({
               {t('invite.submit')}
             </Button>
           </div>
-        </form>
+        </Form>
       </DialogContent>
     </Dialog>
   );

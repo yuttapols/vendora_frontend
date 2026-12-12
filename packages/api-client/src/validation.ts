@@ -88,14 +88,19 @@ export const optionalEmail = z.union([z.literal('').transform(() => null), email
 /** Login fields only check presence; the policy applies to new passwords. */
 export const password = z.string().min(1, { error: REQUIRED }).max(200, { error: MAX });
 
-/** BR-U2: 8–72 characters and at most 72 UTF-8 bytes (bcrypt), a letter and a digit, not the email. */
+/** BR-U2, part by part: 8–72 characters and at most 72 UTF-8 bytes (bcrypt), a letter and a digit. */
+export function passwordRules(value: string) {
+  return {
+    length: value.length >= 8 && value.length <= 72 && new TextEncoder().encode(value).length <= 72,
+    letter: /\p{L}/u.test(value),
+    digit: /\p{Nd}/u.test(value),
+  };
+}
+
+/** All of BR-U2: the rules above, and not the owner's email. */
 export function meetsPasswordPolicy(value: string, ownerEmail?: string | null): boolean {
   return (
-    value.length >= 8 &&
-    value.length <= 72 &&
-    new TextEncoder().encode(value).length <= 72 &&
-    /\p{L}/u.test(value) &&
-    /\p{Nd}/u.test(value) &&
+    Object.values(passwordRules(value)).every(Boolean) &&
     (!ownerEmail || value.toLowerCase() !== ownerEmail.trim().toLowerCase())
   );
 }
@@ -127,7 +132,11 @@ export const bankAccountNo = requiredPattern(/^[0-9]{10,15}$/, 'validation.patte
 export const taxId = requiredPattern(/^[0-9]{13}$/, 'validation.pattern.taxId');
 export const hexColor = requiredPattern(/^#[0-9A-Fa-f]{6}$/, 'validation.pattern.hex');
 
-export const personName = requiredText(120);
+/** Letters of any language, spaces and . - '. The backend takes any text; this rule is the forms' own. */
+export const personName = requiredText(120).refine(
+  (v) => v === '' || (/^[\p{L}\p{M}\s.'’-]+$/u.test(v) && /\p{L}/u.test(v)),
+  { error: 'validation.pattern.personName' },
+);
 export const shopName = requiredText(120);
 export const locale = z.enum(['th', 'en'], { error: ONE_OF });
 export const shopType = z.enum(['RETAIL_QUEUE', 'DINE_IN_TABLE'], { error: ONE_OF });
@@ -135,9 +144,9 @@ export const themePreset = z.enum(['vendora', 'sunset', 'ocean', 'berry', 'fores
   error: ONE_OF,
 });
 
-// Every new password is checked against the email of its owner (BR-U2).
+// Every new password is checked against the email of its owner (BR-U2); newPassword has checked the rest.
 function passwordNotEmail<T extends { email: string; password: string }>(value: T, ctx: z.RefinementCtx) {
-  if (!meetsPasswordPolicy(value.password, value.email)) {
+  if (meetsPasswordPolicy(value.password) && !meetsPasswordPolicy(value.password, value.email)) {
     ctx.addIssue({ code: 'custom', path: ['password'], message: 'error.PASSWORD_POLICY' });
   }
 }
@@ -147,7 +156,7 @@ export const loginSchema = z.object({ email, password });
 export const signupSchema = z
   .object({
     email,
-    password: z.string().min(1, { error: REQUIRED }).max(200, { error: MAX }),
+    password: newPassword,
     fullName: personName,
     shopName,
     slug,
@@ -216,12 +225,20 @@ export const paymentSettingsSchema = z
       return parsed.data ?? null;
     };
     const { promptpayEnabled, bankTransferEnabled } = v;
+    // The bank is picked from one list, named bankCode in the form, so that is where its error belongs.
+    const bankName = () => {
+      const name = detail('bankName', bankTransferEnabled);
+      if (bankTransferEnabled && name === null) {
+        ctx.addIssue({ code: 'custom', path: ['bankCode'], message: REQUIRED });
+      }
+      return name;
+    };
     return {
       ...v,
       promptpayId: detail('promptpayId', promptpayEnabled, true),
       promptpayAccountName: detail('promptpayAccountName', promptpayEnabled),
       bankCode: detail('bankCode', bankTransferEnabled),
-      bankName: detail('bankName', bankTransferEnabled, true),
+      bankName: bankName(),
       bankAccountName: detail('bankAccountName', bankTransferEnabled, true),
       bankAccountNo: detail('bankAccountNo', bankTransferEnabled, true),
     };
@@ -272,7 +289,7 @@ const digitsOnly = (v: string) => (PHONE_LIKE.test(v) ? v.replace(/[\s-]/g, '') 
 
 /** The single "phone or email" box: "081-234 5678" is sent as plain digits. */
 const phoneOrEmail = requiredText(254).transform((value, ctx): { phone: string } | { email: string } => {
-  const isEmail = value.includes('@');
+  const isEmail = /[^\d\s+-]/.test(value);
   const parsed = (isEmail ? email : phone).safeParse(digitsOnly(value));
   if (!parsed.success) {
     ctx.addIssue({ code: 'custom', message: parsed.error.issues[0]?.message ?? INVALID });

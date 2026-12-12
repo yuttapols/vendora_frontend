@@ -1,8 +1,6 @@
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, FormField, Input } from '@vendora/ui';
+import { Button, Form, FormField, only, useZodForm, Input } from '@vendora/ui';
 import { MailCheck } from 'lucide-react';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { z } from 'zod';
@@ -12,7 +10,6 @@ import { forgotPassword } from './api';
 import { AuthLayout, FormAlert } from './AuthLayout';
 import { forgotFormSchema } from './schema';
 
-type ForgotInput = z.input<typeof forgotFormSchema>;
 type ForgotForm = z.output<typeof forgotFormSchema>;
 
 /**
@@ -28,8 +25,7 @@ export function ForgotPasswordPage() {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<ForgotInput, unknown, ForgotForm>({
-    resolver: zodResolver(forgotFormSchema),
+  } = useZodForm(forgotFormSchema, {
     defaultValues: { email: '' },
   });
 
@@ -63,17 +59,20 @@ export function ForgotPasswordPage() {
 
   return (
     <AuthLayout title={t('forgot.title')} subtitle={t('forgot.subtitle')}>
-      <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+      <Form
+        requiredNote={t('common:requiredNote')}
+        onSubmit={handleSubmit(onSubmit)}
+        className="flex flex-col gap-4"
+      >
         {failure ? <FormAlert>{failure}</FormAlert> : null}
-        <FormField label={t('fields.email')} error={fieldText(msg, errors.email?.message)}>
+        <FormField required label={t('fields.email')} error={fieldText(msg, errors.email?.message)}>
           <Input
             type="email"
             inputMode="email"
             autoComplete="email"
             autoCapitalize="none"
             spellCheck={false}
-            maxLength={254}
-            {...register('email')}
+            {...only.email(register('email'), 254)}
           />
         </FormField>
         <Button type="submit" disabled={isSubmitting} className="w-full">
@@ -85,7 +84,7 @@ export function ForgotPasswordPage() {
         >
           {t('backToLogin')}
         </Link>
-      </form>
+      </Form>
     </AuthLayout>
   );
 }

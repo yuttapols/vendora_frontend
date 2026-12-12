@@ -26,7 +26,7 @@ describe('settings schemas', () => {
     expect(r.error?.issues.map((i) => i.path[0]).sort()).toEqual([
       'bankAccountName',
       'bankAccountNo',
-      'bankName',
+      'bankCode',
     ]);
   });
 

@@ -1,17 +1,17 @@
 'use client';
 
-import { zodResolver } from '@hookform/resolvers/zod';
 import { ApiError, takeUrlToken, validation } from '@vendora/api-client';
 import { Button, buttonVariants } from '@vendora/ui/button';
+import { Form, useZodForm } from '@vendora/ui/form';
 import { FormField } from '@vendora/ui/form-field';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
 import { customerSession } from '../../lib/customer-session';
 import { errorText, fieldText, useMsg } from '../../lib/messages';
 import { PasswordInput } from '../PasswordInput';
+import { PasswordRules } from '../PasswordRules';
 import { AuthCard, FormAlert } from './AuthCard';
 
 type FormInput = z.input<typeof validation.resetPasswordFormSchema>;
@@ -36,10 +36,10 @@ export function CustomerResetForm({ slug }: { slug: string }) {
   const {
     register,
     handleSubmit,
-    setError,
+    showErrors,
+    watch,
     formState: { errors, isSubmitting },
-  } = useForm<FormInput>({
-    resolver: zodResolver(validation.resetPasswordFormSchema),
+  } = useZodForm(validation.resetPasswordFormSchema, {
     defaultValues: { newPassword: '' },
   });
 
@@ -57,7 +57,7 @@ export function CustomerResetForm({ slug }: { slug: string }) {
     } catch (error) {
       if (error instanceof ApiError && error.errorCode === 'ER-001-007') return setResult('expired');
       if (error instanceof ApiError && error.errorCode === 'ER-001-008') {
-        return setError('newPassword', { message: error.displayMessage });
+        return void showErrors({ newPassword: error.displayMessage });
       }
       setFailure(errorText(error, tc('failed')));
     }
@@ -77,11 +77,16 @@ export function CustomerResetForm({ slug }: { slug: string }) {
           </Link>
         </>
       ) : (
-        <form noValidate method="post" onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+        <Form
+          requiredNote={tc('requiredNote')}
+          onSubmit={handleSubmit(onSubmit)}
+          className="flex flex-col gap-4"
+        >
           {failure ? <FormAlert>{failure}</FormAlert> : null}
           <FormField
+            required
             label={t('reset.newPassword')}
-            hint={tc('passwordHint')}
+            details={<PasswordRules value={watch('newPassword')} />}
             error={fieldText(msg, errors.newPassword?.message)}
           >
             <PasswordInput autoComplete="new-password" {...register('newPassword')} />
@@ -89,7 +94,7 @@ export function CustomerResetForm({ slug }: { slug: string }) {
           <Button type="submit" disabled={isSubmitting || !token} className="min-h-12 text-base">
             {t('reset.submit')}
           </Button>
-        </form>
+        </Form>
       )}
     </AuthCard>
   );

@@ -1,8 +1,6 @@
-import { zodResolver } from '@hookform/resolvers/zod';
 import { ApiError } from '@vendora/api-client';
-import { Button, FormField, Input } from '@vendora/ui';
+import { Button, Form, FormField, only, useZodForm, Input } from '@vendora/ui';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import type { z } from 'zod';
@@ -13,10 +11,10 @@ import { AuthLayout, FormAlert } from './AuthLayout';
 import { landingPath } from './landing';
 import { LinkExpired } from './LinkExpired';
 import { PasswordInput } from './PasswordInput';
+import { PasswordRules } from './PasswordRules';
 import { acceptInviteFormSchema } from './schema';
 import { useUrlToken } from './useUrlToken';
 
-type InviteInput = z.input<typeof acceptInviteFormSchema>;
 type InviteForm = z.output<typeof acceptInviteFormSchema>;
 
 export function AcceptInvitePage() {
@@ -29,10 +27,10 @@ export function AcceptInvitePage() {
   const {
     register,
     handleSubmit,
-    setError,
+    showErrors,
+    watch,
     formState: { errors, isSubmitting },
-  } = useForm<InviteInput, unknown, InviteForm>({
-    resolver: zodResolver(acceptInviteFormSchema),
+  } = useZodForm(acceptInviteFormSchema, {
     defaultValues: { fullName: '', password: '' },
   });
 
@@ -45,13 +43,10 @@ export function AcceptInvitePage() {
     } catch (error) {
       if (error instanceof ApiError && error.errorCode === 'ER-001-007') return setExpired(true);
       if (error instanceof ApiError && error.errorCode === 'ER-001-008') {
-        return setError('password', { message: error.displayMessage });
+        return void showErrors({ password: error.displayMessage });
       }
       const fields = error instanceof ApiError ? error.fieldErrors() : {};
-      for (const [name, message] of Object.entries(fields)) {
-        if (name === 'fullName' || name === 'password') setError(name, { message });
-      }
-      if (Object.keys(fields).length === 0) setFormError(errorText(error, t('networkError')));
+      if (!showErrors(fields)) setFormError(errorText(error, t('networkError')));
     }
   }
 
@@ -62,14 +57,19 @@ export function AcceptInvitePage() {
       {expired ? (
         <LinkExpired />
       ) : (
-        <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+        <Form
+          requiredNote={t('common:requiredNote')}
+          onSubmit={handleSubmit(onSubmit)}
+          className="flex flex-col gap-4"
+        >
           {formError ? <FormAlert>{formError}</FormAlert> : null}
-          <FormField label={t('fields.fullName')} error={text(errors.fullName?.message)}>
-            <Input autoComplete="name" maxLength={120} {...register('fullName')} />
+          <FormField required label={t('fields.fullName')} error={text(errors.fullName?.message)}>
+            <Input autoComplete="name" {...only.letters(register('fullName'), 120)} />
           </FormField>
           <FormField
+            required
             label={t('fields.newPassword')}
-            hint={t('password.hint')}
+            details={<PasswordRules value={watch('password')} />}
             error={text(errors.password?.message)}
           >
             <PasswordInput autoComplete="new-password" {...register('password')} />
@@ -77,7 +77,7 @@ export function AcceptInvitePage() {
           <Button type="submit" disabled={isSubmitting} className="w-full">
             {t('invite.submit')}
           </Button>
-        </form>
+        </Form>
       )}
     </AuthLayout>
   );

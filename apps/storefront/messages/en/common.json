@@ -13,7 +13,6 @@
   "failed": "Something went wrong. Please try again.",
   "showPassword": "Show password",
   "hidePassword": "Hide password",
-  "passwordHint": "At least 8 characters, with letters and numbers",
   "retry": "Try again",
   "loadFailed": "This page could not be opened",
   "popup": {
@@ -22,5 +21,13 @@
     "cancel": "Cancel",
     "error": "That did not work",
     "warning": "Please check"
+  },
+  "requiredNote": "Required",
+  "passwordRules": {
+    "length": "8–72 characters",
+    "letter": "At least one letter",
+    "digit": "At least one number",
+    "met": "met",
+    "missing": "not met yet"
   }
 }

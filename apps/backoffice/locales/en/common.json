@@ -70,5 +70,7 @@
   "online": "Online",
   "offline": "Offline",
   "version": "Version {{version}}",
-  "footer": "© {{year}} Vendora"
+  "footer": "© {{year}} Vendora",
+  "requiredNote": "Required",
+  "optional": "(optional)"
 }

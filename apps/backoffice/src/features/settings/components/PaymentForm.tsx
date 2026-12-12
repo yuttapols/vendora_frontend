@@ -1,7 +1,6 @@
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, Card, FormField, Input, Switch } from '@vendora/ui';
+import { Button, Card, Form, FormField, only, useZodForm, Input, Switch } from '@vendora/ui';
 import type { ReactNode } from 'react';
-import { Controller, useForm, type Control } from 'react-hook-form';
+import { Controller, type Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { currentLocale } from '../../../lib/i18n';
 import { fieldText, useMsg } from '../../../lib/messages';
@@ -12,8 +11,6 @@ import {
   type PaymentFormOutput,
   type PaymentSettings,
 } from '../schema';
-
-const digitsOnly = (v: unknown) => (typeof v === 'string' ? v.replace(/[\s-]/g, '') : v);
 
 function toForm(p: PaymentSettings): PaymentFormInput {
   return {
@@ -51,8 +48,7 @@ export function PaymentForm({
     watch,
     setValue,
     formState: { errors, isSubmitting },
-  } = useForm<PaymentFormInput, unknown, PaymentFormOutput>({
-    resolver: zodResolver(paymentFormSchema),
+  } = useZodForm(paymentFormSchema, {
     defaultValues: toForm(initial),
   });
   const promptpay = watch('promptpayEnabled');
@@ -60,8 +56,8 @@ export function PaymentForm({
   const locale = currentLocale();
 
   return (
-    <form
-      noValidate
+    <Form
+      requiredNote={t('common:requiredNote')}
       onSubmit={handleSubmit(async (v) => {
         try {
           await onSave(v);
@@ -87,18 +83,15 @@ export function PaymentForm({
         {promptpay ? (
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField
+              required
               label={t('payment.promptpayId')}
               hint={t('payment.promptpayIdHint')}
               error={fieldText(msg, errors.promptpayId?.message)}
             >
-              <Input
-                inputMode="numeric"
-                autoComplete="off"
-                maxLength={17}
-                {...register('promptpayId', { setValueAs: digitsOnly })}
-              />
+              <Input inputMode="numeric" autoComplete="off" {...only.digits(register('promptpayId'), 13)} />
             </FormField>
             <FormField
+              optional={t('common:optional')}
               label={t('payment.promptpayAccountName')}
               error={fieldText(msg, errors.promptpayAccountName?.message)}
             >
@@ -117,8 +110,9 @@ export function PaymentForm({
         {bank ? (
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField
+              required
               label={t('payment.bankName')}
-              error={fieldText(msg, errors.bankName?.message)}
+              error={fieldText(msg, errors.bankCode?.message)}
               className="sm:col-span-2"
             >
               <select
@@ -139,21 +133,18 @@ export function PaymentForm({
               </select>
             </FormField>
             <FormField
+              required
               label={t('payment.bankAccountName')}
               error={fieldText(msg, errors.bankAccountName?.message)}
             >
               <Input maxLength={120} autoComplete="off" {...register('bankAccountName')} />
             </FormField>
             <FormField
+              required
               label={t('payment.bankAccountNo')}
               error={fieldText(msg, errors.bankAccountNo?.message)}
             >
-              <Input
-                inputMode="numeric"
-                autoComplete="off"
-                maxLength={19}
-                {...register('bankAccountNo', { setValueAs: digitsOnly })}
-              />
+              <Input inputMode="numeric" autoComplete="off" {...only.digits(register('bankAccountNo'), 15)} />
             </FormField>
           </div>
         ) : null}
@@ -174,7 +165,7 @@ export function PaymentForm({
           {submitLabel ?? t('save')}
         </Button>
       </div>
-    </form>
+    </Form>
   );
 }
 

@@ -1,8 +1,6 @@
-import { zodResolver } from '@hookform/resolvers/zod';
 import { ApiError } from '@vendora/api-client';
-import { Button, FormField, Input } from '@vendora/ui';
+import { Button, Form, FormField, only, useZodForm, Input } from '@vendora/ui';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import type { z } from 'zod';
@@ -15,7 +13,6 @@ import { PasswordInput } from './PasswordInput';
 import { loginFormSchema } from './schema';
 import { useRetryAfter } from './useRetryAfter';
 
-type LoginInput = z.input<typeof loginFormSchema>;
 type LoginForm = z.output<typeof loginFormSchema>;
 
 export function LoginPage() {
@@ -31,10 +28,9 @@ export function LoginPage() {
   const {
     register,
     handleSubmit,
-    setError,
+    showErrors,
     formState: { errors, isSubmitting },
-  } = useForm<LoginInput, unknown, LoginForm>({
-    resolver: zodResolver(loginFormSchema),
+  } = useZodForm(loginFormSchema, {
     defaultValues: { email: '', password: '' },
   });
 
@@ -52,10 +48,7 @@ export function LoginPage() {
         startWait(error.retryAfter ?? 60);
       }
       const fields = error instanceof ApiError ? error.fieldErrors() : {};
-      for (const [name, message] of Object.entries(fields)) {
-        if (name === 'email' || name === 'password') setError(name, { message });
-      }
-      if (Object.keys(fields).length === 0) setFormError(errorText(error, t('networkError')));
+      if (!showErrors(fields)) setFormError(errorText(error, t('networkError')));
     }
   }
 
@@ -63,20 +56,23 @@ export function LoginPage() {
 
   return (
     <AuthLayout title={t('login.title')} subtitle={t('login.subtitle')}>
-      <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+      <Form
+        requiredNote={t('common:requiredNote')}
+        onSubmit={handleSubmit(onSubmit)}
+        className="flex flex-col gap-4"
+      >
         {formError ? <FormAlert>{formError}</FormAlert> : null}
-        <FormField label={t('fields.email')} error={fieldError(errors.email?.message)}>
+        <FormField required label={t('fields.email')} error={fieldError(errors.email?.message)}>
           <Input
             type="email"
             inputMode="email"
             autoComplete="username"
             autoCapitalize="none"
             spellCheck={false}
-            maxLength={254}
-            {...register('email')}
+            {...only.email(register('email'), 254)}
           />
         </FormField>
-        <FormField label={t('fields.password')} error={fieldError(errors.password?.message)}>
+        <FormField required label={t('fields.password')} error={fieldError(errors.password?.message)}>
           <PasswordInput autoComplete="current-password" {...register('password')} />
         </FormField>
         <div className="-mt-1 text-right">
@@ -99,7 +95,7 @@ export function LoginPage() {
             {t('login.signup')}
           </a>
         </p>
-      </form>
+      </Form>
     </AuthLayout>
   );
 }

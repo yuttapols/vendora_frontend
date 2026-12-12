@@ -1,9 +1,7 @@
-import { zodResolver } from '@hookform/resolvers/zod';
 import { ApiError } from '@vendora/api-client';
-import { Button, FormField } from '@vendora/ui';
+import { Button, Form, FormField, useZodForm } from '@vendora/ui';
 import { CircleCheck } from 'lucide-react';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { z } from 'zod';
@@ -12,6 +10,7 @@ import { resetPassword } from './api';
 import { AuthLayout, FormAlert } from './AuthLayout';
 import { LinkExpired } from './LinkExpired';
 import { PasswordInput } from './PasswordInput';
+import { PasswordRules } from './PasswordRules';
 import { resetPasswordFormSchema } from './schema';
 import { useUrlToken } from './useUrlToken';
 
@@ -27,10 +26,10 @@ export function ResetPasswordPage() {
   const {
     register,
     handleSubmit,
-    setError,
+    showErrors,
+    watch,
     formState: { errors, isSubmitting },
-  } = useForm<ResetForm>({
-    resolver: zodResolver(resetPasswordFormSchema),
+  } = useZodForm(resetPasswordFormSchema, {
     defaultValues: { newPassword: '' },
   });
 
@@ -43,7 +42,7 @@ export function ResetPasswordPage() {
     } catch (error) {
       if (error instanceof ApiError && error.errorCode === 'ER-001-007') return setState('expired');
       if (error instanceof ApiError && error.errorCode === 'ER-001-008') {
-        return setError('newPassword', { message: error.displayMessage });
+        return void showErrors({ newPassword: error.displayMessage });
       }
       setFormError(errorText(error, t('networkError')));
     }
@@ -72,11 +71,16 @@ export function ResetPasswordPage() {
           </Button>
         </div>
       ) : (
-        <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+        <Form
+          requiredNote={t('common:requiredNote')}
+          onSubmit={handleSubmit(onSubmit)}
+          className="flex flex-col gap-4"
+        >
           {formError ? <FormAlert>{formError}</FormAlert> : null}
           <FormField
+            required
             label={t('fields.newPassword')}
-            hint={t('password.hint')}
+            details={<PasswordRules value={watch('newPassword')} />}
             error={fieldText(msg, errors.newPassword?.message)}
           >
             <PasswordInput autoComplete="new-password" {...register('newPassword')} />
@@ -84,7 +88,7 @@ export function ResetPasswordPage() {
           <Button type="submit" disabled={isSubmitting} className="w-full">
             {t('reset.submit')}
           </Button>
-        </form>
+        </Form>
       )}
     </AuthLayout>
   );

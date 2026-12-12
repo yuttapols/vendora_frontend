@@ -5,6 +5,12 @@ interface Cached {
   messages: Record<string, string>;
 }
 
+// Rules that only the forms have (the backend accepts any text), so it has no message for them.
+const FORM_ONLY: Record<Locale, Record<string, string>> = {
+  th: { 'validation.pattern.personName': 'ใช้ได้เฉพาะตัวอักษร ไม่มีตัวเลขหรือสัญลักษณ์' },
+  en: { 'validation.pattern.personName': 'Use letters only, no numbers or symbols.' },
+};
+
 function browserStorage(): Storage | null {
   return typeof localStorage === 'undefined' ? null : localStorage;
 }
@@ -12,7 +18,7 @@ function browserStorage(): Storage | null {
 // Texts for errors, validation, warnings and success come from the backend (app_messages), cached by ETag.
 export function createMessages(api: ApiClient, storage: Storage | null = browserStorage()) {
   const memory = new Map<Locale, Cached>();
-  let current: Record<string, string> = {};
+  let current: Record<string, string> = FORM_ONLY.th;
 
   const storageKey = (locale: Locale) => `vendora.messages.${locale}`;
 
@@ -38,8 +44,8 @@ export function createMessages(api: ApiClient, storage: Storage | null = browser
       storage?.setItem(storageKey(locale), JSON.stringify(entry));
     }
     memory.set(locale, entry);
-    current = entry.messages;
-    return current;
+    current = { ...FORM_ONLY[locale], ...entry.messages };
+    return entry.messages;
   }
 
   // {0} placeholders come from MessageFormat, {max} ones from Bean Validation messages.

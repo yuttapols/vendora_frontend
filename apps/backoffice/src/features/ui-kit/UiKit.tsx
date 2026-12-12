@@ -750,10 +750,14 @@ export function Controls() {
         <Card className="lg:col-span-2">
           <CardHeader title={t('controls.forms')} />
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            <FormField label={t('controls.name')} hint={t('controls.nameHint')}>
+            <FormField required label={t('controls.name')} hint={t('controls.nameHint')}>
               <Input maxLength={120} defaultValue={t('controls.nameValue')} />
             </FormField>
-            <FormField label={t('controls.phone')} error={t('controls.phoneError')}>
+            <FormField
+              optional={t('common:optional')}
+              label={t('controls.phone')}
+              error={t('controls.phoneError')}
+            >
               <Input type="tel" inputMode="numeric" maxLength={10} defaultValue="08123" />
             </FormField>
             <label className="flex items-center justify-between gap-3 text-sm font-medium text-foreground">

@@ -1,8 +1,6 @@
-import { zodResolver } from '@hookform/resolvers/zod';
 import { ApiError } from '@vendora/api-client';
-import { Button, FormField, Input } from '@vendora/ui';
+import { Button, Form, FormField, only, useZodForm, Input } from '@vendora/ui';
 import { useEffect, useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import type { z } from 'zod';
@@ -65,7 +63,6 @@ export function VerifyEmailPage() {
   );
 }
 
-type ResendInput = z.input<typeof forgotFormSchema>;
 type ResendForm = z.output<typeof forgotFormSchema>;
 
 function ResendVerification() {
@@ -77,8 +74,7 @@ function ResendVerification() {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<ResendInput, unknown, ResendForm>({
-    resolver: zodResolver(forgotFormSchema),
+  } = useZodForm(forgotFormSchema, {
     defaultValues: { email: '' },
   });
 
@@ -102,22 +98,25 @@ function ResendVerification() {
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex w-full flex-col gap-3 text-left">
+    <Form
+      requiredNote={t('common:requiredNote')}
+      onSubmit={handleSubmit(onSubmit)}
+      className="flex w-full flex-col gap-3 text-left"
+    >
       {failure ? <FormAlert>{failure}</FormAlert> : null}
-      <FormField label={t('fields.email')} error={fieldText(msg, errors.email?.message)}>
+      <FormField required label={t('fields.email')} error={fieldText(msg, errors.email?.message)}>
         <Input
           type="email"
           inputMode="email"
           autoComplete="email"
           autoCapitalize="none"
           spellCheck={false}
-          maxLength={254}
-          {...register('email')}
+          {...only.email(register('email'), 254)}
         />
       </FormField>
       <Button type="submit" disabled={isSubmitting} className="w-full">
         {t('verify.resend')}
       </Button>
-    </form>
+    </Form>
   );
 }

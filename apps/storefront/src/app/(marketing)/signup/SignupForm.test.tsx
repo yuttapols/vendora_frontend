@@ -46,6 +46,7 @@ describe('SignupForm', () => {
     vi.mocked(signupApi.slugAvailability).mockResolvedValue({ available: true, normalized: 'my-shop' });
     renderTh(<SignupForm baseDomain="vendora.app" />);
     type('ชื่อร้านใน URL', ' My-Shop ');
+    fireEvent.blur(screen.getByLabelText('ชื่อร้านใน URL'));
     expect(await screen.findByText('vendora.app/s/my-shop')).toBeTruthy();
     expect(await screen.findByText('ใช้ชื่อนี้ได้')).toBeTruthy();
     expect(signupApi.slugAvailability).toHaveBeenCalledTimes(1); // debounced
@@ -110,5 +111,35 @@ describe('SignupForm', () => {
     await user.click(screen.getByRole('button', { name: 'สมัครและสร้างร้าน' }));
     expect(await screen.findByText('อีเมลนี้ถูกใช้แล้ว')).toBeTruthy();
     expect(screen.getByLabelText('อีเมล').getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('signup_everyFieldIsMarkedAsRequired', () => {
+    renderTh(<SignupForm baseDomain="vendora.app" />);
+    expect(screen.getByText('ช่องที่ต้องกรอก')).toBeTruthy();
+    for (const label of ['ชื่อ-นามสกุล', 'อีเมล', 'รหัสผ่าน', 'ชื่อร้าน', 'ชื่อร้านใน URL', 'ภาษาหลักของร้าน']) {
+      expect(screen.getByLabelText(label).getAttribute('aria-required'), label).toBe('true');
+    }
+  });
+
+  it('signup_wrongEmail_isReportedOnLeavingTheBox', async () => {
+    const user = userEvent.setup();
+    renderTh(<SignupForm baseDomain="vendora.app" />);
+    await user.type(screen.getByLabelText('อีเมล'), 'owner@');
+    expect(screen.queryByRole('alert')).toBeNull();
+    await user.tab();
+    expect((await screen.findByRole('alert')).textContent).toBe('validation.email');
+  });
+
+  it('signup_namesTakeLettersOnly_andThePasswordRulesTickOff', async () => {
+    const user = userEvent.setup();
+    renderTh(<SignupForm baseDomain="vendora.app" />);
+    await user.type(screen.getByLabelText('ชื่อ-นามสกุล'), 'สมชาย99 ใจดี');
+    expect((screen.getByLabelText('ชื่อ-นามสกุล') as HTMLInputElement).value).toBe('สมชาย ใจดี');
+    await user.type(screen.getByLabelText('รหัสผ่าน'), 'abcdefgh');
+    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      '8–72 ตัวอักษร ผ่านแล้ว',
+      'มีตัวหนังสืออย่างน้อย 1 ตัว ผ่านแล้ว',
+      'มีตัวเลขอย่างน้อย 1 ตัว ยังไม่ผ่าน',
+    ]);
   });
 });

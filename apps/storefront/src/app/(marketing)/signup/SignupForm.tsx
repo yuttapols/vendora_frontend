@@ -1,16 +1,16 @@
 'use client';
 
-import { zodResolver } from '@hookform/resolvers/zod';
 import { ApiError, validation } from '@vendora/api-client';
 import { Button } from '@vendora/ui/button';
-import { FormField } from '@vendora/ui/form-field';
+import { Form, only, useZodForm } from '@vendora/ui/form';
+import { FormField, RequiredMark } from '@vendora/ui/form-field';
 import { Input } from '@vendora/ui/input';
 import { CircleCheck } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
 import { PasswordInput } from '../../../components/PasswordInput';
+import { PasswordRules } from '../../../components/PasswordRules';
 import { errorText, fieldText, useMsg } from '../../../lib/messages';
 import { slugify } from '../../../lib/slugify';
 import { signup } from './api';
@@ -20,8 +20,7 @@ import { useSlugCheck } from './useSlugCheck';
 type FormInput = z.input<typeof validation.signupSchema>;
 type FormOutput = z.output<typeof validation.signupSchema>;
 
-const FIELDS = ['email', 'password', 'fullName', 'shopName', 'slug', 'shopType', 'locale'] as const;
-const FIELD_ERRORS: Record<string, (typeof FIELDS)[number]> = {
+const FIELD_ERRORS: Record<string, keyof FormInput> = {
   'ER-001-010': 'email',
   'ER-002-001': 'slug',
   'ER-002-002': 'slug',
@@ -43,15 +42,14 @@ export function SignupForm({ baseDomain }: { baseDomain: string }) {
     register,
     handleSubmit,
     setValue,
-    setError,
+    showErrors,
     watch,
     formState: { errors, isSubmitting, isSubmitted },
-  } = useForm<FormInput, unknown, FormOutput>({
-    resolver: zodResolver(validation.signupSchema),
+  } = useZodForm(validation.signupSchema, {
     defaultValues: {
+      fullName: '',
       email: '',
       password: '',
-      fullName: '',
       shopName: '',
       slug: '',
       shopType: 'RETAIL_QUEUE',
@@ -69,12 +67,8 @@ export function SignupForm({ baseDomain }: { baseDomain: string }) {
     } catch (error) {
       if (!(error instanceof ApiError)) return setFailure(tc('failed'));
       const field = FIELD_ERRORS[error.errorCode];
-      if (field) return setError(field, { message: error.displayMessage }, { shouldFocus: true });
-      const known = Object.entries(error.fieldErrors()).filter(([name]) =>
-        (FIELDS as readonly string[]).includes(name),
-      );
-      for (const [name, message] of known) setError(name as (typeof FIELDS)[number], { message });
-      if (known.length === 0) setFailure(errorText(error, tc('failed')));
+      const messages = field ? { [field]: error.displayMessage } : error.fieldErrors();
+      if (!showErrors(messages)) setFailure(errorText(error, tc('failed')));
     }
   }
 
@@ -89,32 +83,31 @@ export function SignupForm({ baseDomain }: { baseDomain: string }) {
         <h1 className="text-3xl font-extrabold tracking-tight text-foreground">{t('title')}</h1>
         <p className="text-muted-foreground">{t('description')}</p>
       </div>
-      <form
-        noValidate
+      <Form
+        requiredNote={tc('requiredNote')}
         // Without JavaScript a GET would put the password in the URL.
-        method="post"
         onSubmit={handleSubmit(onSubmit)}
         className="flex flex-col gap-8 rounded-card border border-border bg-surface p-5 sm:p-8"
       >
         <fieldset className="flex flex-col gap-4">
           <legend className="mb-4 text-lg font-semibold text-foreground">{t('account')}</legend>
-          <FormField label={t('fullName')} error={fieldText(msg, errors.fullName?.message)}>
-            <Input maxLength={120} autoComplete="name" {...register('fullName')} />
+          <FormField required label={t('fullName')} error={fieldText(msg, errors.fullName?.message)}>
+            <Input autoComplete="name" {...only.letters(register('fullName'), 120)} />
           </FormField>
-          <FormField label={t('email')} error={fieldText(msg, errors.email?.message)}>
+          <FormField required label={t('email')} error={fieldText(msg, errors.email?.message)}>
             <Input
               type="email"
               inputMode="email"
               autoComplete="email"
               autoCapitalize="none"
               spellCheck={false}
-              maxLength={254}
-              {...register('email')}
+              {...only.email(register('email'), 254)}
             />
           </FormField>
           <FormField
+            required
             label={t('password')}
-            hint={tc('passwordHint')}
+            details={<PasswordRules value={watch('password')} />}
             error={fieldText(msg, errors.password?.message)}
           >
             <PasswordInput autoComplete="new-password" {...register('password')} />
@@ -123,7 +116,7 @@ export function SignupForm({ baseDomain }: { baseDomain: string }) {
 
         <fieldset className="flex flex-col gap-4">
           <legend className="mb-4 text-lg font-semibold text-foreground">{t('shop')}</legend>
-          <FormField label={t('shopName')} error={fieldText(msg, errors.shopName?.message)}>
+          <FormField required label={t('shopName')} error={fieldText(msg, errors.shopName?.message)}>
             <Input
               maxLength={120}
               autoComplete="organization"
@@ -135,13 +128,12 @@ export function SignupForm({ baseDomain }: { baseDomain: string }) {
             />
           </FormField>
           <div className="flex flex-col gap-1.5">
-            <FormField label={t('slug')} hint={t('slugHint')} error={slugError}>
+            <FormField required label={t('slug')} hint={t('slugHint')} error={slugError}>
               <Input
-                maxLength={40}
                 autoCapitalize="none"
                 autoComplete="off"
                 spellCheck={false}
-                {...register('slug', { onChange: () => setSlugEdited(true) })}
+                {...only.slug(register('slug', { onChange: () => setSlugEdited(true) }), 40)}
               />
             </FormField>
             {slugShown ? (
@@ -156,7 +148,9 @@ export function SignupForm({ baseDomain }: { baseDomain: string }) {
           </div>
 
           <fieldset className="flex flex-col gap-1.5">
-            <legend className="mb-1.5 text-sm font-medium text-foreground">{t('shopType')}</legend>
+            <legend className="mb-1.5 text-sm font-medium text-foreground">
+              {t('shopType')} <RequiredMark />
+            </legend>
             <div className="grid gap-3 sm:grid-cols-2">
               {SHOP_TYPES.map(({ value, key }) => (
                 <label
@@ -179,6 +173,7 @@ export function SignupForm({ baseDomain }: { baseDomain: string }) {
           </fieldset>
 
           <FormField
+            required
             label={t('locale')}
             hint={t('localeHint')}
             error={fieldText(msg, errors.locale?.message)}
@@ -205,7 +200,7 @@ export function SignupForm({ baseDomain }: { baseDomain: string }) {
         >
           {t('submit')}
         </Button>
-      </form>
+      </Form>
       <p className="text-center text-sm">
         {t('haveAccount')}{' '}
         <a

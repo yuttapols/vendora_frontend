@@ -60,4 +60,26 @@ describe('PaymentForm', () => {
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     expect(onSave.mock.calls[0]?.[0]).toMatchObject({ promptpayEnabled: false, promptpayId: null });
   });
+
+  it('payment_bankNotChosen_isReportedOnLeavingTheList', async () => {
+    const user = userEvent.setup();
+    renderRoute(<PaymentForm initial={initial} onSave={vi.fn()} />);
+    fireEvent.click(screen.getByRole('switch', { name: 'โอนเงินเข้าบัญชี' }));
+    const bank = await screen.findByLabelText('ธนาคาร');
+    await user.click(bank);
+    await user.tab();
+    await waitFor(() => expect(bank.getAttribute('aria-invalid')).toBe('true'));
+    await user.selectOptions(bank, '014');
+    await waitFor(() => expect(bank.getAttribute('aria-invalid')).toBeNull());
+  });
+
+  it('payment_accountNumber_takesDigitsOnly', async () => {
+    const user = userEvent.setup();
+    renderRoute(<PaymentForm initial={initial} onSave={vi.fn()} />);
+    fireEvent.click(screen.getByRole('switch', { name: 'โอนเงินเข้าบัญชี' }));
+    const box = (await screen.findByLabelText('เลขที่บัญชี')) as HTMLInputElement;
+    await user.click(box);
+    await user.paste('123-4-56789-0 abc');
+    expect(box.value).toBe('1234567890');
+  });
 });

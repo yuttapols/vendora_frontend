@@ -1,13 +1,11 @@
-import { zodResolver } from '@hookform/resolvers/zod';
 import { ApiError } from '@vendora/api-client';
-import { Button, FormField, Input, Textarea } from '@vendora/ui';
+import { Button, Form, FormField, only, useZodForm, Input, Textarea } from '@vendora/ui';
 import { CircleAlert, CircleCheck } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
-import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { fieldText, useMsg } from '../../../lib/messages';
 import { slugAvailability } from '../api';
-import { profileFormSchema, type Profile, type ProfileFormInput, type ProfileFormOutput } from '../schema';
+import { profileFormSchema, type Profile, type ProfileFormOutput } from '../schema';
 
 const SLUG_REASON: Record<string, string> = {
   INVALID_FORMAT: 'validation.pattern.slug',
@@ -38,18 +36,17 @@ export function ProfileForm({
     register,
     handleSubmit,
     watch,
-    setError,
+    showErrors,
     formState: { errors, isSubmitting },
-  } = useForm<ProfileFormInput, unknown, ProfileFormOutput>({
-    resolver: zodResolver(profileFormSchema),
+  } = useZodForm(profileFormSchema, {
     defaultValues: {
       name: initial.name ?? '',
       nameEn: initial.nameEn ?? '',
-      phone: initial.phone ?? '',
-      address: initial.address ?? '',
-      taxId: initial.taxId ?? '',
-      defaultLocale: initial.defaultLocale === 'en' ? 'en' : 'th',
       slug: initial.slug ?? '',
+      phone: initial.phone ?? '',
+      taxId: initial.taxId ?? '',
+      address: initial.address ?? '',
+      defaultLocale: initial.defaultLocale === 'en' ? 'en' : 'th',
     },
   });
 
@@ -87,13 +84,9 @@ export function ProfileForm({
       await onSave(values);
     } catch (error) {
       if (error instanceof ApiError && ['ER-002-001', 'ER-002-002', 'ER-002-003'].includes(error.errorCode)) {
-        setError('slug', { message: error.displayMessage });
-        return;
+        return void showErrors({ slug: error.displayMessage });
       }
-      const fields = error instanceof ApiError ? error.fieldErrors() : {};
-      for (const [name, message] of Object.entries(fields)) {
-        if (name in values) setError(name as keyof ProfileFormInput, { message });
-      }
+      showErrors(error instanceof ApiError ? error.fieldErrors() : {});
       // anything else was already reported by the caller's error toast
     }
   }
@@ -102,12 +95,17 @@ export function ProfileForm({
     fieldText(msg, errors.slug?.message) ?? (slugState.kind === 'bad' ? msg(slugState.key) : null);
 
   return (
-    <form noValidate onSubmit={handleSubmit(submit)} className="flex flex-col gap-4">
+    <Form
+      requiredNote={t('common:requiredNote')}
+      onSubmit={handleSubmit(submit)}
+      className="flex flex-col gap-4"
+    >
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label={t('profile.name')} error={fieldText(msg, errors.name?.message)}>
+        <FormField required label={t('profile.name')} error={fieldText(msg, errors.name?.message)}>
           <Input maxLength={120} autoComplete="organization" {...register('name')} />
         </FormField>
         <FormField
+          optional={t('common:optional')}
           label={t('profile.nameEn')}
           hint={t('profile.nameEnHint')}
           error={fieldText(msg, errors.nameEn?.message)}
@@ -116,13 +114,17 @@ export function ProfileForm({
         </FormField>
       </div>
 
-      <FormField label={t('profile.slug')} hint={`${location.origin}/s/${slug || '…'}`} error={slugError}>
+      <FormField
+        required
+        label={t('profile.slug')}
+        hint={`${location.origin}/s/${slug || '…'}`}
+        error={slugError}
+      >
         <Input
-          maxLength={40}
           autoCapitalize="none"
           spellCheck={false}
           inputMode="url"
-          {...register('slug')}
+          {...only.slug(register('slug'), 40)}
         />
       </FormField>
       {slugState.kind === 'ok' ? (
@@ -142,21 +144,33 @@ export function ProfileForm({
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label={t('profile.phone')} error={fieldText(msg, errors.phone?.message)}>
-          <Input type="tel" inputMode="tel" autoComplete="tel" maxLength={10} {...register('phone')} />
+        <FormField
+          optional={t('common:optional')}
+          label={t('profile.phone')}
+          error={fieldText(msg, errors.phone?.message)}
+        >
+          <Input type="tel" inputMode="tel" autoComplete="tel" {...only.phone(register('phone'), 10)} />
         </FormField>
         {compact ? null : (
-          <FormField label={t('profile.taxId')} error={fieldText(msg, errors.taxId?.message)}>
-            <Input inputMode="numeric" maxLength={13} {...register('taxId')} />
+          <FormField
+            optional={t('common:optional')}
+            label={t('profile.taxId')}
+            error={fieldText(msg, errors.taxId?.message)}
+          >
+            <Input inputMode="numeric" {...only.digits(register('taxId'), 13)} />
           </FormField>
         )}
       </div>
       {compact ? null : (
         <>
-          <FormField label={t('profile.address')} error={fieldText(msg, errors.address?.message)}>
+          <FormField
+            optional={t('common:optional')}
+            label={t('profile.address')}
+            error={fieldText(msg, errors.address?.message)}
+          >
             <Textarea rows={3} maxLength={500} autoComplete="street-address" {...register('address')} />
           </FormField>
-          <FormField label={t('profile.defaultLocale')} hint={t('profile.defaultLocaleHint')}>
+          <FormField required label={t('profile.defaultLocale')} hint={t('profile.defaultLocaleHint')}>
             <select
               {...register('defaultLocale')}
               className="min-h-11 w-full rounded-control border border-field bg-surface px-3 text-base text-foreground"
@@ -177,7 +191,7 @@ export function ProfileForm({
           {submitLabel ?? t('save')}
         </Button>
       </div>
-    </form>
+    </Form>
   );
 }
 

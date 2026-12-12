@@ -70,5 +70,7 @@
   "online": "ออนไลน์",
   "offline": "ออฟไลน์",
   "version": "เวอร์ชัน {{version}}",
-  "footer": "© {{year}} Vendora"
+  "footer": "© {{year}} Vendora",
+  "requiredNote": "ช่องที่ต้องกรอก",
+  "optional": "(ไม่บังคับ)"
 }

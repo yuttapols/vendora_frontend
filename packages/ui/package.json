@@ -12,6 +12,8 @@
     "./theme": "./src/theme/index.ts",
     "./color-scheme": "./src/theme/color-scheme.ts",
     "./button": "./src/components/button.tsx",
+    "./checklist": "./src/components/checklist.tsx",
+    "./form": "./src/form.tsx",
     "./form-field": "./src/components/form-field.tsx",
     "./popup": "./src/components/popup.ts",
     "./popup-host": "./src/components/popup-host.tsx",
@@ -44,14 +46,17 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.14",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "culori": "^4.0.2",
     "lucide-react": "^1.91.0",
     "radix-ui": "^1.8.4",
+    "react-hook-form": "^7.93.0",
     "recharts": "^3.11.3",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^3.7.3"
+    "tailwind-merge": "^3.7.3",
+    "zod": "^4.6.7"
   },
   "peerDependencies": {
     "react": ">=19",

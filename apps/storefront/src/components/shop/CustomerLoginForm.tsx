@@ -1,20 +1,18 @@
 'use client';
 
-import { zodResolver } from '@hookform/resolvers/zod';
 import { validation } from '@vendora/api-client';
 import { Button } from '@vendora/ui/button';
+import { Form, only, useZodForm } from '@vendora/ui/form';
 import { FormField } from '@vendora/ui/form-field';
 import { Input } from '@vendora/ui/input';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
 import { customerSession } from '../../lib/customer-session';
 import { errorText, fieldText, useMsg } from '../../lib/messages';
 import { PasswordInput } from '../PasswordInput';
 import { FormAlert } from './AuthCard';
 
-type FormInput = z.input<typeof validation.customerLoginSchema>;
 type FormOutput = z.output<typeof validation.customerLoginSchema>;
 
 export function CustomerLoginForm({
@@ -34,8 +32,7 @@ export function CustomerLoginForm({
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<FormInput, unknown, FormOutput>({
-    resolver: zodResolver(validation.customerLoginSchema),
+  } = useZodForm(validation.customerLoginSchema, {
     defaultValues: { identifier: '', password: '' },
   });
 
@@ -51,18 +48,17 @@ export function CustomerLoginForm({
 
   return (
     // method=post: without JavaScript a GET would put the password in the URL.
-    <form noValidate method="post" onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+    <Form requiredNote={tc('requiredNote')} onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
       {failure ? <FormAlert>{failure}</FormAlert> : null}
-      <FormField label={t('identifier')} error={fieldText(msg, errors.identifier?.message)}>
+      <FormField required label={t('identifier')} error={fieldText(msg, errors.identifier?.message)}>
         <Input
           autoComplete="username"
           autoCapitalize="none"
           spellCheck={false}
-          maxLength={254}
-          {...register('identifier')}
+          {...only.email(register('identifier'), 254)}
         />
       </FormField>
-      <FormField label={t('password')} error={fieldText(msg, errors.password?.message)}>
+      <FormField required label={t('password')} error={fieldText(msg, errors.password?.message)}>
         <PasswordInput autoComplete="current-password" {...register('password')} />
       </FormField>
       <Button type="submit" disabled={isSubmitting} className="min-h-12 text-base">
@@ -75,6 +71,6 @@ export function CustomerLoginForm({
       >
         {t('forgot')}
       </button>
-    </form>
+    </Form>
   );
 }
