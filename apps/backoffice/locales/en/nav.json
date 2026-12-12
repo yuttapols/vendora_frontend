@@ -30,7 +30,8 @@
     "profile": "Shop profile",
     "hours": "Opening hours",
     "payment": "Payment methods",
-    "theme": "Theme"
+    "theme": "Theme",
+    "qr": "Shop QR code"
   },
   "about": {
     "dashboard": "Get your shop ready, then share its link with your customers",
@@ -43,6 +44,7 @@
     "settingsProfile": "Shop name, shop link and what is printed on receipts",
     "settingsHours": "Customers can order only while the shop is open",
     "settingsPayment": "How customers pay your shop",
-    "settingsTheme": "The colours customers see in your shop"
+    "settingsTheme": "The colours customers see in your shop",
+    "settingsQr": "Customers scan it to open your shop page"
   }
 }

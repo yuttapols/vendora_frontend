@@ -41,6 +41,9 @@ const HOVER_SHIFT = 0.06;
 // The hardest background of each scheme for text on it: --muted in tailwind-preset.css.
 const MUTED = '#F1F5F9';
 const MUTED_DARK = '#1E293B';
+// Cards in the dark: a filled button has to stand out from them (WCAG 1.4.11).
+const SURFACE_DARK = '#111A2E';
+const MIN_FILL_CONTRAST = 3;
 const HEX = /^#[0-9A-Fa-f]{6}$/;
 
 export interface ThemePalette {
@@ -54,6 +57,8 @@ export interface ThemePalette {
   primaryTextDark: string;
   /** Button hover, moved away from the label colour so the label stays readable. */
   primaryHover: string;
+  /** The filled button on a dark page: a colour as dark as the page (charcoal, black) is lightened. */
+  dark: Pick<ThemePalette, 'primary' | 'onPrimary' | 'primaryHover'>;
   /** True when the chosen colour was darkened to keep text on it readable. */
   adjusted: boolean;
 }
@@ -82,6 +87,26 @@ function readableOn(color: string, background: string, step: number): string {
   return result;
 }
 
+const hoverOf = (color: string, text: string) => {
+  const base = toOklch(color) as Oklch;
+  return hex({ ...base, l: clamp01(base.l + (text === WHITE ? -HOVER_SHIFT : HOVER_SHIFT)) });
+};
+
+function darkFill(primary: string): ThemePalette['dark'] {
+  const base = toOklch(primary) as Oklch;
+  let fill = primary;
+  let { text, ratio } = bestText(fill);
+  for (
+    let l = base.l + STEP;
+    (contrastRatio(fill, SURFACE_DARK) < MIN_FILL_CONTRAST || ratio < MIN_CONTRAST) && l < 1;
+    l += STEP
+  ) {
+    fill = hex({ ...base, l });
+    ({ text, ratio } = bestText(fill));
+  }
+  return { primary: fill, onPrimary: text, primaryHover: hoverOf(fill, text) };
+}
+
 /** doc 04 §2.3: scale in OKLCH (same hue), readable text colour, darken in 2% L steps when neither text colour passes. */
 export function buildPalette(input: { preset: ThemePresetName; primaryHex?: string | null }): ThemePalette {
   const preset = PRESETS[input.preset];
@@ -105,7 +130,6 @@ export function buildPalette(input: { preset: ThemePresetName; primaryHex?: stri
     ]),
   ) as Record<ScaleStep, string>;
 
-  const shown = toOklch(primary) as Oklch;
   return {
     primary,
     scale,
@@ -114,7 +138,8 @@ export function buildPalette(input: { preset: ThemePresetName; primaryHex?: stri
     ring: scale[400],
     primaryText: readableOn(primary, MUTED, -STEP),
     primaryTextDark: readableOn(primary, MUTED_DARK, STEP),
-    primaryHover: hex({ ...shown, l: clamp01(shown.l + (text === WHITE ? -HOVER_SHIFT : HOVER_SHIFT)) }),
+    primaryHover: hoverOf(primary, text),
+    dark: darkFill(primary),
     adjusted,
   };
 }

@@ -16,11 +16,11 @@ export function HoursList({ shop, now }: { shop: PublicShop; now: Date }) {
           <li
             key={dayOfWeek}
             aria-current={isToday ? 'date' : undefined}
-            className="flex items-baseline justify-between gap-3 rounded-lg px-3 py-2 text-sm aria-[current=date]:bg-primary-50 aria-[current=date]:font-semibold"
+            className="flex items-baseline justify-between gap-3 rounded-lg px-3 py-2 text-sm aria-[current=date]:bg-muted aria-[current=date]:font-semibold"
           >
             <span className="flex flex-wrap items-baseline gap-x-2">
               <span>{dayName(dayOfWeek)}</span>
-              {isToday ? <span className="text-xs text-primary-800">{t('today')}</span> : null}
+              {isToday ? <span className="text-xs text-primary-readable">{t('today')}</span> : null}
             </span>
             <span className="text-right tabular-nums">
               {closed || !open || !close

@@ -5,7 +5,8 @@
     "profile": "Shop profile",
     "hours": "Opening hours",
     "payment": "Payment methods",
-    "theme": "Theme"
+    "theme": "Theme",
+    "qr": "Shop QR code"
   },
   "language": {
     "th": "ไทย",
@@ -100,5 +101,23 @@
     "uploading": "Uploading…",
     "title": "Logo",
     "description": "Shown on the storefront and receipts"
+  },
+  "qr": {
+    "title": "Shop QR code",
+    "description": "Print it for your shop front or send it to customers. It always works; print a new one if you change the shop link",
+    "alt": "QR code for {{name}}",
+    "link": "Shop link",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "copyFailed": "Could not copy. Press and hold the link to copy it yourself",
+    "print": "Print QR sign",
+    "download": "Download image",
+    "notOpen": "Your shop is not open yet",
+    "notOpenNote": "Customers who scan it now will not see your shop",
+    "finishSetup": "Finish setup and open",
+    "poster": {
+      "order": "Scan to order",
+      "menu": "Scan to see the menu"
+    }
   }
 }

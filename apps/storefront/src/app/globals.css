@@ -2,7 +2,7 @@
 @import '@vendora/config/tailwind-preset.css';
 @import '@vendora/config/brand.css';
 
-/* Shop pages are light only in the MVP (doc 04 §2.4); landing and signup wear brand.css. */
+/* Shop pages wear the shop's colours (ShopFrame); landing and signup wear brand.css. */
 @source '../../../../packages/ui/src';
 
 html,

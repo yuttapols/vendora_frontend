@@ -61,7 +61,8 @@ export function OnboardingWizard() {
       await queryClient.invalidateQueries({ queryKey: settingsKeys.onboarding });
       // The first page must not go on saying that the shop is not open yet.
       queryClient.removeQueries({ queryKey: ['public-shop'] });
-      navigate('/', { replace: true });
+      // Doc 03 §2.1: an opened shop gets its link and QR code.
+      navigate('/settings/qr', { replace: true });
     },
     onError: (error) => {
       toast.error(errorText(error, t('publish.failed')));

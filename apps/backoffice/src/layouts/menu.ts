@@ -138,6 +138,7 @@ const MENU: MenuDef[] = [
       sub('settingsHours', 'settingsPages.hours', '/settings/hours'),
       sub('settingsPayment', 'settingsPages.payment', '/settings/payment'),
       sub('settingsTheme', 'settingsPages.theme', '/settings/theme'),
+      sub('settingsQr', 'settingsPages.qr', '/settings/qr'),
     ],
   },
 ];

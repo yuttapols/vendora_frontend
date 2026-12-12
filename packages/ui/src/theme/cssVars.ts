@@ -9,6 +9,9 @@ export function toCssVars(p: ThemePalette): Record<string, string> {
   vars['--primary-text'] = p.primaryText;
   vars['--primary-text-dark'] = p.primaryTextDark;
   vars['--primary-hover'] = p.primaryHover;
+  vars['--primary-dark'] = p.dark.primary;
+  vars['--on-primary-dark'] = p.dark.onPrimary;
+  vars['--primary-hover-dark'] = p.dark.primaryHover;
   vars['--accent'] = p.accent;
   vars['--ring'] = p.ring;
   return vars;
