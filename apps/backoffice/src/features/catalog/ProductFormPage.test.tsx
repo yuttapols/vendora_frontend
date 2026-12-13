@@ -1,5 +1,6 @@
 import { ApiError, type Product } from '@vendora/api-client';
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { toast } from '@vendora/ui';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { authStore } from '../../lib/auth-store';
@@ -21,6 +22,7 @@ vi.mock('./api', () => ({
   putOptionGroups: vi.fn(),
   deleteProduct: vi.fn(),
   setAvailability: vi.fn(),
+  uploadProductImage: vi.fn(),
 }));
 
 const PRODUCT: Product = {
@@ -257,9 +259,61 @@ describe('ProductFormPage', () => {
     expect(api.getProduct).not.toHaveBeenCalled();
   });
 
-  it('imageBox_isThere_butUploadWaitsForItsEndpoint', async () => {
-    open('/catalog/products/7');
-    const upload = (await screen.findByRole('button', { name: 'อัปโหลดรูป' })) as HTMLButtonElement;
-    expect(upload.disabled).toBe(true);
+  describe('picture', () => {
+    const NEW = {
+      imageUrl: 'https://res.cloudinary.com/demo/image/upload/t_product_1200/v1/new',
+      thumbnailUrl: 'https://res.cloudinary.com/demo/image/upload/t_product_400/v1/new',
+      version: 5,
+    };
+    const png = () =>
+      new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], 'latte.png', { type: 'image/png' });
+    const pick = async (file: File) =>
+      fireEvent.change(await screen.findByLabelText('อัปโหลดรูป'), { target: { files: [file] } });
+    const picture = () => screen.queryByRole('img', { name: 'รูปสินค้า' })?.getAttribute('src');
+
+    it('upload_sendsTheFile_showsTheNewPicture_andTheNextSaveUsesItsVersion', async () => {
+      vi.mocked(api.uploadProductImage).mockResolvedValue(NEW);
+      vi.mocked(api.updateProduct).mockResolvedValue({ ...PRODUCT, ...NEW, version: 6 });
+      const user = userEvent.setup();
+      open('/catalog/products/7');
+      await pick(png());
+      await waitFor(() => expect(picture()).toBe(NEW.imageUrl));
+      expect(vi.mocked(api.uploadProductImage).mock.calls[0]?.[0]).toBe(7);
+      expect((vi.mocked(api.uploadProductImage).mock.calls[0]?.[1] as File).name).toBe('latte.png');
+      const price = screen.getByLabelText('ราคา (บาท)');
+      await user.clear(price);
+      await user.type(price, '70');
+      await user.click(screen.getByRole('button', { name: 'บันทึก' }));
+      await waitFor(() => expect(api.updateProduct).toHaveBeenCalled());
+      expect(vi.mocked(api.updateProduct).mock.calls[0]?.[1]).toMatchObject({ version: 5 });
+    });
+
+    it('wrongTypeOrTooBig_isSaidAtTheField_andNeverSent', async () => {
+      open('/catalog/products/7');
+      await pick(new File(['<svg onload="alert(1)"/>'], 'x.svg', { type: 'image/svg+xml' }));
+      expect((await screen.findByRole('alert')).textContent).toBe('error.UNSUPPORTED_FILE_TYPE');
+      await pick(new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'big.jpg', { type: 'image/jpeg' }));
+      await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('error.FILE_TOO_LARGE'));
+      expect(api.uploadProductImage).not.toHaveBeenCalled();
+    });
+
+    it('serverRefuses_showsItsMessageAtTheField_notAToast', async () => {
+      vi.mocked(api.uploadProductImage).mockRejectedValue(
+        new ApiError(415, 'ER-000-009', 'ไฟล์ต้องเป็น JPEG, PNG หรือ WebP', null),
+      );
+      const toasted = vi.spyOn(toast, 'error');
+      open('/catalog/products/7');
+      await pick(png());
+      expect((await screen.findByRole('alert')).textContent).toBe('ไฟล์ต้องเป็น JPEG, PNG หรือ WebP');
+      expect(toasted).not.toHaveBeenCalled();
+      expect(picture()).toBeUndefined(); // still no picture
+    });
+
+    it('newProduct_cannotUploadYet', async () => {
+      renderRoute(<ProductFormPage />, { path: '/catalog/products/new' });
+      const input = (await screen.findByLabelText('อัปโหลดรูป')) as HTMLInputElement;
+      expect(input.disabled).toBe(true);
+      expect(screen.getByText('สร้างสินค้าก่อน จึงจะใส่รูปได้')).toBeTruthy();
+    });
   });
 });

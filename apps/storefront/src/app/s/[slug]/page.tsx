@@ -1,6 +1,8 @@
 import { ShopHome } from '../../../components/shop/ShopHome';
-import { requireShop } from '../../../lib/shop-page';
+import { openShop, requireShop, shopMenu } from '../../../lib/shop-page';
 
 export default async function ShopPage({ params }: { params: Promise<{ slug: string }> }) {
-  return <ShopHome shop={await requireShop(params)} now={new Date()} />;
+  const shop = await requireShop(params);
+  const { locale } = await openShop(params); // the same cached shop; only the language is new here
+  return <ShopHome shop={shop} menu={await shopMenu(shop, locale)} now={new Date()} />;
 }

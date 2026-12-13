@@ -1,5 +1,6 @@
 // Iteration 2 catalog and stock API, written by hand. Checked field by field against the real backend
-// (feature/ITER2-catalog-stock, merged as backend main f88ab21: controllers, DTOs and tests). Once its
+// (feature/ITER2-catalog-stock, merged as backend main f88ab21: controllers, DTOs and tests; the image and
+// menu paths against feature/ITER2-images-menu a935c09). Once its
 // OpenAPI is exported, `pnpm gen:api` puts these paths into schema.d.ts: then delete CatalogPaths and
 // point the types below at components['schemas'].
 // Backend rules worth knowing here: every text refuses control characters (line breaks too, so a
@@ -202,6 +203,56 @@ export interface OrderingSettings {
   employeeCanAdjustStock: boolean;
 }
 
+/** POST /products/{id}/image: the new picture's URLs and the product's new version. */
+export interface ProductImage {
+  imageUrl: string;
+  thumbnailUrl: string;
+  version: number;
+}
+
+// ---- Public storefront menu (GET /public/shops/{slug}/menu, backend MenuDto) ----
+// Names are already in the asked locale (en falls back to th). Null fields are left out of the JSON, so
+// description, the image URLs and optionGroups can be missing. No stock numbers are ever sent (Q4).
+
+export interface MenuOption {
+  id: number;
+  name: string;
+  priceDeltaSatang: number;
+  available: boolean;
+}
+
+export interface MenuOptionGroup {
+  id: number;
+  name: string;
+  minSelect: number;
+  maxSelect: number;
+  options: MenuOption[];
+}
+
+export interface MenuProduct {
+  id: number;
+  name: string;
+  description?: string;
+  priceSatang: number;
+  imageUrl?: string;
+  thumbnailUrl?: string;
+  /** available && !soldOut */
+  orderable: boolean;
+  soldOut: boolean;
+  optionGroups?: MenuOptionGroup[];
+}
+
+export interface MenuCategory {
+  id: number;
+  name: string;
+  products: MenuProduct[];
+}
+
+export interface Menu {
+  locale: string;
+  categories: MenuCategory[];
+}
+
 // ---- Typing for openapi-fetch, in the shape openapi-typescript generates ----
 
 type Op<Res, Params extends object = { path?: never; query?: never }, Body = never> = {
@@ -244,6 +295,10 @@ export interface CatalogPaths {
   '/api/v1/admin/catalog/products/{id}/availability': Item & {
     patch: Op<{ id: number; available: boolean; version: number }, Id, { available: boolean }>;
   };
+  '/api/v1/admin/catalog/products/{id}/image': Item & {
+    // multipart field "file": callers send FormData through bodySerializer.
+    post: Op<ProductImage, Id, Record<string, never>>;
+  };
   '/api/v1/admin/catalog/products/{id}/option-groups': Item & {
     put: Op<Product, Id, { version: number; groups: OptionGroupRequest[] }>;
   };
@@ -259,5 +314,8 @@ export interface CatalogPaths {
   '/api/v1/admin/settings/ordering': Item & {
     get: Op<OrderingSettings>;
     put: Op<OrderingSettings, { path?: never; query?: never }, OrderingSettings>;
+  };
+  '/api/v1/public/shops/{slug}/menu': Item & {
+    get: Op<Menu, { path: { slug: string }; query?: { locale?: 'th' | 'en' } }>;
   };
 }

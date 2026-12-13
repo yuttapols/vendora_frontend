@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { allMessages } from '../../i18n/messages';
+import type { MenuResult } from '../../lib/menu';
 import { renderTh } from '../../test/render';
 import { bkk, shopFixture } from '../../test/shop';
 import { ShopFrame } from './ShopFrame';
@@ -21,7 +22,7 @@ describe('shop states', () => {
     });
     renderTh(
       <ShopFrame shop={shop} now={bkk(1, '12:00')} dark={false}>
-        <ShopHome shop={shop} now={bkk(1, '12:00')} />
+        <ShopHome shop={shop} menu={null} now={bkk(1, '12:00')} />
       </ShopFrame>,
     );
     expect(screen.getByText('ปิดให้บริการชั่วคราว')).toBeTruthy();
@@ -33,7 +34,8 @@ describe('shop states', () => {
 
   it('open_showsHoursPaymentsAndMenuNotice', () => {
     const shop = shopFixture();
-    renderTh(<ShopHome shop={shop} now={bkk(1, '12:00')} />);
+    const noMenu: MenuResult = { state: 'ok', menu: { locale: 'th', categories: [] } };
+    renderTh(<ShopHome shop={shop} menu={noMenu} now={bkk(1, '12:00')} />);
     const today = screen.getByText('วันจันทร์').closest('li');
     expect(today?.getAttribute('aria-current')).toBe('date');
     expect(today?.textContent).toContain('09:00 – 20:00');
@@ -41,7 +43,7 @@ describe('shop states', () => {
     expect(screen.getByText('วันอาทิตย์').closest('li')?.textContent).toContain('ปิด');
     expect(screen.getByText('เงินสด')).toBeTruthy();
     expect(screen.queryByText('โอนเข้าบัญชีธนาคาร')).toBeNull();
-    expect(screen.getByText('เมนูกำลังมาเร็ว ๆ นี้')).toBeTruthy();
+    expect(screen.getByText('ร้านยังไม่มีเมนูให้ดู')).toBeTruthy();
   });
 
   it('notPublished_rendersNotFoundWithoutSuspendWording', () => {
