@@ -1,6 +1,10 @@
-// Iteration 2 catalog and stock API, written by hand from the backend design (.team/ITER2/design.md §2)
-// while the backend is built on another branch. Once its OpenAPI is exported, `pnpm gen:api` puts these
-// paths into schema.d.ts: then delete CatalogPaths and point the types below at components['schemas'].
+// Iteration 2 catalog and stock API, written by hand. Checked field by field against the real backend
+// (feature/ITER2-catalog-stock, merged as backend main f88ab21: controllers, DTOs and tests). Once its
+// OpenAPI is exported, `pnpm gen:api` puts these paths into schema.d.ts: then delete CatalogPaths and
+// point the types below at components['schemas'].
+// Backend rules worth knowing here: every text refuses control characters (line breaks too, so a
+// description is one line); stock changes, availability, bulk actions and option groups all raise
+// `version`, so a product form must expect 409 ER-000-005 on save.
 
 export interface Envelope<T> {
   status?: string;

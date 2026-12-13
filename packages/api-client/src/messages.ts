@@ -7,6 +7,7 @@ interface Cached {
 
 // Rules that only the forms have (the backend accepts any text), so it has no message for them.
 // Catalog and stock ranges have one generic message in the backend ("at most {value}") without the value.
+// Rules that span fields (validation.option.*) use the backend's own keys and texts.
 const FORM_ONLY: Record<Locale, Record<string, string>> = {
   th: {
     'validation.pattern.personName': 'ใช้ได้เฉพาะตัวอักษร ไม่มีตัวเลขหรือสัญลักษณ์',
@@ -14,8 +15,7 @@ const FORM_ONLY: Record<Locale, Record<string, string>> = {
     'validation.catalog.price': 'กรอกเป็นบาท 0–100,000 ทศนิยมไม่เกิน 2 ตำแหน่ง',
     'validation.catalog.wholeNumber': 'กรอกจำนวนเต็ม 0–100,000',
     'validation.catalog.selectCount': 'กรอกจำนวนเต็ม 0–30',
-    'validation.catalog.maxSelect': 'ต้องเลือกได้อย่างน้อย 1 และไม่เกินจำนวนตัวเลือก',
-    'validation.catalog.minAboveMax': 'ขั้นต่ำต้องไม่มากกว่าจำนวนที่เลือกได้มากสุด',
+    'validation.catalog.maxSelectCount': 'กรอกจำนวนเต็ม 1–30',
     'validation.catalog.options': 'แต่ละกลุ่มมีตัวเลือกได้ 1–30 รายการ',
     'validation.catalog.groups': 'มีกลุ่มตัวเลือกได้ไม่เกิน 20 กลุ่ม',
     'validation.stock.quantity': 'กรอกจำนวนเต็ม 1–100,000',
@@ -26,8 +26,7 @@ const FORM_ONLY: Record<Locale, Record<string, string>> = {
     'validation.catalog.price': 'Enter baht from 0 to 100,000 with at most 2 decimals.',
     'validation.catalog.wholeNumber': 'Enter a whole number from 0 to 100,000.',
     'validation.catalog.selectCount': 'Enter a whole number from 0 to 30.',
-    'validation.catalog.maxSelect': 'Must be at least 1 and no more than the number of options.',
-    'validation.catalog.minAboveMax': 'The minimum cannot be more than the maximum.',
+    'validation.catalog.maxSelectCount': 'Enter a whole number from 1 to 30.',
     'validation.catalog.options': 'Each group needs 1–30 options.',
     'validation.catalog.groups': 'A product can have up to 20 option groups.',
     'validation.stock.quantity': 'Enter a whole number from 1 to 100,000.',

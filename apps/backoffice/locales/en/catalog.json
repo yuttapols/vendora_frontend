@@ -24,7 +24,8 @@
     "trackStock": "Track stock",
     "lowStockThreshold": "Warn at or below",
     "lowStockThresholdHint": "Shows \"Low\" when stock reaches this number.",
-    "actions": "Actions"
+    "actions": "Actions",
+    "descriptionHint": "One line, up to 500 characters."
   },
   "stock": {
     "soldOut": "Sold out",
@@ -77,7 +78,8 @@
     "notForSale": "Sold out",
     "lowStockOnly": "Low stock only",
     "availableOf": "{{name}} for sale",
-    "conflict": "Someone else changed this product. The latest version is loaded; check it and save again."
+    "conflict": "Someone else changed this product. Reload the page and save again.",
+    "conflictKept": "Someone else changed this product (a stock change counts too). The latest version is loaded and your edits are kept; check them and save again."
   },
   "bulk": {
     "label": "Selected products",

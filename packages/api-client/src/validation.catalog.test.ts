@@ -115,19 +115,35 @@ describe('catalog rules match the backend (design §2.1–2.3)', () => {
       ]),
     );
     expect(productFormSchema.safeParse(product({ sku: 'LATTE-01.v2_x' })).success).toBe(true);
+    // C1 control characters are \p{Cc} for the backend too.
+    expect(errorsOf(productFormSchema.safeParse(product({ name: 'a\u0085b' })))).toEqual([
+      'name:error.VALIDATION',
+    ]);
     expect(productFormSchema.safeParse(product({ sku: 'x'.repeat(41) })).success).toBe(false);
+  });
+
+  it('description_staysOnOneLine_becauseTheBackendRefusesLineBreaks', () => {
+    const r = productFormSchema.safeParse(
+      product({ description: 'นมสด\r\nกาแฟ\tเข้ม \n\n หอม', descriptionEn: ' \n ' }),
+    );
+    expect(r.success && r.data.description).toBe('นมสด กาแฟ เข้ม หอม');
+    expect(r.success && r.data.descriptionEn).toBe(null);
   });
 
   it('optionGroups_minMaxAndCount_BR_P3', () => {
     expect(errorsOf(optionGroupsSchema.safeParse([group({ minSelect: '2', maxSelect: '1' })]))).toEqual([
-      '0.minSelect:validation.catalog.minAboveMax',
+      '0.minSelect:validation.option.minAboveMax',
     ]);
     expect(errorsOf(optionGroupsSchema.safeParse([group({ minSelect: '0', maxSelect: '0' })]))).toEqual([
-      '0.maxSelect:validation.catalog.maxSelect',
+      '0.maxSelect:validation.catalog.maxSelectCount',
     ]);
     expect(errorsOf(optionGroupsSchema.safeParse([group({ maxSelect: '2' })]))).toEqual([
-      '0.maxSelect:validation.catalog.maxSelect',
+      '0.maxSelect:validation.option.maxAboveOptions',
     ]);
+    // Both wrong: the backend reports min > max first, and so does the form.
+    expect(
+      errorsOf(optionGroupsSchema.safeParse([group({ minSelect: '3', maxSelect: '2' })])),
+    ).toEqual(['0.minSelect:validation.option.minAboveMax']);
     expect(errorsOf(optionGroupsSchema.safeParse([group({ options: [] })]))).toEqual([
       '0.options:validation.catalog.options',
     ]);

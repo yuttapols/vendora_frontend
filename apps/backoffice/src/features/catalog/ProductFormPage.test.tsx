@@ -131,7 +131,8 @@ describe('ProductFormPage', () => {
     await user.clear(min);
     await user.type(min, '3');
     await user.click(screen.getByRole('button', { name: 'บันทึก' }));
-    expect(await screen.findByText('ขั้นต่ำต้องไม่มากกว่าจำนวนที่เลือกได้มากสุด')).toBeTruthy();
+    // The text is the backend's (app_messages); tests load none, so the key shows.
+    expect(await screen.findByText('validation.option.minAboveMax')).toBeTruthy();
     expect(api.putOptionGroups).not.toHaveBeenCalled();
     expect(api.updateProduct).not.toHaveBeenCalled();
     expect(screen.getByLabelText('ต้องเลือกอย่างน้อย').getAttribute('aria-invalid')).toBe('true');
@@ -183,20 +184,42 @@ describe('ProductFormPage', () => {
     ]);
   });
 
-  it('conflict_tellsAndReloads_09_5', async () => {
-    vi.mocked(api.updateProduct).mockRejectedValue(
-      new ApiError(409, 'ER-000-005', 'ข้อมูลถูกแก้ไขโดยผู้อื่น กรุณาโหลดใหม่', null),
-    );
+  it('conflict_loadsTheLatest_keepsWhatWasTyped_andSavesWithTheNewVersion_09_5', async () => {
+    // A stock adjustment raised the version (4 → 6) and someone renamed the English name meanwhile.
+    vi.mocked(api.updateProduct)
+      .mockRejectedValueOnce(new ApiError(409, 'ER-000-005', 'ข้อมูลถูกแก้ไขโดยผู้อื่น กรุณาโหลดใหม่', null))
+      .mockResolvedValueOnce({ ...PRODUCT, name: 'ลาเต้เย็น พิเศษ', nameEn: 'Iced latte (new)', version: 7 });
     const user = userEvent.setup();
     open('/catalog/products/7');
     const name = await screen.findByLabelText('ชื่อ');
     await user.type(name, ' พิเศษ');
-    vi.mocked(api.getProduct).mockResolvedValue({ ...PRODUCT, name: 'ลาเต้เย็นสูตรใหม่', version: 6 });
+    vi.mocked(api.getProduct).mockResolvedValue({
+      ...PRODUCT,
+      nameEn: 'Iced latte (new)',
+      stockQty: 30,
+      version: 6,
+    });
     await user.click(screen.getByRole('button', { name: 'บันทึก' }));
-    expect(await screen.findByText('ข้อมูลถูกแก้ไขโดยผู้อื่น กรุณาโหลดใหม่')).toBeTruthy();
-    await waitFor(() =>
-      expect((screen.getByLabelText('ชื่อ') as HTMLInputElement).value).toBe('ลาเต้เย็นสูตรใหม่'),
-    );
+    expect(await screen.findByText(/โหลดข้อมูลล่าสุดแล้ว และเก็บสิ่งที่คุณแก้ไว้/)).toBeTruthy();
+    expect((screen.getByLabelText('ชื่อ') as HTMLInputElement).value).toBe('ลาเต้เย็น พิเศษ');
+    expect((screen.getAllByLabelText(/ชื่อภาษาอังกฤษ/)[0] as HTMLInputElement).value).toBe('Iced latte (new)');
+    expect(screen.getByText(/คงเหลือ 30 ชิ้น/)).toBeTruthy();
+    expect(api.updateProduct).toHaveBeenCalledTimes(1);
+
+    await user.click(screen.getByRole('button', { name: 'บันทึก' }));
+    await waitFor(() => expect(api.updateProduct).toHaveBeenCalledTimes(2));
+    expect(vi.mocked(api.updateProduct).mock.calls[1]).toEqual([
+      7,
+      expect.objectContaining({ name: 'ลาเต้เย็น พิเศษ', nameEn: 'Iced latte (new)', version: 6 }),
+    ]);
+  });
+
+  it('description_enterDoesNotBreakTheLine', async () => {
+    const user = userEvent.setup();
+    open('/catalog/products/7');
+    const box = (await screen.findAllByLabelText(/^รายละเอียด/)).find((e) => e.tagName === 'TEXTAREA')!;
+    await user.type(box, 'นมสด{Enter}กาแฟ');
+    expect((box as HTMLTextAreaElement).value).toBe('นมสดกาแฟ');
   });
 
   it('serverErrors_landOnTheirFields', async () => {

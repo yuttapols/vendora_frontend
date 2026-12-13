@@ -9,11 +9,12 @@ const ONE_OF = 'validation.oneOf';
 /** For input that only a tampered or pasted value can produce; the backend has no finer text for it. */
 const INVALID = 'error.VALIDATION';
 // Control characters (CR, LF, NUL…) never belong in a form field: they enable header and log injection.
+// The same set as the backend's \p{Cc} (C0, DEL and C1).
 // eslint-disable-next-line no-control-regex
-const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
+const CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f]/;
 // The same list without tab and line feed, for a textarea.
 // eslint-disable-next-line no-control-regex
-const CONTROL_CHARS_IN_TEXTAREA = /[\u0000-\u0008\u000b-\u001f\u007f]/;
+const CONTROL_CHARS_IN_TEXTAREA = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/;
 const RESERVED_SLUGS = new Set([
   'admin',
   'api',
@@ -62,6 +63,22 @@ export const optionalMultilineText = (max: number) =>
         .string()
         .max(max, { error: MAX })
         .refine((v) => !CONTROL_CHARS_IN_TEXTAREA.test(v), { error: INVALID }),
+    )
+    .transform((v) => (v === '' ? null : v));
+
+/**
+ * Optional text from a textarea for a field the backend keeps on one line (it refuses every control
+ * character, line feed and tab too): line breaks and tabs become one space, so a paste still saves.
+ */
+export const optionalOneLineText = (max: number) =>
+  z
+    .string()
+    .transform((v) => v.replace(/[ ]*[\t\r\n]+[ ]*/g, ' ').trim())
+    .pipe(
+      z
+        .string()
+        .max(max, { error: MAX })
+        .refine((v) => !CONTROL_CHARS.test(v), { error: INVALID }),
     )
     .transform((v) => (v === '' ? null : v));
 
@@ -428,24 +445,28 @@ export const optionSchema = z
     priceDeltaSatang: price,
   }));
 
-/** BR-P3: 0 ≤ min ≤ max, 1 ≤ max ≤ number of options; 1–30 options a group (Q11, Q12). */
+/**
+ * BR-P3: 0 ≤ min ≤ max, 1 ≤ max ≤ number of options; 1–30 options a group (Q11, Q12). The checks, their
+ * order and the message keys are those of the backend (OptionGroupService.validate).
+ */
 export const optionGroupSchema = z
   .object({
     id: entityId,
     name: requiredText(60),
     nameEn: optionalText(60),
     minSelect: wholeNumber(30, 'validation.catalog.selectCount'),
-    maxSelect: wholeNumber(30, 'validation.catalog.selectCount'),
+    maxSelect: wholeNumber(30, 'validation.catalog.maxSelectCount').refine((n) => n >= 1, {
+      error: 'validation.catalog.maxSelectCount',
+    }),
     options: z.array(optionSchema).min(1, { error: 'validation.catalog.options' }).max(30, {
       error: 'validation.catalog.options',
     }),
   })
   .superRefine((g, ctx) => {
-    if (g.options.length === 0) return; // already told to add options
-    if (g.maxSelect < 1 || g.maxSelect > g.options.length) {
-      ctx.addIssue({ code: 'custom', path: ['maxSelect'], message: 'validation.catalog.maxSelect' });
-    } else if (g.minSelect > g.maxSelect) {
-      ctx.addIssue({ code: 'custom', path: ['minSelect'], message: 'validation.catalog.minAboveMax' });
+    if (g.minSelect > g.maxSelect) {
+      ctx.addIssue({ code: 'custom', path: ['minSelect'], message: 'validation.option.minAboveMax' });
+    } else if (g.options.length > 0 && g.maxSelect > g.options.length) {
+      ctx.addIssue({ code: 'custom', path: ['maxSelect'], message: 'validation.option.maxAboveOptions' });
     }
   })
   .transform(({ id, ...rest }) => ({ ...(id ? { id } : {}), ...rest }));
@@ -463,8 +484,9 @@ export const productFormSchema = z
     price: money,
     sortOrder: wholeNumber(100_000),
     available: z.boolean(),
-    description: optionalMultilineText(500),
-    descriptionEn: optionalMultilineText(500),
+    // The backend refuses line breaks here (no control characters, design ITER2 §2).
+    description: optionalOneLineText(500),
+    descriptionEn: optionalOneLineText(500),
     trackStock: z.boolean(),
     lowStockThreshold: wholeNumber(100_000),
     optionGroups: optionGroupsSchema,

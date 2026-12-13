@@ -100,10 +100,13 @@ function AdjustForm({ row, onDone }: { row: StockRow; onDone: () => void }) {
     } catch (error) {
       if (!(error instanceof ApiError)) return void toast.error(errorText(error, t('failed')));
       if (error.errorCode === OUT_OF_RANGE) {
+        // The backend text already ends with the stock now ("(currently {0})"); add it only to our own text.
         const now = (error.data as { stockQty?: number } | null)?.stockQty;
-        const text = error.displayMessage || t('adjust.outOfRange');
+        const own = t('adjust.outOfRange');
         setError('amount', {
-          message: now === undefined ? text : `${text} ${t('adjust.current', { count: now })}`,
+          message:
+            error.displayMessage ||
+            (now === undefined ? own : `${own} ${t('adjust.current', { count: now })}`),
         });
         void refresh();
         return;

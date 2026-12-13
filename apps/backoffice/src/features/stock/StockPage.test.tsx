@@ -155,7 +155,10 @@ describe('StockPage', () => {
     await user.type(within(dialog).getByLabelText('จำนวน'), '2');
     await user.type(within(dialog).getByLabelText('เหตุผล'), 'นับใหม่');
     await user.click(within(dialog).getByRole('button', { name: 'บันทึก' }));
-    expect(await within(dialog).findByText(/ตอนนี้มี 1\) \(คงเหลือตอนนี้ 1\)/)).toBeTruthy();
+    expect(
+      await within(dialog).findByText('ปรับสต็อกไม่ได้ คงเหลือต้องอยู่ระหว่าง 0 ถึง 1,000,000 (ตอนนี้มี 1)'),
+    ).toBeTruthy();
+    expect(within(dialog).queryByText(/คงเหลือตอนนี้/)).toBeNull();
   });
 
   it('permissionTakenAway_saysSo_andReloadsMe', async () => {

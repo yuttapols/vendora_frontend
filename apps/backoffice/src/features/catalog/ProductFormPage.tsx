@@ -14,7 +14,7 @@ import {
   toast,
   useZodForm,
 } from '@vendora/ui';
-import { useRef, useState } from 'react';
+import { useRef, useState, type KeyboardEvent } from 'react';
 import { Controller, type Control, type FieldPath } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
@@ -76,6 +76,11 @@ function toForm(p: Product | null, categoryId: string): ProductInput {
   };
 }
 
+/** The backend keeps a description on one line: Enter does not break it (a pasted break becomes a space). */
+function noNewLine(e: KeyboardEvent<HTMLTextAreaElement>) {
+  if (e.key === 'Enter') e.preventDefault();
+}
+
 /** A server field name ("groups[1].options[0].priceDeltaSatang") as the form calls it. */
 export function formPath(field: string): string {
   return field
@@ -89,7 +94,6 @@ export function ProductFormPage() {
   const { t } = useTranslation('catalog');
   const params = useParams();
   const id = params.id && /^[1-9]\d{0,17}$/.test(params.id) ? Number(params.id) : null;
-  const [reloads, setReloads] = useState(0);
   const categories = useQuery({ queryKey: catalogKeys.categories, queryFn: listCategories });
   const product = useQuery({
     queryKey: catalogKeys.product(id ?? 0),
@@ -106,13 +110,10 @@ export function ProductFormPage() {
       />
       {ready ? (
         <ProductForm
-          key={`${id ?? 'new'}:${reloads}`}
+          key={id ?? 'new'}
           product={id === null ? null : (product.data ?? null)}
           categories={categories.data ?? []}
-          onConflict={async () => {
-            await product.refetch();
-            setReloads((n) => n + 1);
-          }}
+          reload={async () => (await product.refetch()).data}
         />
       ) : (
         <Pending query={categories.error ? categories : product} />
@@ -124,17 +125,18 @@ export function ProductFormPage() {
 function ProductForm({
   product,
   categories,
-  onConflict,
+  reload,
 }: {
   product: Product | null;
   categories: { id: number; name: string }[];
-  onConflict: () => Promise<void>;
+  reload: () => Promise<Product | undefined>;
 }) {
   const { t } = useTranslation('catalog');
   const m = useMsg();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  // PATCH availability, a new picture and new options all raise the version: always keep the latest one.
+  // PATCH availability, a stock adjustment (also an order), a new picture and new options all raise the
+  // version: always keep the latest one.
   const version = useRef(product?.version ?? 0);
   const firstCategory = categories[0] ? String(categories[0].id) : '';
   const [defaults] = useState(() => toForm(product, firstCategory));
@@ -146,8 +148,11 @@ function ProductForm({
     reset,
     setError,
     watch,
+    getValues,
     formState: { errors, isSubmitting, dirtyFields },
   } = form;
+  // What the form was last filled from: stock and the like change under it without a save from here.
+  const [shown, setShown] = useState(product);
   const trackStock = watch('trackStock');
 
   function showServerErrors(error: unknown): boolean {
@@ -187,18 +192,41 @@ function ProductForm({
         // The list rows have no options; keep the ones we just saved when the PUT of the product answered last.
         const saved = { ...latest, optionGroups: latest.optionGroups ?? product.optionGroups };
         queryClient.setQueryData(catalogKeys.product(product.id), saved);
+        setShown(saved);
         reset(toForm(saved, firstCategory));
         await queryClient.invalidateQueries({ queryKey: ['catalog', 'products'] });
       }
       toast.success(msg('success.saved'));
     } catch (error) {
       if (error instanceof ApiError && error.errorCode === CONFLICT) {
-        toast.error(error.displayMessage || t('products.conflict'));
-        await onConflict();
+        await rebase();
         return;
       }
       if (!showServerErrors(error)) toast.error(errorText(error, t('failed')));
     }
+  }
+
+  /**
+   * 409: someone (or a stock change, which also raises the version) saved the product after it was opened.
+   * Load the latest, take its version, and put the fields this user has not touched to the new values while
+   * keeping what they typed; then they check and save again. Nothing is sent again on its own.
+   */
+  async function rebase() {
+    const latest = await reload().catch(() => undefined);
+    if (!latest) {
+      toast.error(t('products.conflict'));
+      return;
+    }
+    version.current = latest.version;
+    setShown(latest);
+    const typed = getValues();
+    const touched = Object.keys(dirtyFields) as (keyof ProductInput)[];
+    reset(toForm(latest, firstCategory));
+    // Put back what this user changed, marked dirty against the latest values so the next save sends it.
+    for (const name of touched) {
+      form.setValue(name, typed[name] as never, { shouldDirty: true });
+    }
+    toast.warning(t('products.conflictKept'));
   }
 
   async function remove() {
@@ -290,16 +318,17 @@ function ProductForm({
           <FormField
             optional={t('common:optional')}
             label={t('fields.description')}
+            hint={t('fields.descriptionHint')}
             error={err(errors.description?.message)}
           >
-            <Textarea maxLength={500} {...register('description')} />
+            <Textarea maxLength={500} onKeyDown={noNewLine} {...register('description')} />
           </FormField>
           <FormField
             optional={t('common:optional')}
             label={t('fields.descriptionEn')}
             error={err(errors.descriptionEn?.message)}
           >
-            <Textarea lang="en" maxLength={500} {...register('descriptionEn')} />
+            <Textarea lang="en" maxLength={500} onKeyDown={noNewLine} {...register('descriptionEn')} />
           </FormField>
         </div>
       </SettingsSection>
@@ -342,14 +371,14 @@ function ProductForm({
                   {...only.digits(register('lowStockThreshold'), 6)}
                 />
               </FormField>
-              {product && !product.trackStock ? (
+              {shown && !shown.trackStock ? (
                 <Notice tone="warning" title={t('form.retrackTitle')}>
-                  {t('form.retrackBody', { count: product.stockQty })}
+                  {t('form.retrackBody', { count: shown.stockQty })}
                 </Notice>
               ) : null}
-              {product?.trackStock ? (
+              {shown?.trackStock ? (
                 <p className="text-sm">
-                  {t('form.currentStock', { count: product.stockQty })}{' '}
+                  {t('form.currentStock', { count: shown.stockQty })}{' '}
                   <Link to="/stock" className="font-medium text-primary-readable hover:underline">
                     {t('form.goToStock')}
                   </Link>
