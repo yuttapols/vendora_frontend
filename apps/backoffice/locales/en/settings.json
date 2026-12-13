@@ -6,7 +6,8 @@
     "hours": "Opening hours",
     "payment": "Payment methods",
     "theme": "Theme",
-    "qr": "Shop QR code"
+    "qr": "Shop QR code",
+    "ordering": "Staff permissions"
   },
   "language": {
     "th": "ไทย",
@@ -119,5 +120,12 @@
       "order": "Scan to order",
       "menu": "Scan to see the menu"
     }
+  },
+  "ordering": {
+    "title": "Staff permissions",
+    "description": "Shop admins can always do everything; staff can do only what is turned on here.",
+    "adjustStock": "Staff can adjust stock",
+    "adjustStockOn": "Staff can restock and adjust stock. Applies at once.",
+    "adjustStockOff": "Staff can only view stock."
   }
 }

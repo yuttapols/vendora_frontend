@@ -21,10 +21,21 @@ describe('buildMenu', () => {
     expect(keys(menu)).toEqual(expect.arrayContaining(['tableBoard', 'tables']));
     expect(keys(menu)).not.toContain('queueBoard');
     expect(find(menu, 'tables')?.disabled).toBe(true);
-    // Iteration 2+ menus are visible but disabled, so the shop sees the real layout
-    for (const key of ['orders', 'payments', 'catalog', 'stock', 'reports', 'customers']) {
+    // Later iterations' menus are visible but disabled, so the shop sees the real layout
+    for (const key of ['orders', 'payments', 'reports', 'customers']) {
       expect(find(menu, key)?.disabled).toBe(true);
     }
+    // Iteration 2: catalog and stock are real pages
+    expect(find(menu, 'catalog')?.to).toBe('/catalog');
+    expect(find(menu, 'stock')?.to).toBe('/stock');
+    expect(find(menu, 'settings')?.children?.map((c) => c.key)).toContain('settingsOrdering');
+  });
+
+  it('menu_employee_seesCatalogAndStock_butNoEditingPages', () => {
+    const menu = buildMenu(meFixture('EMPLOYEE', ['QUEUE_ORDERING', 'STOCK']));
+    expect(find(menu, 'catalog')?.children?.map((c) => c.to)).toEqual(['/catalog', '/catalog/categories']);
+    expect(find(menu, 'stock')?.children?.map((c) => c.to)).toEqual(['/stock', '/stock/history']);
+    expect(keys(buildMenu(meFixture('EMPLOYEE', [])))).not.toContain('stock');
   });
 
   it('menu_employee_hasNoSettingsOrStaff', () => {
@@ -50,7 +61,7 @@ describe('buildMenu', () => {
     const admin = groupMenu(buildMenu(meFixture('ADMIN_COMPANY', ['QUEUE_ORDERING'])));
     expect(admin.map((g) => g.key)).toEqual(['overview', 'sales', 'shop']);
     const employee = groupMenu(buildMenu(meFixture('EMPLOYEE', [])));
-    expect(employee.map((g) => g.key)).toEqual(['overview', 'sales']);
+    expect(employee.map((g) => g.key)).toEqual(['overview', 'sales', 'shop']);
   });
 
   it('trail_isTheDeepestMenuPath', () => {
@@ -58,6 +69,11 @@ describe('buildMenu', () => {
     expect(trailOf(menu, '/settings/theme').map((i) => i.key)).toEqual(['settings', 'settingsTheme']);
     expect(trailOf(menu, '/').map((i) => i.key)).toEqual(['dashboard']);
     expect(trailOf(menu, '/nope')).toEqual([]);
+    expect(trailOf(menu, '/catalog/categories').map((i) => i.key)).toEqual(['catalog', 'catalogCategories']);
+    expect(
+      trailOf(buildMenu(meFixture('ADMIN_COMPANY', ['STOCK'])), '/stock/history').map((i) => i.key),
+    ).toEqual(['stock', 'stockHistory']);
+    expect(trailOf(menu, '/catalog/products/7').map((i) => i.key)).toEqual(['catalog']);
     const console = buildMenu(meFixture('SUPER_ADMIN'));
     expect(trailOf(console, '/console/shops/5').map((i) => i.key)).toEqual(['consoleShops']);
   });

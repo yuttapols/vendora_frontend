@@ -96,17 +96,17 @@ describe('AppShell', () => {
     renderAt('/');
     await userEvent.keyboard('{Control>}k{/Control}');
     const box = await screen.findByRole('combobox', { name: 'ค้นหาเมนู' });
-    await userEvent.type(box, 'พนัก');
+    await userEvent.type(box, 'ธีม');
     expect(screen.getAllByRole('option')).toHaveLength(1);
     await userEvent.keyboard('{Enter}');
-    expect(where()).toBe('/staff');
+    expect(where()).toBe('/settings/theme');
     expect(screen.queryByRole('combobox')).toBeNull();
   });
 
   it('search_neverOffersPagesThatDoNotExistYet', async () => {
     renderAt('/');
     await userEvent.click(screen.getByRole('button', { name: 'ค้นหาเมนู' }));
-    await userEvent.type(await screen.findByRole('combobox', { name: 'ค้นหาเมนู' }), 'สต็อก');
+    await userEvent.type(await screen.findByRole('combobox', { name: 'ค้นหาเมนู' }), 'ออเดอร์');
     expect(screen.queryAllByRole('option')).toHaveLength(0);
     expect(screen.getByText('ไม่พบเมนูที่ค้นหา')).toBeTruthy();
   });

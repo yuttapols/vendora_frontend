@@ -12,3 +12,10 @@ export function roleOf(me: { user?: { role?: string } } | null | undefined): Rol
   const role = me?.user?.role;
   return role && ROLES.includes(role) ? (role as Role) : null;
 }
+
+/** Mirrors `permissions` of /auth/me, e.g. ADJUST_STOCK (an employee has it only when the shop allows it). */
+export type Permission = 'MANAGE_STAFF' | 'MANAGE_SETTINGS' | 'ADJUST_STOCK' | 'VIEW_REPORTS';
+
+export function hasPermission(me: { permissions?: string[] } | null | undefined, p: Permission): boolean {
+  return me?.permissions?.includes(p) ?? false;
+}

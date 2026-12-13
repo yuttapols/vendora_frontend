@@ -6,7 +6,7 @@ import { LoadFailed } from '../../app/LoadFailed';
 import { PageHeader } from '../../layouts/PageHeader';
 import { useRail } from '../../layouts/shell-context';
 
-const TABS = ['profile', 'hours', 'payment', 'theme', 'qr'] as const;
+const TABS = ['profile', 'hours', 'payment', 'theme', 'ordering', 'qr'] as const;
 
 export function SettingsLayout() {
   const { t } = useTranslation('settings');

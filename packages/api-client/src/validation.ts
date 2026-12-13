@@ -9,11 +9,12 @@ const ONE_OF = 'validation.oneOf';
 /** For input that only a tampered or pasted value can produce; the backend has no finer text for it. */
 const INVALID = 'error.VALIDATION';
 // Control characters (CR, LF, NUL…) never belong in a form field: they enable header and log injection.
+// The same set as the backend's \p{Cc} (C0, DEL and C1).
 // eslint-disable-next-line no-control-regex
-const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
+const CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f]/;
 // The same list without tab and line feed, for a textarea.
 // eslint-disable-next-line no-control-regex
-const CONTROL_CHARS_IN_TEXTAREA = /[\u0000-\u0008\u000b-\u001f\u007f]/;
+const CONTROL_CHARS_IN_TEXTAREA = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/;
 const RESERVED_SLUGS = new Set([
   'admin',
   'api',
@@ -62,6 +63,22 @@ export const optionalMultilineText = (max: number) =>
         .string()
         .max(max, { error: MAX })
         .refine((v) => !CONTROL_CHARS_IN_TEXTAREA.test(v), { error: INVALID }),
+    )
+    .transform((v) => (v === '' ? null : v));
+
+/**
+ * Optional text from a textarea for a field the backend keeps on one line (it refuses every control
+ * character, line feed and tab too): line breaks and tabs become one space, so a paste still saves.
+ */
+export const optionalOneLineText = (max: number) =>
+  z
+    .string()
+    .transform((v) => v.replace(/[ ]*[\t\r\n]+[ ]*/g, ' ').trim())
+    .pipe(
+      z
+        .string()
+        .max(max, { error: MAX })
+        .refine((v) => !CONTROL_CHARS.test(v), { error: INVALID }),
     )
     .transform((v) => (v === '' ? null : v));
 
@@ -366,3 +383,168 @@ export const auditLogQuery = urlQuery({
   companyId: idParam,
   action: z.string().regex(/^[A-Z][A-Z_]{0,49}$/),
 });
+
+// ---- Iteration 2: catalog and stock (backend design §2.1–2.4) ----
+
+const SKU = /^[A-Za-z0-9._-]{1,40}$/;
+const MONEY = /^[0-9]{1,6}(\.[0-9]{1,2})?$/;
+const WHOLE = /^[0-9]{1,6}$/;
+const DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+/** Price and option delta: 0–10,000,000 satang (BR-P1, BR-P4). */
+const MAX_SATANG = 10_000_000;
+const MAX_STOCK_STEP = 100_000;
+
+/** Baht as typed ("1,250.5") to satang, or null when it is not 0–100,000.00 with at most 2 decimals. */
+export function moneyToSatang(value: string): number | null {
+  const v = value.trim().replace(/,/g, '');
+  if (!MONEY.test(v)) return null;
+  const [baht = '0', fraction = ''] = v.split('.');
+  const satang = Number(baht) * 100 + Number(fraction.padEnd(2, '0'));
+  return satang <= MAX_SATANG ? satang : null;
+}
+
+const money = z.string().transform((v, ctx) => {
+  const satang = moneyToSatang(v);
+  if (satang === null) {
+    ctx.addIssue({ code: 'custom', message: 'validation.catalog.price' });
+    return z.NEVER;
+  }
+  return satang;
+});
+
+/** A whole number 0–max typed in a text box. */
+const wholeNumber = (max: number, key = 'validation.catalog.wholeNumber') =>
+  z.string().transform((v, ctx) => {
+    const n = WHOLE.test(v.trim()) ? Number(v.trim()) : NaN;
+    if (!(n <= max)) {
+      ctx.addIssue({ code: 'custom', message: key });
+      return z.NEVER;
+    }
+    return n;
+  });
+
+const entityId = z.number().int().positive().optional();
+
+export const categorySchema = z.object({
+  name: requiredText(60),
+  nameEn: optionalText(60),
+  active: z.boolean(),
+});
+
+export const optionSchema = z
+  .object({
+    id: entityId,
+    name: requiredText(60),
+    nameEn: optionalText(60),
+    price: money,
+    available: z.boolean(),
+  })
+  .transform(({ price, id, ...rest }) => ({
+    ...(id ? { id } : {}),
+    ...rest,
+    priceDeltaSatang: price,
+  }));
+
+/**
+ * BR-P3: 0 ≤ min ≤ max, 1 ≤ max ≤ number of options; 1–30 options a group (Q11, Q12). The checks, their
+ * order and the message keys are those of the backend (OptionGroupService.validate).
+ */
+export const optionGroupSchema = z
+  .object({
+    id: entityId,
+    name: requiredText(60),
+    nameEn: optionalText(60),
+    minSelect: wholeNumber(30, 'validation.catalog.selectCount'),
+    maxSelect: wholeNumber(30, 'validation.catalog.maxSelectCount').refine((n) => n >= 1, {
+      error: 'validation.catalog.maxSelectCount',
+    }),
+    options: z.array(optionSchema).min(1, { error: 'validation.catalog.options' }).max(30, {
+      error: 'validation.catalog.options',
+    }),
+  })
+  .superRefine((g, ctx) => {
+    if (g.minSelect > g.maxSelect) {
+      ctx.addIssue({ code: 'custom', path: ['minSelect'], message: 'validation.option.minAboveMax' });
+    } else if (g.options.length > 0 && g.maxSelect > g.options.length) {
+      ctx.addIssue({ code: 'custom', path: ['maxSelect'], message: 'validation.option.maxAboveOptions' });
+    }
+  })
+  .transform(({ id, ...rest }) => ({ ...(id ? { id } : {}), ...rest }));
+
+/** At most 20 groups a product; their order is the order shown to customers. */
+export const optionGroupsSchema = z.array(optionGroupSchema).max(20, { error: 'validation.catalog.groups' });
+
+/** The product form; the output is the POST body (PUT adds `version` and leaves optionGroups out). */
+export const productFormSchema = z
+  .object({
+    categoryId: z.string().regex(/^[1-9][0-9]{0,17}$/, { error: REQUIRED }),
+    name: requiredText(100),
+    nameEn: optionalText(100),
+    sku: optionalPattern(SKU, 'validation.pattern.sku'),
+    price: money,
+    sortOrder: wholeNumber(100_000),
+    available: z.boolean(),
+    // The backend refuses line breaks here (no control characters, design ITER2 §2).
+    description: optionalOneLineText(500),
+    descriptionEn: optionalOneLineText(500),
+    trackStock: z.boolean(),
+    lowStockThreshold: wholeNumber(100_000),
+    optionGroups: optionGroupsSchema,
+  })
+  .transform(({ categoryId, price, ...rest }) => ({
+    categoryId: Number(categoryId),
+    ...rest,
+    priceSatang: price,
+  }));
+
+/** RESTOCK adds 1–100,000; ADJUST adds or takes 1–100,000 and needs a reason (BR-S6). */
+export const stockAdjustSchema = z
+  .object({
+    type: z.enum(['RESTOCK', 'ADJUST'], { error: ONE_OF }),
+    direction: z.enum(['IN', 'OUT'], { error: ONE_OF }),
+    amount: z.string(),
+    note: optionalText(200),
+  })
+  .transform((v, ctx) => {
+    const amount = WHOLE.test(v.amount.trim()) ? Number(v.amount.trim()) : 0;
+    if (amount < 1 || amount > MAX_STOCK_STEP) {
+      ctx.addIssue({ code: 'custom', path: ['amount'], message: 'validation.stock.quantity' });
+    }
+    if (v.type === 'ADJUST' && v.note === null) {
+      ctx.addIssue({ code: 'custom', path: ['note'], message: REQUIRED });
+    }
+    const quantity = v.type === 'ADJUST' && v.direction === 'OUT' ? -amount : amount;
+    return { type: v.type, quantity, note: v.note };
+  });
+
+const searchText = z
+  .string()
+  .trim()
+  .max(100)
+  .refine((v) => !CONTROL_CHARS.test(v));
+const flag = z.enum(['true', 'false']).transform((v) => v === 'true');
+
+export const productListQuery = urlQuery({
+  q: searchText,
+  categoryId: idParam,
+  available: flag,
+  lowStock: flag,
+  page: pageNumber,
+}).transform((v) => ({ ...v, page: v.page ?? 0 }));
+
+export const stockListQuery = urlQuery({ q: searchText, lowOnly: flag, page: pageNumber }).transform((v) => ({
+  ...v,
+  page: v.page ?? 0,
+}));
+
+export const stockReason = z.enum(['ORDER_ACCEPTED', 'ORDER_CANCELLED', 'RESTOCK', 'ADJUST'], {
+  error: ONE_OF,
+});
+
+/** Dates are the shop's calendar days; a `to` before `from` is dropped, as the backend refuses it. */
+export const stockMovementQuery = urlQuery({
+  productId: idParam,
+  reason: stockReason,
+  from: z.string().regex(DATE),
+  to: z.string().regex(DATE),
+}).transform(({ to, ...v }) => (to && (!v.from || v.from <= to) ? { ...v, to } : v));

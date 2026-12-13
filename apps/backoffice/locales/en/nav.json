@@ -31,7 +31,8 @@
     "hours": "Opening hours",
     "payment": "Payment methods",
     "theme": "Theme",
-    "qr": "Shop QR code"
+    "qr": "Shop QR code",
+    "ordering": "Staff permissions"
   },
   "about": {
     "dashboard": "Get your shop ready, then share its link with your customers",
@@ -45,6 +46,21 @@
     "settingsHours": "Customers can order only while the shop is open",
     "settingsPayment": "How customers pay your shop",
     "settingsTheme": "The colours customers see in your shop",
-    "settingsQr": "Customers scan it to open your shop page"
+    "settingsQr": "Customers scan it to open your shop page",
+    "catalog": "Products, prices and options customers see on your storefront.",
+    "catalogProducts": "Products, prices and options customers see on your storefront.",
+    "catalogCategories": "Group products and set the order customers see.",
+    "stock": "What is left, restocking and correcting the count.",
+    "stockLevels": "What is left, restocking and correcting the count.",
+    "stockHistory": "Every stock change, newest first.",
+    "settingsOrdering": "What staff may do beyond serving customers."
+  },
+  "catalogPages": {
+    "products": "Products",
+    "categories": "Categories"
+  },
+  "stockPages": {
+    "levels": "On hand",
+    "history": "History"
   }
 }
