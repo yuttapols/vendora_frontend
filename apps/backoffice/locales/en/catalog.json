@@ -113,7 +113,8 @@
     "title": "Picture",
     "note": "JPEG, PNG or WebP, up to 5 MB.",
     "upload": "Upload picture",
-    "soon": "Picture upload comes in the next piece of work.",
+    "alt": "Product picture",
+    "uploading": "Uploading…",
     "afterCreate": "Create the product first, then add a picture."
   },
   "options": {

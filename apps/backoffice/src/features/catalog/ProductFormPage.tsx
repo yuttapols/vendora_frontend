@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ApiError, validation, type OptionGroup, type Product } from '@vendora/api-client';
+import { ApiError, validation, type OptionGroup, type Product, type ProductImage } from '@vendora/api-client';
 import {
   Button,
   Form,
@@ -33,7 +33,8 @@ import {
   updateProduct,
 } from './api';
 import { OptionGroupsEditor } from './OptionGroupsEditor';
-import { satangToInput, Thumb } from './shared';
+import { ProductImageField } from './ProductImageField';
+import { satangToInput } from './shared';
 
 export type ProductInput = z.input<typeof validation.productFormSchema>;
 type ProductOutput = z.output<typeof validation.productFormSchema>;
@@ -229,6 +230,16 @@ function ProductForm({
     toast.warning(t('products.conflictKept'));
   }
 
+  /** A new picture raised the version: keep it, so the next save is not refused as a conflict. */
+  async function pictureSaved(image: ProductImage) {
+    if (!product) return;
+    version.current = image.version;
+    const saved = { ...(shown ?? product), ...image };
+    setShown(saved);
+    queryClient.setQueryData(catalogKeys.product(product.id), saved);
+    await queryClient.invalidateQueries({ queryKey: ['catalog', 'products'] });
+  }
+
   async function remove() {
     if (!product) return;
     const sure = await popup.confirm({
@@ -334,18 +345,11 @@ function ProductForm({
       </SettingsSection>
 
       <SettingsSection title={t('image.title')} description={t('image.note')}>
-        <div className="flex flex-wrap items-center gap-4">
-          <Thumb url={product?.imageUrl} className="h-24 w-32" />
-          <div className="flex flex-col gap-2">
-            {/* Upload is the next piece of work (POST /products/{id}/image); the place for it is ready. */}
-            <Button variant="secondary" disabled>
-              {t('image.upload')}
-            </Button>
-            <p className="text-xs text-muted-foreground">
-              {product ? t('image.soon') : t('image.afterCreate')}
-            </p>
-          </div>
-        </div>
+        <ProductImageField
+          productId={product?.id ?? null}
+          imageUrl={shown?.imageUrl}
+          onUploaded={(image) => void pictureSaved(image)}
+        />
       </SettingsSection>
 
       <SettingsSection title={t('form.stock')} description={t('form.stockNote')}>

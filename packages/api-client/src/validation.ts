@@ -548,3 +548,17 @@ export const stockMovementQuery = urlQuery({
   from: z.string().regex(DATE),
   to: z.string().regex(DATE),
 }).transform(({ to, ...v }) => (to && (!v.from || v.from <= to) ? { ...v, to } : v));
+
+const PRODUCT_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+/** BR-P6: the original may be up to 5 MB (backend vendora.images.product-max-bytes). */
+export const PRODUCT_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+
+/**
+ * Pre-check of a product picture before it is sent (doc 08 §10). The backend decides by magic bytes; this
+ * only spares a pointless upload. Returns a backend message key, or null when the file may go.
+ */
+export function productImageProblem(file: File): string | null {
+  if (!PRODUCT_IMAGE_TYPES.has(file.type)) return 'error.UNSUPPORTED_FILE_TYPE';
+  if (file.size > PRODUCT_IMAGE_MAX_BYTES) return 'error.FILE_TOO_LARGE';
+  return null;
+}

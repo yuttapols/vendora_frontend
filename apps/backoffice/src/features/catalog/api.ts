@@ -7,6 +7,7 @@ import {
   type OptionGroupRequest,
   type PageResponse,
   type Product,
+  type ProductImage,
   type ProductQuery,
   type ProductSummary,
   type UpdateProductRequest,
@@ -81,4 +82,17 @@ export async function deleteProduct(id: number): Promise<void> {
 }
 export async function bulkProducts(body: BulkRequest): Promise<number> {
   return unwrap(await api.POST('/api/v1/admin/catalog/products/bulk', { body }))?.affected ?? 0;
+}
+
+/** Replaces the picture (multipart field "file"); the product's version goes up. */
+export async function uploadProductImage(id: number, file: File): Promise<ProductImage | undefined> {
+  const form = new FormData();
+  form.append('file', file);
+  return unwrap(
+    await api.POST('/api/v1/admin/catalog/products/{id}/image', {
+      params: { path: { id } },
+      body: {},
+      bodySerializer: () => form,
+    }),
+  );
 }

@@ -4,6 +4,7 @@ import {
   moneyToSatang,
   optionGroupsSchema,
   productFormSchema,
+  productImageProblem,
   productListQuery,
   stockAdjustSchema,
   stockMovementQuery,
@@ -221,5 +222,23 @@ describe('catalog rules match the backend (design §2.1–2.3)', () => {
     expect(stockMovementQuery.parse({ reason: 'DROP', from: '2026-12-31', to: '2026-12-01' })).toEqual({
       from: '2026-12-31',
     });
+  });
+});
+
+describe('productImageProblem', () => {
+  const file = (type: string, size: number) => new File([new Uint8Array(size)], 'p', { type });
+
+  it('productImage_jpegPngWebpUpTo5MB', () => {
+    expect(productImageProblem(file('image/jpeg', 1000))).toBeNull();
+    expect(productImageProblem(file('image/png', 1000))).toBeNull();
+    expect(productImageProblem(file('image/webp', 5 * 1024 * 1024))).toBeNull();
+  });
+
+  it('productImage_otherTypesAndOver5MB_areRefused', () => {
+    expect(productImageProblem(file('image/gif', 1000))).toBe('error.UNSUPPORTED_FILE_TYPE');
+    expect(productImageProblem(file('image/svg+xml', 1000))).toBe('error.UNSUPPORTED_FILE_TYPE');
+    expect(productImageProblem(file('application/pdf', 1000))).toBe('error.UNSUPPORTED_FILE_TYPE');
+    expect(productImageProblem(file('', 1000))).toBe('error.UNSUPPORTED_FILE_TYPE');
+    expect(productImageProblem(file('image/png', 5 * 1024 * 1024 + 1))).toBe('error.FILE_TOO_LARGE');
   });
 });

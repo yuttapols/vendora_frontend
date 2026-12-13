@@ -1,5 +1,6 @@
 // Iteration 2 catalog and stock API, written by hand. Checked field by field against the real backend
-// (feature/ITER2-catalog-stock, merged as backend main f88ab21: controllers, DTOs and tests). Once its
+// (feature/ITER2-catalog-stock, merged as backend main f88ab21: controllers, DTOs and tests; the image
+// path against feature/ITER2-images-menu a935c09). Once its
 // OpenAPI is exported, `pnpm gen:api` puts these paths into schema.d.ts: then delete CatalogPaths and
 // point the types below at components['schemas'].
 // Backend rules worth knowing here: every text refuses control characters (line breaks too, so a
@@ -202,6 +203,13 @@ export interface OrderingSettings {
   employeeCanAdjustStock: boolean;
 }
 
+/** POST /products/{id}/image: the new picture's URLs and the product's new version. */
+export interface ProductImage {
+  imageUrl: string;
+  thumbnailUrl: string;
+  version: number;
+}
+
 // ---- Typing for openapi-fetch, in the shape openapi-typescript generates ----
 
 type Op<Res, Params extends object = { path?: never; query?: never }, Body = never> = {
@@ -243,6 +251,10 @@ export interface CatalogPaths {
   };
   '/api/v1/admin/catalog/products/{id}/availability': Item & {
     patch: Op<{ id: number; available: boolean; version: number }, Id, { available: boolean }>;
+  };
+  '/api/v1/admin/catalog/products/{id}/image': Item & {
+    // multipart field "file": callers send FormData through bodySerializer.
+    post: Op<ProductImage, Id, Record<string, never>>;
   };
   '/api/v1/admin/catalog/products/{id}/option-groups': Item & {
     put: Op<Product, Id, { version: number; groups: OptionGroupRequest[] }>;
